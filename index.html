@@ -49,30 +49,36 @@
     .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
         .toast-banner {
-      position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-180%);
+      position: fixed; top: calc(72px + env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%);
       width: min(440px, 92vw); background: linear-gradient(135deg, #064e3b, #0f172a);
       border: 1px solid #10b981; border-radius: 14px; padding: 12px 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); z-index: 1200;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .toast-banner.show { transform: translateX(-50%) translateY(0); }
-
+    .toast-banner.show { display: flex; }
     .toast-text strong { display: block; font-size: 0.88rem; color: #34d399; }
     .toast-text span { font-size: 0.78rem; color: #e2e8f0; }
 
-    /* Thanh trên cùng ghim cố định để nút 3 gạch & icon app luôn nằm ở góc trên khi cuộn */
+    /* Thanh trên cùng đen đặc, cao to che kín mép trên màn hình */
     header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 900;
-      background: rgba(11, 15, 25, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: #0b0f19;
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px 16px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 14px 16px;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -60px;
+      height: 60px;
+      background: #0b0f19;
     }
     .header-inner {
       max-width: 860px;
