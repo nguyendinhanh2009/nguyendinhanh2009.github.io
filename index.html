@@ -48,7 +48,6 @@
 
     .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-    /* Thông báo hoàn tất ẩn hoàn toàn khi chưa chạy xong */
     .toast-banner {
       position: fixed; top: calc(74px + env(safe-area-inset-top)); left: 50%;
       transform: translateX(-50%);
@@ -61,7 +60,6 @@
     .toast-text strong { display: block; font-size: 0.88rem; color: #34d399; }
     .toast-text span { font-size: 0.78rem; color: #e2e8f0; }
 
-    /* Thanh trên cùng đen đặc, cao to che kín mép trên màn hình */
     header {
       position: fixed;
       top: 0;
@@ -120,7 +118,6 @@
     .badge.online { background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.4); }
     .badge.offline { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
 
-    /* Thanh trạng thái nhanh Chống ngủ đông & AI */
     .quick-status-bar {
       display: flex;
       justify-content: space-between;
@@ -276,7 +273,6 @@
     .col { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 6px; }
     label { font-size: 0.82rem; color: var(--muted); }
 
-    /* Cỡ chữ 16px ngăn Safari iPhone tự phóng to màn hình khi chạm vào ô nhập liệu */
     input[type="text"], input[type="password"], select {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: #0f1523; color: var(--text); font-size: 16px; outline: none;
@@ -469,13 +465,13 @@
         </div>
       </div>
 
-      <!-- MỤC 3: CHỌN & NHẬP 2 API KEY MIỄN PHÍ + NÚT KIỂM TRA -->
+      <!-- MỤC 3: CHỌN & NHẬP API KEY AI -->
       <div class="settings-box">
-        <h3>3. AI Dịch Ngữ Cảnh (Free $0)</h3>
+        <h3>3. AI Dịch Ngữ Cảnh (Bắt buộc có Key)</h3>
         <div class="col">
-          <label>Chọn AI ưu tiên dịch hội thoại</label>
+          <label>Chọn AI dịch hội thoại</label>
           <select id="aiProviderSelect" onchange="saveAiKeys()">
-            <option value="auto">Tự động (Gemini ưu tiên → Groq dự phòng)</option>
+            <option value="auto">Tự động (Dùng Gemini hoặc Groq)</option>
             <option value="gemini">Chỉ dùng Gemini (Mượt ngữ cảnh nhất)</option>
             <option value="groq">Chỉ dùng Groq (Tốc độ siêu nhanh)</option>
           </select>
@@ -500,7 +496,7 @@
         </div>
       </div>
 
-      <!-- MỤC 4: CHỐNG NGỦ ĐÔNG (COLAB & ĐIỆN THOẠI) -->
+      <!-- MỤC 4: CHỐNG NGỦ ĐÔNG -->
       <div class="settings-box" style="border-color: rgba(16, 185, 129, 0.35);">
         <h3>4. Chống ngủ đông (Colab & Máy)</h3>
         <div class="toggle-item" style="background:#0b0f19;">
@@ -516,7 +512,7 @@
         </div>
       </div>
 
-      <!-- MỤC 5: CHỈNH ẢNH CỦA ỨNG DỤNG (APP ICON & LOGO) -->
+      <!-- MỤC 5: CHỈNH ẢNH CỦA ỨNG DỤNG -->
       <div class="settings-box">
         <h3>5. Ảnh của ứng dụng (App Icon)</h3>
         <input type="file" id="appIconInput" accept="image/*" hidden onchange="handleAppIconUpload(event)" />
@@ -531,9 +527,6 @@
           <button type="button" class="btn-primary" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="document.getElementById('appIconInput').click()">🖼 Đổi ảnh ứng dụng</button>
           <button type="button" class="btn-outline" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="resetAppIcon()">↺ Mặc định</button>
         </div>
-        <small style="font-size:0.74rem; color:#60a5fa; line-height:1.4;">
-          Mẹo iPhone/Android: Sau khi đổi ảnh xong, bấm nút <strong>Chia sẻ (↑) → Thêm vào MH chính</strong> để cập nhật icon ngoài màn hình.
-        </small>
       </div>
 
       <!-- MỤC 6: QUẢN LÝ TÀI KHOẢN ADMIN -->
@@ -557,7 +550,6 @@
     </div>
   </aside>
 
-  <!-- THANH HEADER GHIM CỐ ĐỊNH TRÊN CÙNG -->
   <header>
     <div class="header-inner">
       <div class="header-left">
@@ -572,17 +564,15 @@
   </header>
 
   <div class="container">
-    <!-- THANH TRẠNG THÁI NHANH: CHỐNG NGỦ ĐÔNG & AI ĐANG CHỌN -->
     <div class="quick-status-bar">
-      <span id="antiSleepChip" class="status-chip active-guard" onclick="openDrawer('settings')" title="Bấm để mở cài đặt chống ngủ đông">
+      <span id="antiSleepChip" class="status-chip active-guard" onclick="openDrawer('settings')">
         🛡️ Chống ngủ đông: BẬT
       </span>
-      <span id="activeAiChip" class="status-chip ai-chip" onclick="openDrawer('settings')" title="Bấm để đổi AI dịch hoặc API Key">
-        🤖 AI: Tự động (Chưa có Key)
+      <span id="activeAiChip" class="status-chip ai-chip" onclick="openDrawer('settings')">
+        🤖 AI: Chưa có Key
       </span>
     </div>
 
-    <!-- 1. Chọn video gốc -->
     <div class="card">
       <div class="card-title">
         <span>1. Chọn video gốc</span>
@@ -606,7 +596,6 @@
       </small>
     </div>
 
-    <!-- 2. Cấu hình dịch thuật & tính năng -->
     <div class="card">
       <div class="card-title">2. Ngôn ngữ & Tính năng AI</div>
       <div class="row">
@@ -664,7 +653,6 @@
       <button class="btn-primary" id="btnStart" style="border-radius: 9999px; padding: 13px;" onclick="startProcessing()">Bắt đầu xử lý video</button>
     </div>
 
-    <!-- PHẦN 4: VÒNG TRÒN TIẾN ĐỘ & KHU VỰC HOÀN THÀNH VIDEO RIÊNG -->
     <div class="card section4-card" id="section4Card">
       <div class="card-title">
         <span>4. Tiến trình & Thành phẩm</span>
@@ -717,14 +705,11 @@
   </div>
 
   <script>
-    /* === KHÓA CỨNG THU PHÓNG TRÊN SAFARI IPHONE & CHROME === */
     document.addEventListener("gesturestart", function(e) { e.preventDefault(); }, { passive: false });
     document.addEventListener("gesturechange", function(e) { e.preventDefault(); }, { passive: false });
     document.addEventListener("gestureend", function(e) { e.preventDefault(); }, { passive: false });
     document.addEventListener("touchmove", function(e) {
-      if (e.touches && e.touches.length > 1) {
-        e.preventDefault();
-      }
+      if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
 
     const HISTORY_KEY = "ai_dub_job_history_v1";
@@ -759,25 +744,21 @@
     let toastTimer = null;
     let manifestBlobUrl = null;
 
-    /* === QUẢN LÝ ẢNH CỦA ỨNG DỤNG (APP ICON / LOGO / FAVICON / APPLE-TOUCH-ICON) === */
     function buildDefaultAppIconDataUrl() {
       const c = document.createElement("canvas");
       c.width = 384;
       c.height = 384;
       const g = c.getContext("2d");
-
       const grad = g.createLinearGradient(0, 0, 384, 384);
       grad.addColorStop(0, "#2563eb");
       grad.addColorStop(0.55, "#1d4ed8");
       grad.addColorStop(1, "#059669");
       g.fillStyle = grad;
       g.fillRect(0, 0, 384, 384);
-
       g.fillStyle = "rgba(255, 255, 255, 0.14)";
       g.beginPath();
       g.arc(192, 192, 132, 0, Math.PI * 2);
       g.fill();
-
       g.fillStyle = "#ffffff";
       g.beginPath();
       g.moveTo(154, 128);
@@ -785,13 +766,11 @@
       g.lineTo(154, 256);
       g.closePath();
       g.fill();
-
       return c.toDataURL("image/png");
     }
 
     function applyAppIcon(savedDataUrl) {
       const iconUrl = savedDataUrl || buildDefaultAppIconDataUrl();
-
       const headerImg = document.getElementById("headerAppIcon");
       const previewImg = document.getElementById("settingsAppIconPreview");
       const favLink = document.getElementById("faviconLink");
@@ -812,9 +791,7 @@
           display: "standalone",
           background_color: "#0b0f19",
           theme_color: "#0b0f19",
-          icons: [
-            { src: iconUrl, sizes: "384x384", type: "image/png", purpose: "any maskable" }
-          ]
+          icons: [{ src: iconUrl, sizes: "384x384", type: "image/png", purpose: "any maskable" }]
         };
         manifestBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" }));
         if (manifestLink) manifestLink.href = manifestBlobUrl;
@@ -831,15 +808,11 @@
           const minSide = Math.min(img.width, img.height);
           const sx = Math.floor((img.width - minSide) / 2);
           const sy = Math.floor((img.height - minSide) / 2);
-          const targetSize = 384;
-
           const c = document.createElement("canvas");
-          c.width = targetSize;
-          c.height = targetSize;
-          const cx = c.getContext("2d");
-          cx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+          c.width = 384;
+          c.height = 384;
+          c.getContext("2d").drawImage(img, sx, sy, minSide, minSide, 0, 0, 384, 384);
           const pngIcon = c.toDataURL("image/png");
-
           try {
             localStorage.setItem(APP_ICON_KEY, pngIcon);
             applyAppIcon(pngIcon);
@@ -858,7 +831,6 @@
       applyAppIcon(null);
     }
 
-    /* === QUẢN LÝ & KIỂM TRA 2 API KEY MIỄN PHÍ === */
     function updateActiveAiChip() {
       const chip = document.getElementById("activeAiChip");
       if (!chip) return;
@@ -867,12 +839,12 @@
       const q = document.getElementById("groqKeyInput")?.value.trim() || "";
 
       if (p === "gemini") {
-        chip.textContent = g ? "🤖 AI: Chỉ Gemini (Đã nhập Key)" : "⚠️ AI: Chỉ Gemini (Thiếu Key!)";
+        chip.textContent = g ? "🤖 AI: Chỉ Gemini (Sẵn sàng)" : "⚠️ AI: Chỉ Gemini (Thiếu Key!)";
       } else if (p === "groq") {
-        chip.textContent = q ? "⚡ AI: Chỉ Groq (Đã nhập Key)" : "⚠️ AI: Chỉ Groq (Thiếu Key!)";
+        chip.textContent = q ? "⚡ AI: Chỉ Groq (Sẵn sàng)" : "⚠️ AI: Chỉ Groq (Thiếu Key!)";
       } else {
         const count = (g ? 1 : 0) + (q ? 1 : 0);
-        chip.textContent = count > 0 ? `🤖 AI: Tự động (${count} Key sẵn sàng)` : "🤖 AI: Tự động (Chưa nhập Key)";
+        chip.textContent = count > 0 ? `🤖 AI: Tự động (${count} Key sẵn sàng)` : "⚠️ AI: Thiếu API Key!";
       }
     }
 
@@ -919,22 +891,11 @@
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
           .map(m => (m.name || "").replace(/^models\//, ""))
           .filter(id => id.startsWith("gemini-") && !/embedding|imagen|veo|tts|audio|live|computer|robotics|aqa/i.test(id));
-
         if (valid.length === 0) return fallback;
-
-        const preferred = [
-          "gemini-3.8-flash",
-          "gemini-3.5-flash",
-          "gemini-3.0-flash",
-          "gemini-2.5-flash"
-        ];
+        const preferred = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash"];
         const flashModels = valid.filter(id => /flash/i.test(id) && !preferred.includes(id));
         const otherModels = valid.filter(id => !/flash/i.test(id) && !preferred.includes(id));
-        return [
-          ...preferred.filter(id => valid.includes(id)),
-          ...flashModels,
-          ...otherModels
-        ];
+        return [...preferred.filter(id => valid.includes(id)), ...flashModels, ...otherModels];
       } catch (e) {
         return fallback;
       }
@@ -943,16 +904,13 @@
     async function testSingleGemini(key) {
       const models = await getAvailableGeminiModels(key);
       let lastErr = "Không kết nối được";
-
       for (const m of models.slice(0, 4)) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
         try {
           const r = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: "Reply OK" }] }]
-            })
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }] })
           });
           if (r.ok) return { ok: true, model: m };
           const errData = await r.json().catch(() => ({}));
@@ -961,7 +919,6 @@
           lastErr = e.message;
         }
       }
-
       return { ok: false, error: lastErr };
     }
 
@@ -979,7 +936,6 @@
         const availableIds = (modelsJson.data || [])
           .map(x => x.id)
           .filter(id => id && !/whisper|tts|guard|orpheus|playai/i.test(id));
-
         const preferred = [
           "openai/gpt-oss-120b",
           "meta-llama/llama-4-maverick-17b-128e-instruct",
@@ -987,27 +943,14 @@
           "qwen/qwen3-32b",
           "openai/gpt-oss-20b"
         ];
-        const orderedModels = [
-          ...preferred.filter(m => availableIds.includes(m)),
-          ...availableIds.filter(m => !preferred.includes(m))
-        ];
-
-        if (orderedModels.length === 0) {
-          return { ok: false, error: "Tài khoản Groq không có model chat khả dụng." };
-        }
+        const orderedModels = [...preferred.filter(m => availableIds.includes(m)), ...availableIds.filter(m => !preferred.includes(m))];
+        if (orderedModels.length === 0) return { ok: false, error: "Tài khoản Groq không có model chat khả dụng." };
 
         const chosenModel = orderedModels[0];
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
-          headers: {
-            "Authorization": `Bearer ${key}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: chosenModel,
-            messages: [{ role: "user", content: "Reply OK" }],
-            max_tokens: 5
-          })
+          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: chosenModel, messages: [{ role: "user", content: "Reply OK" }], max_tokens: 5 })
         });
         if (r.ok) return { ok: true, model: chosenModel };
         const errData = await r.json().catch(() => ({}));
@@ -1062,16 +1005,13 @@
       updateActiveAiChip();
     }
 
-    /* === HỆ THỐNG CHỐNG NGỦ ĐÔNG (COLAB + ĐIỆN THOẠI) === */
     function initAntiSleep() {
       const saved = localStorage.getItem(ANTI_SLEEP_KEY);
       antiSleepEnabled = saved === null ? true : saved === "true";
       const cb = document.getElementById("optAntiSleep");
       if (cb) cb.checked = antiSleepEnabled;
       updateAntiSleepUI();
-      if (antiSleepEnabled) {
-        startAntiSleepLoop();
-      }
+      if (antiSleepEnabled) startAntiSleepLoop();
     }
 
     function toggleAntiSleep(enabled) {
@@ -1090,23 +1030,11 @@
       const chip = document.getElementById("antiSleepChip");
       const box = document.getElementById("antiSleepStatusBox");
       if (antiSleepEnabled) {
-        if (chip) {
-          chip.className = "status-chip active-guard";
-          chip.textContent = "🛡️ Chống ngủ đông: BẬT";
-        }
-        if (box) {
-          box.className = "token-status-box ok";
-          box.textContent = extraNote || "🛡️ Chống ngủ đông đang BẬT — Tự động giữ kết nối Colab (25s/lần) & giữ màn hình không tắt.";
-        }
+        if (chip) { chip.className = "status-chip active-guard"; chip.textContent = "🛡️ Chống ngủ đông: BẬT"; }
+        if (box) { box.className = "token-status-box ok"; box.textContent = extraNote || "🛡️ Chống ngủ đông đang BẬT — Tự động giữ kết nối Colab (25s/lần) & giữ màn hình không tắt."; }
       } else {
-        if (chip) {
-          chip.className = "status-chip";
-          chip.textContent = "💤 Chống ngủ đông: TẮT";
-        }
-        if (box) {
-          box.className = "token-status-box";
-          box.textContent = "⚪ Chống ngủ đông đang TẮT. Colab có thể ngắt kết nối nếu bạn để máy chờ lâu.";
-        }
+        if (chip) { chip.className = "status-chip"; chip.textContent = "💤 Chống ngủ đông: TẮT"; }
+        if (box) { box.className = "token-status-box"; box.textContent = "⚪ Chống ngủ đông đang TẮT."; }
       }
     }
 
@@ -1125,7 +1053,7 @@
           const t = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
           updateAntiSleepUI(`🛡️ Đã giữ Colab thức thành công lúc ${t} (Tự động lặp lại mỗi 25s).`);
         } else if (isManual) {
-          updateAntiSleepUI("⚠️ Colab không phản hồi tín hiệu đánh thức. Hãy kiểm tra lại Link ở Mục 2.");
+          updateAntiSleepUI("⚠️ Colab không phản hồi tín hiệu đánh thức.");
         }
       } catch (e) {
         if (isManual) updateAntiSleepUI("⚠️ Không kết nối được tới Colab để đánh thức.");
@@ -1141,18 +1069,12 @@
     }
 
     function stopAntiSleepLoop() {
-      if (antiSleepTimer) {
-        clearInterval(antiSleepTimer);
-        antiSleepTimer = null;
-      }
+      if (antiSleepTimer) { clearInterval(antiSleepTimer); antiSleepTimer = null; }
       disableBackgroundKeepAliveIfIdle(true);
     }
 
     function getMemberAccounts() {
-      try {
-        const raw = localStorage.getItem(MEMBERS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) { return []; }
+      try { const raw = localStorage.getItem(MEMBERS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
     }
 
     function saveMemberAccounts(list) {
@@ -1161,24 +1083,19 @@
     }
 
     function getCurrentSession() {
-      try {
-        const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
+      try { const raw = localStorage.getItem(AUTH_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
     }
 
     function handleLogin() {
       const user = document.getElementById("loginUser").value.trim().toLowerCase();
       const pass = document.getElementById("loginPass").value;
       if (!user || !pass) return alert("Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
-
       if (user === ADMIN_EMAIL && pass === ADMIN_PASS) {
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email: user, role: "admin" }));
         document.getElementById("loginPass").value = "";
         updateAuthUI();
         return;
       }
-
       const found = getMemberAccounts().find(m => m.email.toLowerCase() === user && m.password === pass);
       if (found) {
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email: found.email, role: "member" }));
@@ -1197,12 +1114,10 @@
     function addMemberAccount() {
       const session = getCurrentSession();
       if (!session || session.role !== "admin") return;
-
       const email = document.getElementById("newMemberUser").value.trim().toLowerCase();
       const password = document.getElementById("newMemberPass").value.trim();
       if (!email || !password) return alert("Hãy nhập tài khoản và mật khẩu cho thành viên mới.");
       if (email === ADMIN_EMAIL) return alert("Tài khoản này trùng với tài khoản Admin.");
-
       const list = getMemberAccounts();
       if (list.some(m => m.email.toLowerCase() === email)) return alert("Tài khoản này đã tồn tại!");
       list.push({ email, password });
@@ -1258,7 +1173,6 @@
         document.getElementById("loggedInEmail").textContent = session.email;
         lockedBox.style.display = "none";
         unlockedBox.style.display = "flex";
-
         if (session.role === "admin") {
           roleBadge.className = "role-tag role-admin";
           roleBadge.innerHTML = "<strong>ADMIN</strong>";
@@ -1303,7 +1217,6 @@
       e.preventDefault();
       const pasted = (e.clipboardData || window.clipboardData).getData("text").trim();
       const input = document.getElementById("apiUrl");
-      input.value = "";
       input.value = pasted;
       saveTokenDirect(pasted);
       if (pasted) checkServer(true);
@@ -1314,7 +1227,6 @@
       input.value = "";
       localStorage.removeItem(TOKEN_KEY);
       setTokenStatusUI("checking", "⏳ Đang đọc bộ nhớ tạm để dán Token...");
-
       try {
         if (navigator.clipboard && navigator.clipboard.readText) {
           const clipText = (await navigator.clipboard.readText()).trim();
@@ -1326,7 +1238,6 @@
           }
         }
       } catch (err) {}
-
       setTokenStatusUI("", "📋 Đã xóa token cũ! Hãy chạm vào ô phía trên và chọn 'Dán' để đè token mới.");
       input.focus();
     }
@@ -1352,7 +1263,6 @@
         setTokenStatusUI("err", "🔴 Chưa có Token. Hãy dán link https://...trycloudflare.com vào ô trên.");
         return;
       }
-
       if (!/^https?:\/\/.+/i.test(url)) {
         badge.textContent = "Link không hợp lệ";
         badge.className = "badge offline";
@@ -1362,26 +1272,17 @@
 
       badge.textContent = "Đang kiểm tra...";
       badge.className = "badge";
-      if (checkBtn) {
-        checkBtn.disabled = true;
-        checkBtn.textContent = "⏳ Đang kiểm tra máy chủ...";
-      }
+      if (checkBtn) { checkBtn.disabled = true; checkBtn.textContent = "⏳ Đang kiểm tra máy chủ..."; }
       setTokenStatusUI("checking", "⏳ Đang gửi tín hiệu tới Google Colab (tối đa 8 giây)...");
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 8000);
 
       try {
-        const res = await fetch(`${url}/health`, {
-          method: "GET",
-          cache: "no-store",
-          signal: controller.signal
-        });
+        const res = await fetch(`${url}/health`, { method: "GET", cache: "no-store", signal: controller.signal });
         clearTimeout(timeoutId);
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
         if (data.status === "ok") {
           const gpuInfo = data.gpu || "GPU Ready";
           badge.textContent = `Online (${gpuInfo})`;
@@ -1396,24 +1297,15 @@
         clearTimeout(timeoutId);
         badge.textContent = "Token ngắt / Hết hạn";
         badge.className = "badge offline";
-        const reason = e.name === "AbortError"
-          ? "Quá thời gian chờ (8s) — Colab đã tắt hoặc mạng yếu."
-          : "Không kết nối được — Link Cloudflare đã hết hạn hoặc ô Colab chưa chạy.";
+        const reason = e.name === "AbortError" ? "Quá thời gian chờ (8s) — Colab đã tắt hoặc mạng yếu." : "Không kết nối được — Link Cloudflare đã hết hạn hoặc ô Colab chưa chạy.";
         setTokenStatusUI("err", `🔴 Token KHÔNG chạy! ${reason}`);
       } finally {
-        if (checkBtn) {
-          checkBtn.disabled = false;
-          checkBtn.textContent = "Kiểm tra kết nối máy chủ";
-        }
+        if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = "Kiểm tra kết nối máy chủ"; }
       }
     }
 
     function requestNotifyPermission() {
-      try {
-        if ("Notification" in window && Notification.permission === "default") {
-          Notification.requestPermission().catch(() => {});
-        }
-      } catch (e) {}
+      try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch (e) {}
     }
 
     function playCompletionChime() {
@@ -1444,19 +1336,14 @@
       banner.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, 7000);
-
       try {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("🎉 Video đã dịch hoàn tất!", {
-            body: `${fileName} đã sẵn sàng xem và lưu vào thư viện.`
-          });
+          new Notification("🎉 Video đã dịch hoàn tất!", { body: `${fileName} đã sẵn sàng xem và lưu vào thư viện.` });
         }
       } catch (e) {}
     }
 
-    function hideToast() {
-      document.getElementById("toastBanner").classList.remove("show");
-    }
+    function hideToast() { document.getElementById("toastBanner").classList.remove("show"); }
 
     async function enableBackgroundKeepAlive() {
       try {
@@ -1478,15 +1365,11 @@
             osc.start();
           }
         }
-        if (silentAudioCtx && silentAudioCtx.state === "suspended") {
-          await silentAudioCtx.resume();
-        }
+        if (silentAudioCtx && silentAudioCtx.state === "suspended") await silentAudioCtx.resume();
       } catch (e) {}
     }
 
-    function isActiveStatus(st) {
-      return st === "processing" || st === "uploading" || st === "queued";
-    }
+    function isActiveStatus(st) { return st === "processing" || st === "uploading" || st === "queued"; }
 
     function disableBackgroundKeepAliveIfIdle(force = false) {
       if (antiSleepEnabled && !force) return;
@@ -1518,27 +1401,19 @@
     }
 
     function loadHistory() {
-      try {
-        const raw = localStorage.getItem(HISTORY_KEY);
-        jobHistory = raw ? JSON.parse(raw) : [];
-      } catch (e) { jobHistory = []; }
+      try { const raw = localStorage.getItem(HISTORY_KEY); jobHistory = raw ? JSON.parse(raw) : []; } catch (e) { jobHistory = []; }
       renderHistoryDrawer();
     }
 
     function saveHistory() {
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(jobHistory.slice(0, 40)));
-      } catch (e) {}
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(jobHistory.slice(0, 40))); } catch (e) {}
       renderHistoryDrawer();
     }
 
     function upsertJob(jobData) {
       const idx = jobHistory.findIndex(j => j.job_id === jobData.job_id);
-      if (idx >= 0) {
-        jobHistory[idx] = { ...jobHistory[idx], ...jobData };
-      } else {
-        jobHistory.unshift(jobData);
-      }
+      if (idx >= 0) jobHistory[idx] = { ...jobHistory[idx], ...jobData };
+      else jobHistory.unshift(jobData);
       saveHistory();
     }
 
@@ -1587,6 +1462,7 @@
               <div class="mini-bar"><div class="mini-fill" style="width:${j.progress || 5}%;"></div></div>
               <div class="hist-meta">${escapeHtml(j.message || "Đang xử lý ngầm trên Colab...")}</div>
             ` : ""}
+            ${j.status === "error" ? `<div class="hist-meta" style="color:#f87171;">${escapeHtml(j.message || "Lỗi xử lý")}</div>` : ""}
             <div class="hist-actions">
               ${j.status === "completed" ? `<button class="btn-primary" onclick="loadHistoryResult('${j.job_id}')">Mở xem & Lưu</button>` : ""}
               ${isActiveStatus(j.status) ? `<button class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem vòng tiến độ</button>` : ""}
@@ -1631,10 +1507,7 @@
       if (!job) return;
       closeDrawer();
       const url = getBaseUrl() || job.api_url;
-      if (!url) {
-        openDrawer("settings");
-        return alert("Hãy nhập Token Google Colab trong Cài đặt để mở video!");
-      }
+      if (!url) { openDrawer("settings"); return alert("Hãy nhập Token Google Colab trong Cài đặt để mở video!"); }
       focusedJobId = jobId;
       await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", false, job.ai_engine || "");
     }
@@ -1644,7 +1517,6 @@
       sec4.style.display = "flex";
       document.getElementById("sec4Badge").textContent = "Đang xử lý";
       document.getElementById("sec4Badge").className = "badge";
-
       document.getElementById("circularProgressBox").style.display = "flex";
       document.getElementById("completedShowcase").style.display = "none";
 
@@ -1663,10 +1535,7 @@
 
     async function pollAllActiveJobs() {
       const activeJobs = jobHistory.filter(j => isActiveStatus(j.status));
-      if (activeJobs.length === 0) {
-        disableBackgroundKeepAliveIfIdle();
-        return;
-      }
+      if (activeJobs.length === 0) { disableBackgroundKeepAliveIfIdle(); return; }
 
       for (const job of activeJobs) {
         const url = getBaseUrl() || job.api_url;
@@ -1677,27 +1546,17 @@
           const data = await res.json();
 
           if (data.status === "processing" || data.status === "queued") {
-            const scaledPct = data.status === "queued"
-              ? 5
-              : Math.min(96, Math.max(15, Math.round((data.progress || 15) * 0.96)));
+            const scaledPct = data.status === "queued" ? 5 : Math.min(96, Math.max(15, Math.round((data.progress || 15) * 0.96)));
             upsertJob({
-              job_id: job.job_id,
-              status: data.status,
-              progress: scaledPct,
-              message: data.message || "Đang xử lý...",
-              ai_engine: data.ai_engine || job.ai_engine || "",
+              job_id: job.job_id, status: data.status, progress: scaledPct,
+              message: data.message || "Đang xử lý...", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || job.segments || []
             });
-            if (focusedJobId === job.job_id) {
-              showCircularProgress(scaledPct, job.file_name, data.message || "Đang xử lý...");
-            }
+            if (focusedJobId === job.job_id) showCircularProgress(scaledPct, job.file_name, data.message || "Đang xử lý...");
           } else if (data.status === "completed") {
             upsertJob({
-              job_id: job.job_id,
-              status: "completed",
-              progress: 100,
-              message: "Hoàn tất!",
-              ai_engine: data.ai_engine || job.ai_engine || "",
+              job_id: job.job_id, status: "completed", progress: 100,
+              message: "Hoàn tất!", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || []
             });
             triggerCompletionNotification(job.file_name || "Video");
@@ -1709,6 +1568,8 @@
           } else if (data.status === "error") {
             upsertJob({ job_id: job.job_id, status: "error", message: data.message || "Lỗi xử lý" });
             if (focusedJobId === job.job_id) {
+              document.getElementById("sec4Badge").textContent = "Lỗi xử lý";
+              document.getElementById("sec4Badge").className = "badge offline";
               showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message);
             }
             disableBackgroundKeepAliveIfIdle();
@@ -1719,10 +1580,7 @@
 
     async function syncJobsFromServer(showToast = false) {
       const url = getBaseUrl();
-      if (!url) {
-        if (showToast) alert("Chưa có Token Colab trong Cài đặt.");
-        return;
-      }
+      if (!url) { if (showToast) alert("Chưa có Token Colab trong Cài đặt."); return; }
       try {
         const res = await fetch(`${url}/api/jobs`);
         if (!res.ok) return;
@@ -1782,10 +1640,7 @@
     const canvas = document.getElementById("overlayCanvas");
     const ctx = canvas.getContext("2d");
 
-    function toggleDrawMode() {
-      drawMode = !drawMode;
-      updateDrawButton();
-    }
+    function toggleDrawMode() { drawMode = !drawMode; updateDrawButton(); }
 
     function updateDrawButton() {
       const btn = document.getElementById("btnToggleDraw");
@@ -1857,12 +1712,7 @@
       const w = Math.abs(endX - startX) / canvas.width;
       const h = Math.abs(endY - startY) / canvas.height;
 
-      if (w * h > 0.55) {
-        alert("Vùng chọn quá lớn. Chỉ nên khoanh gọn vào góc có logo.");
-        redrawBoxes();
-        return;
-      }
-
+      if (w * h > 0.55) { alert("Vùng chọn quá lớn. Chỉ nên khoanh gọn vào góc có logo."); redrawBoxes(); return; }
       if (w > 0.02 && h > 0.02) {
         logoBoxes.push({ x, y, w, h });
         document.getElementById("btnClearBoxes").style.display = "inline-flex";
@@ -1927,6 +1777,10 @@
         openDrawer("settings");
         return alert("Bạn đang chọn 'Chỉ dùng Groq' nhưng chưa dán Groq API Key ở Mục 3!");
       }
+      if (aiProvider === "auto" && !gKey && !qKey) {
+        openDrawer("settings");
+        return alert("Đã tắt dịch dự phòng! Bạn cần dán ít nhất 1 API Key (Gemini hoặc Groq) ở Mục 3.");
+      }
 
       requestNotifyPermission();
       enableBackgroundKeepAlive();
@@ -1938,16 +1792,9 @@
 
       focusedJobId = clientJobId;
       upsertJob({
-        job_id: clientJobId,
-        file_name: origFileName,
-        src_lang: srcLang,
-        tgt_lang: tgtLang,
-        status: "uploading",
-        progress: 2,
-        message: "Đang tải video lên máy chủ...",
-        created_at: formatNow(),
-        api_url: url,
-        segments: []
+        job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
+        status: "uploading", progress: 2, message: "Đang tải video lên máy chủ...",
+        created_at: formatNow(), api_url: url, segments: []
       });
 
       showCircularProgress(2, origFileName, "Đang tải video lên máy chủ...");
@@ -1963,8 +1810,6 @@
       formData.append("erase_text", document.getElementById("optEraseText").checked);
       formData.append("burn_sub", document.getElementById("optBurnSub").checked);
       formData.append("logo_boxes", JSON.stringify(logoBoxes));
-
-      /* Gửi kèm lựa chọn AI & 2 API Key miễn phí sang Colab */
       formData.append("ai_provider", aiProvider);
       formData.append("gemini_api_key", gKey);
       formData.append("groq_api_key", qKey);
@@ -1979,9 +1824,7 @@
           const barPct = Math.max(3, Math.min(15, Math.round(uploadPct * 0.15)));
           const msg = uploadPct < 100 ? `Đang tải video lên (${uploadPct}%)...` : "Đã tải xong, Colab đang xử lý ngầm...";
           upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, message: msg });
-          if (focusedJobId === clientJobId) {
-            showCircularProgress(barPct, origFileName, msg);
-          }
+          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg);
         }
       };
 
@@ -1990,12 +1833,7 @@
           try {
             const data = JSON.parse(xhr.responseText);
             const serverJobId = data.job_id || clientJobId;
-            upsertJob({
-              job_id: serverJobId,
-              status: data.status || "processing",
-              progress: 15,
-              message: "Đang xử lý ngầm trên Colab..."
-            });
+            upsertJob({ job_id: serverJobId, status: data.status || "processing", progress: 15, message: "Đang xử lý ngầm trên Colab..." });
             ensureBackgroundPoller();
           } catch (err) {
             upsertJob({ job_id: clientJobId, status: "error", message: err.message });
@@ -2011,16 +1849,12 @@
         ensureBackgroundPoller();
       };
 
-      xhr.ontimeout = () => {
-        upsertJob({ job_id: clientJobId, status: "error", message: "Hết thời gian chờ tải lên" });
-      };
-
+      xhr.ontimeout = () => { upsertJob({ job_id: clientJobId, status: "error", message: "Hết thời gian chờ tải lên" }); };
       xhr.send(formData);
     }
 
     async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "") {
       showCircularProgress(98, origName, "Đang tải video thành phẩm vào bộ nhớ...");
-
       const videoApiUrl = `${url}/api/download/${jobId}/video`;
       const srtApiUrl = `${url}/api/download/${jobId}/srt`;
 
@@ -2034,10 +1868,7 @@
       saveBtn.textContent = "⏳ Đang nạp file lưu...";
 
       try {
-        const [vRes, sRes] = await Promise.all([
-          fetch(videoApiUrl, { cache: "no-store" }),
-          fetch(srtApiUrl, { cache: "no-store" })
-        ]);
+        const [vRes, sRes] = await Promise.all([fetch(videoApiUrl, { cache: "no-store" }), fetch(srtApiUrl, { cache: "no-store" })]);
         if (vRes.ok) {
           const buf = await vRes.arrayBuffer();
           if (buf.byteLength > 1000) {
@@ -2045,10 +1876,7 @@
             finalVideoSrc = URL.createObjectURL(cachedVideoBlob);
           }
         }
-        if (sRes.ok) {
-          const srtBlob = await sRes.blob();
-          finalSrtSrc = URL.createObjectURL(srtBlob);
-        }
+        if (sRes.ok) finalSrtSrc = URL.createObjectURL(await sRes.blob());
       } catch (e) {}
 
       saveBtn.disabled = false;
@@ -2072,7 +1900,6 @@
       const dlVid = document.getElementById("downloadVideoBtn");
       dlVid.href = finalVideoSrc;
       dlVid.download = cachedFileName;
-
       document.getElementById("downloadSrtBtn").href = finalSrtSrc;
 
       const tBox = document.getElementById("transcriptBox");
@@ -2092,21 +1919,10 @@
         alert("Video chưa nạp xong vào bộ nhớ máy. Hãy đợi 2 giây hoặc bấm 'Tải Video (.MP4)'.");
         return;
       }
-
-      const file = new File([cachedVideoBlob], cachedFileName, {
-        type: "video/mp4",
-        lastModified: Date.now()
-      });
-
+      const file = new File([cachedVideoBlob], cachedFileName, { type: "video/mp4", lastModified: Date.now() });
       if (navigator.share) {
-        try {
-          await navigator.share({ files: [file] });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+        try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; }
       }
-
       document.getElementById("downloadVideoBtn").click();
     }
 
@@ -2115,7 +1931,6 @@
       loadAiKeys();
       initAntiSleep();
       applyAppIcon(localStorage.getItem(APP_ICON_KEY));
-
       const savedToken = localStorage.getItem(TOKEN_KEY);
       if (savedToken) document.getElementById("apiUrl").value = savedToken;
       loadHistory();
