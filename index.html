@@ -909,12 +909,42 @@
       box.textContent = text;
     }
 
+    async function getAvailableGeminiModels(key) {
+      const fallback = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash"];
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (!res.ok) return fallback;
+        const data = await res.json();
+        const valid = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => (m.name || "").replace(/^models\//, ""))
+          .filter(id => id.startsWith("gemini-") && !/embedding|imagen|veo|tts|audio|live|computer|robotics|aqa/i.test(id));
+
+        if (valid.length === 0) return fallback;
+
+        const preferred = [
+          "gemini-3.8-flash",
+          "gemini-3.5-flash",
+          "gemini-3.0-flash",
+          "gemini-2.5-flash"
+        ];
+        const flashModels = valid.filter(id => /flash/i.test(id) && !preferred.includes(id));
+        const otherModels = valid.filter(id => !/flash/i.test(id) && !preferred.includes(id));
+        return [
+          ...preferred.filter(id => valid.includes(id)),
+          ...flashModels,
+          ...otherModels
+        ];
+      } catch (e) {
+        return fallback;
+      }
+    }
+
     async function testSingleGemini(key) {
-      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+      const models = await getAvailableGeminiModels(key);
       let lastErr = "Không kết nối được";
 
-      // 1. Luôn thử cổng Google AI Studio (generativelanguage.googleapis.com) trước cho cả key AIza và AQ.
-      for (const m of models) {
+      for (const m of models.slice(0, 4)) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
         try {
           const r = await fetch(url, {
@@ -932,29 +962,11 @@
         }
       }
 
-      // 2. Nếu là key Vertex Express (bị chặn ở generativelanguage), tự thử cổng aiplatform
-      if (key.startsWith("AQ.")) {
-        for (const m of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
-          const vUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
-          try {
-            const r = await fetch(vUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: "Reply OK" }] }]
-              })
-            });
-            if (r.ok) return { ok: true, model: `${m} (Vertex)` };
-          } catch (e) {}
-        }
-      }
-
       return { ok: false, error: lastErr };
     }
 
     async function testSingleGroq(key) {
       try {
-        // Tự động lấy danh sách model đang hoạt động từ tài khoản Groq
         const modelsRes = await fetch("https://api.groq.com/openai/v1/models", {
           method: "GET",
           headers: { "Authorization": `Bearer ${key}` }
