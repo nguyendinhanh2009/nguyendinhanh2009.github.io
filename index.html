@@ -232,7 +232,7 @@
     .token-status-box {
       padding: 9px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;
       background: #0b0f19; border: 1px solid var(--border); color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.4; word-break: break-word;
     }
     .token-status-box.checking { border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.12); color: #60a5fa; }
     .token-status-box.ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #34d399; }
@@ -910,12 +910,12 @@
     }
 
     async function testSingleGemini(key) {
-      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
       let lastErr = "Không kết nối được";
+
+      // 1. Luôn thử cổng Google AI Studio (generativelanguage.googleapis.com) trước cho cả key AIza và AQ.
       for (const m of models) {
-        const url = key.startsWith("AQ.")
-          ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`
-          : `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
         try {
           const r = await fetch(url, {
             method: "POST",
@@ -931,11 +931,60 @@
           lastErr = e.message;
         }
       }
+
+      // 2. Nếu là key Vertex Express (bị chặn ở generativelanguage), tự thử cổng aiplatform
+      if (key.startsWith("AQ.")) {
+        for (const m of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+          const vUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+          try {
+            const r = await fetch(vUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: "Reply OK" }] }]
+              })
+            });
+            if (r.ok) return { ok: true, model: `${m} (Vertex)` };
+          } catch (e) {}
+        }
+      }
+
       return { ok: false, error: lastErr };
     }
 
     async function testSingleGroq(key) {
       try {
+        // Tự động lấy danh sách model đang hoạt động từ tài khoản Groq
+        const modelsRes = await fetch("https://api.groq.com/openai/v1/models", {
+          method: "GET",
+          headers: { "Authorization": `Bearer ${key}` }
+        });
+        if (!modelsRes.ok) {
+          const errData = await modelsRes.json().catch(() => ({}));
+          return { ok: false, error: errData?.error?.message || `HTTP ${modelsRes.status}` };
+        }
+        const modelsJson = await modelsRes.json();
+        const availableIds = (modelsJson.data || [])
+          .map(x => x.id)
+          .filter(id => id && !/whisper|tts|guard|orpheus|playai/i.test(id));
+
+        const preferred = [
+          "openai/gpt-oss-120b",
+          "meta-llama/llama-4-maverick-17b-128e-instruct",
+          "meta-llama/llama-4-scout-17b-16e-instruct",
+          "qwen/qwen3-32b",
+          "openai/gpt-oss-20b"
+        ];
+        const orderedModels = [
+          ...preferred.filter(m => availableIds.includes(m)),
+          ...availableIds.filter(m => !preferred.includes(m))
+        ];
+
+        if (orderedModels.length === 0) {
+          return { ok: false, error: "Tài khoản Groq không có model chat khả dụng." };
+        }
+
+        const chosenModel = orderedModels[0];
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -943,12 +992,12 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
+            model: chosenModel,
             messages: [{ role: "user", content: "Reply OK" }],
             max_tokens: 5
           })
         });
-        if (r.ok) return { ok: true, model: "llama-3.3-70b" };
+        if (r.ok) return { ok: true, model: chosenModel };
         const errData = await r.json().catch(() => ({}));
         return { ok: false, error: errData?.error?.message || `HTTP ${r.status}` };
       } catch (e) {
