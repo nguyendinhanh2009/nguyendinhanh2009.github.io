@@ -365,7 +365,7 @@
       background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45);
       font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
     }
-    .done-title { font-size: 0.95rem; font-weight: 700; color: #fff; }
+    .done-title { font-size: 0.95rem; font-weight: 700; color: #fff; word-break: break-word; }
     .done-video-frame {
       border-radius: 12px; overflow: hidden; background: #000;
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -385,7 +385,7 @@
   <div class="toast-banner" id="toastBanner">
     <div class="toast-text">
       <strong>🎉 Video đã xử lý hoàn tất!</strong>
-      <span id="toastDesc">Sẵn sàng xem và lưu vào thư viện.</span>
+      <span id="toastDesc">Đã lưu sẵn vào bộ nhớ máy, xem & tải ngay.</span>
     </div>
     <button type="button" class="btn-success" style="padding: 6px 12px; border-radius: 999px; font-size: 0.78rem;" onclick="hideToast()">Đóng</button>
   </div>
@@ -583,7 +583,7 @@
       </div>
       <div class="upload-box" id="dropZone" onclick="document.getElementById('videoInput').click()">
         <strong>Bấm để chọn video từ thiết bị</strong>
-        <p id="fileName">Hỗ trợ MP4, MOV, MKV (Tự động chạy ngầm sau khi tải lên)</p>
+        <p id="fileName">Hỗ trợ MP4, MOV, MKV (Tự động lưu video thành phẩm vào máy)</p>
         <input type="file" id="videoInput" accept="video/*" hidden onchange="handleFileSelect(event)" />
       </div>
 
@@ -629,8 +629,8 @@
       <div class="toggle-list">
         <div class="toggle-item">
           <div>
-            <span>Lồng tiếng giữ chất giọng gốc của nhân vật</span>
-            <small>AI tách giọng từng nhân vật và nhân bản màu giọng gốc sang ngôn ngữ đích, giữ nhạc nền</small>
+            <span>Lồng tiếng khớp khẩu hình & xóa giọng gốc</span>
+            <small>AI lọc bỏ giọng gốc, giữ nhạc nền/tiếng động và lồng tiếng nam/nữ khớp nhịp miệng</small>
           </div>
           <input type="checkbox" id="optDubbing" checked />
         </div>
@@ -689,14 +689,14 @@
           <span class="done-pill">✓ Hoàn thành</span>
         </div>
 
-        <div class="done-video-frame">
-          <video id="resultVideo" controls playsinline preload="metadata"></video>
+        <div class="done-video-frame" id="doneVideoFrame">
+          <video id="resultVideo" controls playsinline preload="auto"></video>
         </div>
 
         <div class="action-pills">
           <button type="button" id="saveLibraryBtn" class="btn-success btn-pill" onclick="saveToLibrary()">📲 Lưu vào Thư viện</button>
-          <a id="downloadVideoBtn" class="btn-link btn-primary btn-pill" download="video_da_dich.mp4">⬇ Tải Video (.MP4)</a>
-          <a id="downloadSrtBtn" class="btn-link btn-outline btn-pill" download="phu_de.srt">📄 Tải Phụ Đề (.SRT)</a>
+          <button type="button" id="downloadVideoBtn" class="btn-primary btn-pill" onclick="downloadVideoFile()">⬇ Tải Video (.MP4)</button>
+          <button type="button" id="downloadSrtBtn" class="btn-outline btn-pill" onclick="downloadSrtFile()">📄 Tải Phụ Đề (.SRT)</button>
         </div>
 
         <div class="transcript-box" id="transcriptBox"></div>
@@ -721,6 +721,8 @@
     const GROQ_KEY_STORAGE = "ai_dub_groq_key_v1";
     const APP_ICON_KEY = "ai_dub_app_icon_v1";
     const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
+    const MEDIA_DB_NAME = "ai_dub_media_db_v1";
+    const MEDIA_STORE_NAME = "completed_media";
 
     const ADMIN_EMAIL = "nguyendinhanh2k9@gmail.com";
     const ADMIN_PASS = "haikokochin";
@@ -732,7 +734,10 @@
     let drawMode = false;
     let startX = 0, startY = 0;
     let cachedVideoBlob = null;
+    let cachedSrtBlob = null;
     let cachedFileName = "video_da_dich.mp4";
+    let cachedSrtName = "phu_de.srt";
+    let activeVideoObjectUrl = null;
     let jobHistory = [];
     let focusedJobId = null;
     let historyFilter = "all";
@@ -743,6 +748,69 @@
     let silentAudioCtx = null;
     let toastTimer = null;
     let manifestBlobUrl = null;
+
+    // --- INDEXEDDB LƯU TRỮ BỀN VỮNG VIDEO & SRT TRÊN THIẾT BỊ ---
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("Trình duyệt không hỗ trợ IndexedDB"));
+        const req = indexedDB.open(MEDIA_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+            db.createObjectStore(MEDIA_STORE_NAME, { keyPath: "job_id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaToDB(jobId, videoBlob, srtBlob) {
+      try {
+        const db = await openMediaDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+          tx.objectStore(MEDIA_STORE_NAME).put({
+            job_id: jobId,
+            videoBlob: videoBlob || null,
+            srtBlob: srtBlob || null,
+            savedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    async function getMediaFromDB(jobId) {
+      try {
+        const db = await openMediaDB();
+        const record = await new Promise((resolve, reject) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+          const req = tx.objectStore(MEDIA_STORE_NAME).get(jobId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return record;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteMediaFromDB(jobId) {
+      try {
+        const db = await openMediaDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+          tx.objectStore(MEDIA_STORE_NAME).delete(jobId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        db.close();
+      } catch (e) {}
+    }
 
     function buildDefaultAppIconDataUrl() {
       const c = document.createElement("canvas");
@@ -1332,7 +1400,7 @@
     function triggerCompletionNotification(fileName) {
       playCompletionChime();
       const banner = document.getElementById("toastBanner");
-      document.getElementById("toastDesc").textContent = `${fileName} đã dịch & lồng tiếng xong!`;
+      document.getElementById("toastDesc").textContent = `${fileName} đã lưu sẵn vào máy, xem & tải ngay!`;
       banner.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, 7000);
@@ -1477,8 +1545,9 @@
       return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function removeHistoryItem(jobId) {
+    async function removeHistoryItem(jobId) {
       jobHistory = jobHistory.filter(j => j.job_id !== jobId);
+      await deleteMediaFromDB(jobId);
       if (focusedJobId === jobId) {
         focusedJobId = null;
         document.getElementById("section4Card").style.display = "none";
@@ -1487,7 +1556,9 @@
       disableBackgroundKeepAliveIfIdle();
     }
 
-    function clearCompletedHistory() {
+    async function clearCompletedHistory() {
+      const doneItems = jobHistory.filter(j => !isActiveStatus(j.status));
+      for (const item of doneItems) await deleteMediaFromDB(item.job_id);
       jobHistory = jobHistory.filter(j => isActiveStatus(j.status));
       saveHistory();
     }
@@ -1506,10 +1577,9 @@
       const job = jobHistory.find(j => j.job_id === jobId);
       if (!job) return;
       closeDrawer();
-      const url = getBaseUrl() || job.api_url;
-      if (!url) { openDrawer("settings"); return alert("Hãy nhập Token Google Colab trong Cài đặt để mở video!"); }
+      const url = getBaseUrl() || job.api_url || "";
       focusedJobId = jobId;
-      await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", false, job.ai_engine || "");
+      await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", true, job.ai_engine || "");
     }
 
     function showCircularProgress(pct, fileName, statusMsg) {
@@ -1560,10 +1630,8 @@
               segments: data.segments || []
             });
             triggerCompletionNotification(job.file_name || "Video");
-            if (focusedJobId === job.job_id || activeJobs.length === 1) {
-              focusedJobId = job.job_id;
-              await finalizeResult(url, job.job_id, data.segments || [], job.file_name || "video_da_dich.mp4", true, data.ai_engine || "");
-            }
+            focusedJobId = job.job_id;
+            await finalizeResult(url, job.job_id, data.segments || [], job.file_name || "video_da_dich.mp4", true, data.ai_engine || "");
             disableBackgroundKeepAliveIfIdle();
           } else if (data.status === "error") {
             upsertJob({ job_id: job.job_id, status: "error", message: data.message || "Lỗi xử lý" });
@@ -1853,34 +1921,71 @@
       xhr.send(formData);
     }
 
+    function setResultActionButtonsDisabled(disabled) {
+      ["saveLibraryBtn", "downloadVideoBtn", "downloadSrtBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+    }
+
     async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "") {
-      showCircularProgress(98, origName, "Đang tải video thành phẩm vào bộ nhớ...");
-      const videoApiUrl = `${url}/api/download/${jobId}/video`;
-      const srtApiUrl = `${url}/api/download/${jobId}/srt`;
-
-      let finalVideoSrc = videoApiUrl;
-      let finalSrtSrc = srtApiUrl;
+      showCircularProgress(98, origName, "Đang nạp video thành phẩm...");
       cachedVideoBlob = null;
+      cachedSrtBlob = null;
       cachedFileName = origName.replace(/\.[^/.]+$/, "") + "_da_dich.mp4";
+      cachedSrtName = origName.replace(/\.[^/.]+$/, "") + "_phu_de.srt";
 
+      setResultActionButtonsDisabled(true);
       const saveBtn = document.getElementById("saveLibraryBtn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = "⏳ Đang nạp file lưu...";
+      saveBtn.textContent = "⏳ Đang nạp file...";
 
-      try {
-        const [vRes, sRes] = await Promise.all([fetch(videoApiUrl, { cache: "no-store" }), fetch(srtApiUrl, { cache: "no-store" })]);
-        if (vRes.ok) {
-          const buf = await vRes.arrayBuffer();
-          if (buf.byteLength > 1000) {
-            cachedVideoBlob = new Blob([buf], { type: "video/mp4" });
-            finalVideoSrc = URL.createObjectURL(cachedVideoBlob);
+      // 1. Ưu tiên đọc từ bộ nhớ IndexedDB trên máy (hoạt động cả khi đã tắt Colab!)
+      const localMedia = await getMediaFromDB(jobId);
+      if (localMedia && localMedia.videoBlob && localMedia.videoBlob.size > 1000) {
+        cachedVideoBlob = localMedia.videoBlob;
+        cachedSrtBlob = localMedia.srtBlob || null;
+      } else if (url) {
+        // 2. Nếu chưa lưu trong máy thì tải từ Colab về và lưu vĩnh viễn vào IndexedDB
+        const videoApiUrl = `${url}/api/download/${jobId}/video`;
+        const srtApiUrl = `${url}/api/download/${jobId}/srt`;
+        try {
+          const [vRes, sRes] = await Promise.all([
+            fetch(videoApiUrl, { cache: "no-store" }),
+            fetch(srtApiUrl, { cache: "no-store" })
+          ]);
+          if (vRes.ok) {
+            const buf = await vRes.arrayBuffer();
+            if (buf.byteLength > 1000) {
+              cachedVideoBlob = new Blob([buf], { type: "video/mp4" });
+            }
           }
-        }
-        if (sRes.ok) finalSrtSrc = URL.createObjectURL(await sRes.blob());
-      } catch (e) {}
+          if (sRes.ok) {
+            const sBuf = await sRes.arrayBuffer();
+            cachedSrtBlob = new Blob([sBuf], { type: "text/plain;charset=utf-8" });
+          }
+          if (cachedVideoBlob) {
+            await saveMediaToDB(jobId, cachedVideoBlob, cachedSrtBlob);
+          }
+        } catch (e) {}
+      }
 
-      saveBtn.disabled = false;
+      // Tạo file SRT dự phòng trực tiếp từ danh sách segments nếu chưa có Blob SRT
+      if (!cachedSrtBlob && Array.isArray(segments) && segments.length > 0) {
+        const srtLines = segments.map((s, idx) => {
+          const fmt = (sec) => {
+            const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+            const sc = String(Math.floor(sec % 60)).padStart(2, "0");
+            const ms = String(Math.floor((sec - Math.floor(sec)) * 1000)).padStart(3, "0");
+            return `${h}:${m}:${sc},${ms}`;
+          };
+          return `${idx + 1}\n${fmt(s.start)} --> ${fmt(s.end)}\n${s.trans}\n`;
+        }).join("\n");
+        cachedSrtBlob = new Blob([srtLines], { type: "text/plain;charset=utf-8" });
+      }
+
       saveBtn.textContent = "📲 Lưu vào Thư viện";
+      setResultActionButtonsDisabled(false);
 
       const sec4 = document.getElementById("section4Card");
       sec4.style.display = "flex";
@@ -1894,39 +1999,93 @@
       document.getElementById("resultAiEngineTag").textContent = aiEngine ? `✨ Dịch ngữ cảnh bởi: ${aiEngine}` : "";
 
       const resultVideo = document.getElementById("resultVideo");
-      resultVideo.src = finalVideoSrc;
-      resultVideo.load();
+      if (activeVideoObjectUrl) {
+        URL.revokeObjectURL(activeVideoObjectUrl);
+        activeVideoObjectUrl = null;
+      }
 
-      const dlVid = document.getElementById("downloadVideoBtn");
-      dlVid.href = finalVideoSrc;
-      dlVid.download = cachedFileName;
-      document.getElementById("downloadSrtBtn").href = finalSrtSrc;
+      if (cachedVideoBlob) {
+        activeVideoObjectUrl = URL.createObjectURL(cachedVideoBlob);
+        resultVideo.src = activeVideoObjectUrl;
+        resultVideo.load();
+      } else {
+        resultVideo.removeAttribute("src");
+        resultVideo.load();
+        alert("Video này chạy trước khi bật lưu trữ bộ nhớ máy và link Colab cũ đã hết hạn. Hãy chạy lại video để tự động lưu vĩnh viễn vào máy!");
+      }
 
       const tBox = document.getElementById("transcriptBox");
-      tBox.innerHTML = segments.map(s => `
+      tBox.innerHTML = (segments || []).map(s => `
         <div class="seg-item">
-          <div class="seg-time">[${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s] • <span style="color:#10b981;">${s.role || "Nhân vật"} (Giọng gốc)</span></div>
-          <div><strong>Gốc:</strong> ${s.orig}</div>
-          <div style="color:#38bdf8;"><strong>Dịch:</strong> ${s.trans}</div>
+          <div class="seg-time">[${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s] • <span style="color:#10b981;">${s.role || "Nhân vật"}</span></div>
+          <div><strong>Gốc:</strong> ${escapeHtml(s.orig)}</div>
+          <div style="color:#38bdf8;"><strong>Dịch:</strong> ${escapeHtml(s.trans)}</div>
         </div>
       `).join("");
 
       if (shouldScroll) showcase.scrollIntoView({ behavior: "smooth" });
     }
 
+    function triggerBlobDownload(blob, fileName) {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      }, 2000);
+    }
+
     async function saveToLibrary() {
+      if (!cachedVideoBlob && focusedJobId) {
+        const rec = await getMediaFromDB(focusedJobId);
+        if (rec && rec.videoBlob) cachedVideoBlob = rec.videoBlob;
+      }
       if (!cachedVideoBlob) {
-        alert("Video chưa nạp xong vào bộ nhớ máy. Hãy đợi 2 giây hoặc bấm 'Tải Video (.MP4)'.");
+        alert("Không tìm thấy dữ liệu video trong bộ nhớ máy (do link Colab cũ đã hết hạn). Hãy xử lý lại video!");
         return;
       }
       const file = new File([cachedVideoBlob], cachedFileName, { type: "video/mp4", lastModified: Date.now() });
       if (navigator.share) {
-        try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+        try {
+          await navigator.share({ files: [file], title: cachedFileName });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
       }
-      document.getElementById("downloadVideoBtn").click();
+      triggerBlobDownload(cachedVideoBlob, cachedFileName);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    async function downloadVideoFile() {
+      if (!cachedVideoBlob && focusedJobId) {
+        const rec = await getMediaFromDB(focusedJobId);
+        if (rec && rec.videoBlob) cachedVideoBlob = rec.videoBlob;
+      }
+      if (!cachedVideoBlob) {
+        alert("Không tìm thấy dữ liệu video trong bộ nhớ máy. Hãy xử lý lại video!");
+        return;
+      }
+      triggerBlobDownload(cachedVideoBlob, cachedFileName);
+    }
+
+    async function downloadSrtFile() {
+      if (!cachedSrtBlob && focusedJobId) {
+        const rec = await getMediaFromDB(focusedJobId);
+        if (rec && rec.srtBlob) cachedSrtBlob = rec.srtBlob;
+      }
+      if (!cachedSrtBlob) {
+        alert("Chưa có dữ liệu phụ đề .SRT cho video này.");
+        return;
+      }
+      triggerBlobDownload(cachedSrtBlob, cachedSrtName);
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
       updateAuthUI();
       loadAiKeys();
       initAntiSleep();
@@ -1940,6 +2099,15 @@
         focusedJobId = running.job_id;
         showCircularProgress(running.progress || 15, running.file_name, "Đang khôi phục tiến trình ngầm...");
         ensureBackgroundPoller();
+      } else {
+        const latestDone = jobHistory.find(j => j.status === "completed");
+        if (latestDone) {
+          const rec = await getMediaFromDB(latestDone.job_id);
+          if (rec && rec.videoBlob) {
+            focusedJobId = latestDone.job_id;
+            await finalizeResult(getBaseUrl(), latestDone.job_id, latestDone.segments || [], latestDone.file_name || "video_da_dich.mp4", false, latestDone.ai_engine || "");
+          }
+        }
       }
       if (getBaseUrl()) checkServer(false);
     });
