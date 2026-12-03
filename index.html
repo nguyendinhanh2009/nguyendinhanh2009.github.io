@@ -319,9 +319,63 @@
       display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
       background: #0f1523; border: 1px solid var(--border); border-radius: 10px; gap: 12px;
     }
-    .toggle-item span { font-size: 0.88rem; }
-    .toggle-item small { display: block; font-size: 0.76rem; color: var(--muted); }
+    .toggle-item-col {
+      display: flex; flex-direction: column; padding: 11px 12px;
+      background: #0f1523; border: 1px solid var(--border); border-radius: 10px; gap: 9px;
+    }
+    .toggle-item span, .toggle-item-col span { font-size: 0.88rem; }
+    .toggle-item small, .toggle-item-col small { display: block; font-size: 0.76rem; color: var(--muted); }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+
+    /* Khung xem trước mẫu chữ phụ đề */
+    .sub-preview-stage {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e293b 100%);
+      border: 1px dashed #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .sub-preview-text {
+      display: inline-block;
+      font-weight: 700;
+      line-height: 1.35;
+      transition: all 0.2s ease;
+    }
+    .sub-style-mac_dinh {
+      font-size: 0.88rem;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 4px 10px;
+      border-radius: 5px;
+    }
+    .sub-style-vang_dien_anh {
+      font-size: 0.92rem;
+      color: #fde047;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 2px 4px #000;
+    }
+    .sub-style-trang_khong_nen {
+      font-size: 0.88rem;
+      color: #ffffff;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    }
+    .sub-style-nen_trang_chu_den {
+      font-size: 0.88rem;
+      color: #111827;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 11px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .sub-style-chu_lon_tiktok {
+      font-size: 1.05rem;
+      color: #ffffff;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px #000;
+    }
 
     .mini-bar { width: 100%; height: 6px; background: #0f1523; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .mini-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.3s; }
@@ -634,19 +688,41 @@
           </div>
           <input type="checkbox" id="optDubbing" checked />
         </div>
-        <div class="toggle-item">
+
+        <div class="toggle-item-col">
           <div>
-            <span>AI quét & xóa chữ gốc trên màn hình</span>
-            <small>Tự động nhận diện chữ gốc (OCR) + xóa vùng logo đã khoanh bằng AI LaMa</small>
+            <span>Xử lý chữ gốc trên video</span>
+            <small>Khung trắng mờ thông minh chỉ tự động che đúng lúc khung hình xuất hiện phụ đề gốc</small>
           </div>
-          <input type="checkbox" id="optEraseText" checked />
+          <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
+            <option value="trang_mo_thong_minh">Che khung trắng mờ thông minh (Chỉ che khi có chữ gốc)</option>
+            <option value="xoa_ai_lama">Xóa sạch chữ bằng AI LaMa (Tẩy nền tự động)</option>
+            <option value="tat">Tắt (Giữ nguyên chữ gốc trên video)</option>
+          </select>
         </div>
-        <div class="toggle-item">
-          <div>
-            <span>Gắn cứng phụ đề mới vào video</span>
-            <small>Hiển thị phụ đề ngôn ngữ đích bên dưới khung hình + xuất file .SRT</small>
+
+        <div class="toggle-item-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span>Gắn cứng phụ đề mới vào video</span>
+              <small>Hiển thị phụ đề ngôn ngữ đích bên dưới khung hình + xuất file .SRT</small>
+            </div>
+            <input type="checkbox" id="optBurnSub" checked onchange="toggleSubStyleArea()" />
           </div>
-          <input type="checkbox" id="optBurnSub" checked />
+
+          <div id="subStyleBox" style="display:flex; flex-direction:column; gap:8px; padding-top:4px; border-top:1px solid #1e293b;">
+            <label style="font-size:0.78rem;">Chọn mẫu chữ phụ đề</label>
+            <select id="subStyleSelect" onchange="updateSubStylePreview()">
+              <option value="mac_dinh">Mặc định (Chữ trắng • Nền đen mờ)</option>
+              <option value="vang_dien_anh">Vàng điện ảnh (Chữ vàng nổi • Viền đen)</option>
+              <option value="trang_khong_nen">Trắng viền đen (Trong suốt • Không khung nền)</option>
+              <option value="nen_trang_chu_den">Nền trắng chữ đen (Kiểu thẻ hiện đại)</option>
+              <option value="chu_lon_tiktok">Chữ lớn TikTok / Shorts (To rõ • Viền đậm)</option>
+            </select>
+            <div class="sub-preview-stage">
+              <span id="subPreviewText" class="sub-preview-text sub-style-mac_dinh">Mẫu phụ đề tiếng Việt hiển thị trên video</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -721,6 +797,8 @@
     const GROQ_KEY_STORAGE = "ai_dub_groq_key_v1";
     const APP_ICON_KEY = "ai_dub_app_icon_v1";
     const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
+    const ERASE_MODE_KEY = "ai_dub_erase_mode_v1";
+    const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
     const MEDIA_DB_NAME = "ai_dub_media_db_v1";
     const MEDIA_STORE_NAME = "completed_media";
 
@@ -748,6 +826,39 @@
     let silentAudioCtx = null;
     let toastTimer = null;
     let manifestBlobUrl = null;
+
+    function saveDisplayPrefs() {
+      const eraseVal = document.getElementById("eraseModeSelect")?.value || "trang_mo_thong_minh";
+      const styleVal = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+      localStorage.setItem(ERASE_MODE_KEY, eraseVal);
+      localStorage.setItem(SUB_STYLE_KEY, styleVal);
+    }
+
+    function updateSubStylePreview() {
+      saveDisplayPrefs();
+      const styleVal = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+      const previewEl = document.getElementById("subPreviewText");
+      if (previewEl) {
+        previewEl.className = `sub-preview-text sub-style-${styleVal}`;
+      }
+    }
+
+    function toggleSubStyleArea() {
+      const checked = document.getElementById("optBurnSub")?.checked;
+      const box = document.getElementById("subStyleBox");
+      if (box) box.style.display = checked ? "flex" : "none";
+    }
+
+    function loadDisplayPrefs() {
+      const savedErase = localStorage.getItem(ERASE_MODE_KEY) || "trang_mo_thong_minh";
+      const savedStyle = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
+      const eraseEl = document.getElementById("eraseModeSelect");
+      const styleEl = document.getElementById("subStyleSelect");
+      if (eraseEl) eraseEl.value = savedErase;
+      if (styleEl) styleEl.value = savedStyle;
+      updateSubStylePreview();
+      toggleSubStyleArea();
+    }
 
     function openMediaDB() {
       return new Promise((resolve, reject) => {
@@ -1855,6 +1966,8 @@
       const clientJobId = Math.random().toString(36).substring(2, 10);
       const srcLang = document.getElementById("srcLang").value;
       const tgtLang = document.getElementById("tgtLang").value;
+      const eraseMode = document.getElementById("eraseModeSelect").value;
+      const subStyle = document.getElementById("subStyleSelect").value;
       const origFileName = selectedFile.name;
 
       focusedJobId = clientJobId;
@@ -1874,8 +1987,10 @@
       formData.append("src_lang", srcLang);
       formData.append("tgt_lang", tgtLang);
       formData.append("dubbing", document.getElementById("optDubbing").checked);
-      formData.append("erase_text", document.getElementById("optEraseText").checked);
+      formData.append("erase_mode", eraseMode);
+      formData.append("erase_text", eraseMode !== "tat");
       formData.append("burn_sub", document.getElementById("optBurnSub").checked);
+      formData.append("sub_style", subStyle);
       formData.append("logo_boxes", JSON.stringify(logoBoxes));
       formData.append("ai_provider", aiProvider);
       formData.append("gemini_api_key", gKey);
@@ -2090,6 +2205,7 @@
     window.addEventListener("DOMContentLoaded", async () => {
       updateAuthUI();
       loadAiKeys();
+      loadDisplayPrefs();
       initAntiSleep();
       applyAppIcon(localStorage.getItem(APP_ICON_KEY));
       const savedToken = localStorage.getItem(TOKEN_KEY);
