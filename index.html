@@ -692,11 +692,11 @@
         <div class="toggle-item-col">
           <div>
             <span>Xử lý chữ gốc trên video</span>
-            <small>Khung trắng mờ thông minh chỉ tự động che đúng lúc khung hình xuất hiện phụ đề gốc</small>
+            <small>Mặc định tự động xóa sạch phụ đề gốc trên khung hình bằng AI LaMa</small>
           </div>
           <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
+            <option value="xoa_ai_lama" selected>Xóa sạch chữ bằng AI LaMa (Tẩy nền tự động)</option>
             <option value="trang_mo_thong_minh">Che khung trắng mờ thông minh (Chỉ che khi có chữ gốc)</option>
-            <option value="xoa_ai_lama">Xóa sạch chữ bằng AI LaMa (Tẩy nền tự động)</option>
             <option value="tat">Tắt (Giữ nguyên chữ gốc trên video)</option>
           </select>
         </div>
@@ -797,7 +797,7 @@
     const GROQ_KEY_STORAGE = "ai_dub_groq_key_v1";
     const APP_ICON_KEY = "ai_dub_app_icon_v1";
     const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
-    const ERASE_MODE_KEY = "ai_dub_erase_mode_v1";
+    const ERASE_MODE_KEY = "ai_dub_erase_mode_v2";
     const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
     const MEDIA_DB_NAME = "ai_dub_media_db_v1";
     const MEDIA_STORE_NAME = "completed_media";
@@ -828,7 +828,7 @@
     let manifestBlobUrl = null;
 
     function saveDisplayPrefs() {
-      const eraseVal = document.getElementById("eraseModeSelect")?.value || "trang_mo_thong_minh";
+      const eraseVal = document.getElementById("eraseModeSelect")?.value || "xoa_ai_lama";
       const styleVal = document.getElementById("subStyleSelect")?.value || "mac_dinh";
       localStorage.setItem(ERASE_MODE_KEY, eraseVal);
       localStorage.setItem(SUB_STYLE_KEY, styleVal);
@@ -850,7 +850,7 @@
     }
 
     function loadDisplayPrefs() {
-      const savedErase = localStorage.getItem(ERASE_MODE_KEY) || "trang_mo_thong_minh";
+      const savedErase = localStorage.getItem(ERASE_MODE_KEY) || "xoa_ai_lama";
       const savedStyle = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
       const eraseEl = document.getElementById("eraseModeSelect");
       const styleEl = document.getElementById("subStyleSelect");
