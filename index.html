@@ -383,7 +383,7 @@
 
     .circular-progress-box {
       display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px 16px; background: radial-gradient(circle at center, #17233b 0%, #0f1523 100%);
+      padding: 22px 16px; background: radial-gradient(circle at center, #17233b 0%, #0f1523 100%);
       border: 1px solid #263552; border-radius: 16px; text-align: center; gap: 12px;
     }
     .ring-wrap { position: relative; width: 148px; height: 148px; display: flex; align-items: center; justify-content: center; }
@@ -392,16 +392,60 @@
     .ring-fg {
       fill: none; stroke: url(#ringGrad); stroke-width: 11; stroke-linecap: round;
       stroke-dasharray: 389.56; stroke-dashoffset: 389.56;
-      transition: stroke-dashoffset 0.45s ease;
+      transition: stroke-dashoffset 0.35s ease;
     }
     .ring-center {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center;
     }
-    .ring-pct { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.1; }
+    .ring-pct { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .ring-sub { font-size: 0.7rem; color: #60a5fa; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
     .ring-filename { font-size: 0.9rem; font-weight: 600; color: #f8fafc; max-width: 90%; word-break: break-word; }
-    .ring-status-msg { font-size: 0.84rem; color: #94a3b8; }
+    .ring-step-pill {
+      background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #60a5fa; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+    }
+    .ring-status-msg { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
+
+    /* BẢNG 6 NẤC TIẾN TRÌNH CHI TIẾT */
+    .steps-timeline {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+      text-align: left;
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid #22304a;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+      color: #64748b;
+      transition: all 0.2s;
+    }
+    .step-row.done {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+    .step-row.active {
+      color: #f8fafc;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .step-row-left { display: flex; align-items: center; gap: 7px; }
+    .step-row-pct { font-variant-numeric: tabular-nums; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
 
     .completed-showcase {
       display: none; flex-direction: column; gap: 14px;
@@ -748,11 +792,15 @@
           </svg>
           <div class="ring-center">
             <span class="ring-pct" id="ringPct">0%</span>
-            <span class="ring-sub">Đang chạy</span>
+            <span class="ring-sub">Chi tiết</span>
           </div>
         </div>
         <div class="ring-filename" id="ringFileName">Đang chuẩn bị...</div>
+        <div class="ring-step-pill" id="ringStepPill">Nấc 1/6 • Tải lên & Tách âm thanh</div>
         <div class="ring-status-msg" id="ringStatusMsg">Đang tải video lên máy chủ...</div>
+
+        <!-- BẢNG 6 NẤC CHI TIẾT -->
+        <div class="steps-timeline" id="stepsTimeline"></div>
       </div>
 
       <div class="completed-showcase" id="completedShowcase">
@@ -804,6 +852,15 @@
     const ADMIN_EMAIL = "nguyendinhanh2k9@gmail.com";
     const ADMIN_PASS = "haikokochin";
     const RING_CIRCUMFERENCE = 2 * Math.PI * 62;
+
+    const PIPELINE_STEPS = [
+      { idx: 1, name: "Tải lên & Tách âm thanh gốc", range: "0% – 21%" },
+      { idx: 2, name: "Nhận diện thoại & Phân vai Nam/Nữ", range: "22% – 40%" },
+      { idx: 3, name: "AI hiệu đính & Dịch ngữ cảnh", range: "41% – 52%" },
+      { idx: 4, name: "Quét & Xóa chữ gốc trên video", range: "53% – 74%" },
+      { idx: 5, name: "Tổng hợp giọng lồng tiếng", range: "75% – 90%" },
+      { idx: 6, name: "Gắn phụ đề & Xuất file MP4", range: "91% – 100%" }
+    ];
 
     let selectedFile = null;
     let logoBoxes = [];
@@ -1673,11 +1730,49 @@
       saveHistory();
     }
 
+    function inferStepIndex(pct) {
+      if (pct <= 21) return 1;
+      if (pct <= 40) return 2;
+      if (pct <= 52) return 3;
+      if (pct <= 74) return 4;
+      if (pct <= 90) return 5;
+      return 6;
+    }
+
+    function renderStepsTimeline(currentPct, stepIndex) {
+      const container = document.getElementById("stepsTimeline");
+      if (!container) return;
+      const activeIdx = stepIndex || inferStepIndex(currentPct);
+      container.innerHTML = PIPELINE_STEPS.map(st => {
+        let cls = "";
+        let icon = "○";
+        let rightTag = st.range;
+        if (st.idx < activeIdx || currentPct >= 100) {
+          cls = "done";
+          icon = "✓";
+          rightTag = "Xong";
+        } else if (st.idx === activeIdx) {
+          cls = "active";
+          icon = "⚡";
+          rightTag = `${Math.round(currentPct)}%`;
+        }
+        return `
+          <div class="step-row ${cls}">
+            <div class="step-row-left">
+              <span>${icon}</span>
+              <span>Nấc ${st.idx}: ${st.name}</span>
+            </div>
+            <span class="step-row-pct">${rightTag}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
     function focusRunningJob(jobId) {
       const job = jobHistory.find(j => j.job_id === jobId);
       if (!job) return;
       focusedJobId = jobId;
-      showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...");
+      showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...", job.step_index, job.step_title);
       renderHistoryDrawer();
       closeDrawer();
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
@@ -1692,7 +1787,7 @@
       await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", true, job.ai_engine || "");
     }
 
-    function showCircularProgress(pct, fileName, statusMsg) {
+    function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "") {
       const sec4 = document.getElementById("section4Card");
       sec4.style.display = "flex";
       document.getElementById("sec4Badge").textContent = "Đang xử lý";
@@ -1705,12 +1800,16 @@
       document.getElementById("ringFg").style.strokeDashoffset = offset;
       document.getElementById("ringPct").textContent = `${clamped}%`;
       if (fileName) document.getElementById("ringFileName").textContent = fileName;
+      const activeIdx = stepIndex || inferStepIndex(clamped);
+      const stepObj = PIPELINE_STEPS.find(x => x.idx === activeIdx);
+      document.getElementById("ringStepPill").textContent = stepTitle || `Nấc ${activeIdx}/6 • ${stepObj ? stepObj.name : "Đang xử lý"}`;
       if (statusMsg) document.getElementById("ringStatusMsg").textContent = statusMsg;
+      renderStepsTimeline(clamped, activeIdx);
     }
 
     function ensureBackgroundPoller() {
       if (backgroundPoller) return;
-      backgroundPoller = setInterval(pollAllActiveJobs, 2500);
+      backgroundPoller = setInterval(pollAllActiveJobs, 1000);
     }
 
     async function pollAllActiveJobs() {
@@ -1721,21 +1820,26 @@
         const url = getBaseUrl() || job.api_url;
         if (!url) continue;
         try {
-          const res = await fetch(`${url}/api/status/${job.job_id}`);
+          const res = await fetch(`${url}/api/status/${job.job_id}`, { cache: "no-store" });
           if (!res.ok) continue;
           const data = await res.json();
 
           if (data.status === "processing" || data.status === "queued") {
-            const scaledPct = data.status === "queued" ? 5 : Math.min(96, Math.max(15, Math.round((data.progress || 15) * 0.96)));
+            const exactPct = data.status === "queued" ? 15 : Math.min(99, Math.max(15, Math.round(data.progress || 15)));
             upsertJob({
-              job_id: job.job_id, status: data.status, progress: scaledPct,
+              job_id: job.job_id, status: data.status, progress: exactPct,
+              step_index: data.step_index || inferStepIndex(exactPct),
+              step_title: data.step_title || "",
               message: data.message || "Đang xử lý...", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || job.segments || []
             });
-            if (focusedJobId === job.job_id) showCircularProgress(scaledPct, job.file_name, data.message || "Đang xử lý...");
+            if (focusedJobId === job.job_id) {
+              showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", data.step_index, data.step_title);
+            }
           } else if (data.status === "completed") {
             upsertJob({
               job_id: job.job_id, status: "completed", progress: 100,
+              step_index: 6, step_title: "Hoàn tất 6/6 nấc",
               message: "Hoàn tất!", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || []
             });
@@ -1748,7 +1852,7 @@
             if (focusedJobId === job.job_id) {
               document.getElementById("sec4Badge").textContent = "Lỗi xử lý";
               document.getElementById("sec4Badge").className = "badge offline";
-              showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message);
+              showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message, job.step_index, "Gặp lỗi xử lý");
             }
             disableBackgroundKeepAliveIfIdle();
           }
@@ -1760,19 +1864,22 @@
       const url = getBaseUrl();
       if (!url) { if (showToast) alert("Chưa có Token Colab trong Cài đặt."); return; }
       try {
-        const res = await fetch(`${url}/api/jobs`);
+        const res = await fetch(`${url}/api/jobs`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         const serverJobs = data.jobs || [];
         for (const sj of serverJobs) {
           const existing = jobHistory.find(j => j.job_id === sj.job_id);
+          const pct = sj.status === "completed" ? 100 : (sj.status === "queued" ? 15 : Math.min(99, Math.max(15, Math.round(sj.progress || 15))));
           upsertJob({
             job_id: sj.job_id,
             file_name: (existing && existing.file_name) || sj.file_name || `Video_${sj.job_id}.mp4`,
             src_lang: (existing && existing.src_lang) || sj.src_lang || "auto",
             tgt_lang: (existing && existing.tgt_lang) || sj.tgt_lang || "vi",
             status: sj.status,
-            progress: sj.status === "completed" ? 100 : (sj.status === "queued" ? 5 : Math.min(96, Math.max(15, Math.round((sj.progress || 15) * 0.96)))),
+            progress: pct,
+            step_index: sj.step_index || inferStepIndex(pct),
+            step_title: sj.step_title || "",
             message: sj.message || "",
             ai_engine: sj.ai_engine || (existing && existing.ai_engine) || "",
             created_at: (existing && existing.created_at) || sj.created_at || "Vừa xong",
@@ -1783,7 +1890,7 @@
         const running = jobHistory.find(j => isActiveStatus(j.status));
         if (running && !focusedJobId) {
           focusedJobId = running.job_id;
-          showCircularProgress(running.progress, running.file_name, running.message);
+          showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title);
         }
         ensureBackgroundPoller();
         if (showToast) alert(`Đã đồng bộ ${serverJobs.length} tác vụ từ Colab!`);
@@ -1973,11 +2080,13 @@
       focusedJobId = clientJobId;
       upsertJob({
         job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
-        status: "uploading", progress: 2, message: "Đang tải video lên máy chủ...",
+        status: "uploading", progress: 1, step_index: 1,
+        step_title: "Nấc 1/6 • Tải lên & Tách âm thanh",
+        message: "Đang tải video lên máy chủ (0%)...",
         created_at: formatNow(), api_url: url, segments: []
       });
 
-      showCircularProgress(2, origFileName, "Đang tải video lên máy chủ...");
+      showCircularProgress(1, origFileName, "Đang tải video lên máy chủ (0%)...", 1, "Nấc 1/6 • Tải lên & Tách âm thanh");
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
 
       const formData = new FormData();
@@ -2003,10 +2112,10 @@
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) {
           const uploadPct = Math.round((e.loaded / e.total) * 100);
-          const barPct = Math.max(3, Math.min(15, Math.round(uploadPct * 0.15)));
-          const msg = uploadPct < 100 ? `Đang tải video lên (${uploadPct}%)...` : "Đã tải xong, Colab đang xử lý ngầm...";
-          upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, message: msg });
-          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg);
+          const barPct = Math.max(1, Math.min(15, Math.round(uploadPct * 0.15)));
+          const msg = uploadPct < 100 ? `Đang tải video lên Colab (${uploadPct}%)...` : "Đã tải xong 100%, Colab bắt đầu tách tiếng...";
+          upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, message: msg });
+          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/6 • Tải lên & Tách âm thanh");
         }
       };
 
@@ -2015,7 +2124,7 @@
           try {
             const data = JSON.parse(xhr.responseText);
             const serverJobId = data.job_id || clientJobId;
-            upsertJob({ job_id: serverJobId, status: data.status || "processing", progress: 15, message: "Đang xử lý ngầm trên Colab..." });
+            upsertJob({ job_id: serverJobId, status: data.status || "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
             ensureBackgroundPoller();
           } catch (err) {
             upsertJob({ job_id: clientJobId, status: "error", message: err.message });
@@ -2071,7 +2180,7 @@
     const CHAR_COLORS = ["#34d399", "#f472b6", "#fbbf24", "#60a5fa", "#a78bfa", "#fb923c", "#2dd4bf"];
 
     async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "") {
-      showCircularProgress(98, origName, "Đang nạp video thành phẩm...");
+      showCircularProgress(99, origName, "Đang tải video thành phẩm về máy...", 6, "Nấc 6/6 • Hoàn tất & Nạp video");
       cachedVideoBlob = null;
       cachedSrtBlob = null;
       activeVideoDirectUrl = "";
@@ -2296,7 +2405,7 @@
       const running = jobHistory.find(j => isActiveStatus(j.status));
       if (running) {
         focusedJobId = running.job_id;
-        showCircularProgress(running.progress || 15, running.file_name, "Đang khôi phục tiến trình ngầm...");
+        showCircularProgress(running.progress || 15, running.file_name, "Đang khôi phục tiến trình ngầm...", running.step_index, running.step_title);
         ensureBackgroundPoller();
       } else {
         const latestDone = jobHistory.find(j => j.status === "completed");
