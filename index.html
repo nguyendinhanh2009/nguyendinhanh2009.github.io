@@ -683,7 +683,7 @@
         <div class="toggle-item">
           <div>
             <span>Nhân bản giọng gốc theo từng nhân vật</span>
-            <small>AI tách giọng gốc, khóa từng nhân vật xuyên suốt video và nhân bản đúng chất giọng gốc của nhân vật đó</small>
+            <small>AI tách giọng gốc, khóa từng nhân vật xuyên suốt video và phân tách giọng Nam / Nữ riêng biệt</small>
           </div>
           <input type="checkbox" id="optDubbing" checked />
         </div>
@@ -1060,7 +1060,7 @@
     }
 
     async function getAvailableGeminiModels(key) {
-      const fallback = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash"];
+      const fallback = ["gemini-2.5-flash", "gemini-2.0-flash"];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         if (!res.ok) return fallback;
@@ -1070,7 +1070,7 @@
           .map(m => (m.name || "").replace(/^models\//, ""))
           .filter(id => id.startsWith("gemini-") && !/embedding|imagen|veo|tts|audio|live|computer|robotics|aqa/i.test(id));
         if (valid.length === 0) return fallback;
-        const preferred = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash"];
+        const preferred = ["gemini-2.5-flash", "gemini-2.0-flash"];
         const flashModels = valid.filter(id => /flash/i.test(id) && !preferred.includes(id));
         const otherModels = valid.filter(id => !/flash/i.test(id) && !preferred.includes(id));
         return [...preferred.filter(id => valid.includes(id)), ...flashModels, ...otherModels];
@@ -1113,12 +1113,12 @@
         const modelsJson = await modelsRes.json();
         const availableIds = (modelsJson.data || [])
           .map(x => x.id)
-          .filter(id => id && !/whisper|tts|guard|orpheus|playai/i.test(id));
+          .filter(id => id && !/whisper|tts|guard|orpheus|playai|embed/i.test(id));
         const preferred = [
-          "openai/gpt-oss-120b",
-          "meta-llama/llama-4-maverick-17b-128e-instruct",
+          "llama-3.3-70b-versatile",
           "meta-llama/llama-4-scout-17b-16e-instruct",
-          "qwen/qwen3-32b",
+          "openai/gpt-oss-120b",
+          "llama-3.1-8b-instant",
           "openai/gpt-oss-20b"
         ];
         const orderedModels = [...preferred.filter(m => availableIds.includes(m)), ...availableIds.filter(m => !preferred.includes(m))];
