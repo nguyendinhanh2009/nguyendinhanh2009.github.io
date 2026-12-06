@@ -327,6 +327,66 @@
     .toggle-item small, .toggle-item-col small { display: block; font-size: 0.76rem; color: var(--muted); }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
 
+    /* THANH KÉO ÂM LƯỢNG 1000% */
+    .vol-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #131a2a;
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 10px 11px;
+    }
+    .vol-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .vol-val-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .vol-val-badge.boosted {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    input[type="range"].vol-slider {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: #0b0f19;
+      border-radius: 999px;
+    }
+    .vol-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vol-preset-btn {
+      flex: 1;
+      min-width: 48px;
+      padding: 5px 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border-radius: 7px;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .vol-preset-btn:hover {
+      border-color: var(--primary);
+      color: #fff;
+    }
+
     .sub-preview-stage {
       width: 100%;
       min-height: 54px;
@@ -732,6 +792,47 @@
           <input type="checkbox" id="optDubbing" checked />
         </div>
 
+        <!-- MỤC TĂNG ÂM LƯỢNG LÊN 1000% CHỐNG RÈ -->
+        <div class="toggle-item-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span>Kích âm lượng & Chống rè AI (Lên tới 1000%)</span>
+              <small>Dùng nén dải động + khóa đỉnh sóng -1dB giúp kéo 1000% vẫn trong trẻo, không vỡ tiếng như CapCut</small>
+            </div>
+            <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
+          </div>
+
+          <div class="vol-control-group">
+            <div class="vol-header">
+              <span style="font-size:0.8rem; font-weight:600; color:#e2e8f0;">🎙 Âm lượng giọng lồng tiếng</span>
+              <span id="dubVolBadge" class="vol-val-badge">150%</span>
+            </div>
+            <input type="range" id="dubVolumeSlider" class="vol-slider" min="100" max="1000" step="10" value="150" oninput="updateVolumeUI()" onchange="saveDisplayPrefs()" />
+            <div class="vol-presets">
+              <button type="button" class="vol-preset-btn" onclick="setDubVol(100)">100%</button>
+              <button type="button" class="vol-preset-btn" onclick="setDubVol(250)">250%</button>
+              <button type="button" class="vol-preset-btn" onclick="setDubVol(500)">500%</button>
+              <button type="button" class="vol-preset-btn" onclick="setDubVol(800)">800%</button>
+              <button type="button" class="vol-preset-btn" onclick="setDubVol(1000)">1000%</button>
+            </div>
+          </div>
+
+          <div class="vol-control-group">
+            <div class="vol-header">
+              <span style="font-size:0.8rem; font-weight:600; color:#e2e8f0;">🎵 Âm lượng âm thanh gốc (nền video)</span>
+              <span id="origVolBadge" class="vol-val-badge">20%</span>
+            </div>
+            <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="20" oninput="updateVolumeUI()" onchange="saveDisplayPrefs()" />
+            <div class="vol-presets">
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% (Tắt)</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(20)">20%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(500)">500%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(1000)">1000%</button>
+            </div>
+          </div>
+        </div>
+
         <div class="toggle-item-col">
           <div>
             <span>Xử lý chữ gốc trên video</span>
@@ -846,6 +947,9 @@
     const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
     const ERASE_MODE_KEY = "ai_dub_erase_mode_v2";
     const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
+    const DUB_VOL_KEY = "ai_dub_vol_pct_v1";
+    const ORIG_VOL_KEY = "ai_orig_vol_pct_v1";
+    const ANTI_CLIP_KEY = "ai_anti_clip_v1";
     const MEDIA_DB_NAME = "ai_dub_media_db_v1";
     const MEDIA_STORE_NAME = "completed_media";
 
@@ -884,11 +988,42 @@
     let toastTimer = null;
     let manifestBlobUrl = null;
 
+    function updateVolumeUI() {
+      const dubVal = parseInt(document.getElementById("dubVolumeSlider")?.value || "150", 10);
+      const origVal = parseInt(document.getElementById("origVolumeSlider")?.value || "20", 10);
+      const dubBadge = document.getElementById("dubVolBadge");
+      const origBadge = document.getElementById("origVolBadge");
+      if (dubBadge) {
+        dubBadge.textContent = `${dubVal}%`;
+        dubBadge.className = dubVal > 200 ? "vol-val-badge boosted" : "vol-val-badge";
+      }
+      if (origBadge) {
+        origBadge.textContent = origVal === 0 ? "0% (Tắt)" : `${origVal}%`;
+        origBadge.className = origVal > 150 ? "vol-val-badge boosted" : "vol-val-badge";
+      }
+    }
+
+    function setDubVol(val) {
+      const el = document.getElementById("dubVolumeSlider");
+      if (el) { el.value = val; updateVolumeUI(); saveDisplayPrefs(); }
+    }
+
+    function setOrigVol(val) {
+      const el = document.getElementById("origVolumeSlider");
+      if (el) { el.value = val; updateVolumeUI(); saveDisplayPrefs(); }
+    }
+
     function saveDisplayPrefs() {
       const eraseVal = document.getElementById("eraseModeSelect")?.value || "xoa_ai_lama";
       const styleVal = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+      const dubVol = document.getElementById("dubVolumeSlider")?.value || "150";
+      const origVol = document.getElementById("origVolumeSlider")?.value || "20";
+      const antiClip = document.getElementById("optAntiClip")?.checked !== false;
       localStorage.setItem(ERASE_MODE_KEY, eraseVal);
       localStorage.setItem(SUB_STYLE_KEY, styleVal);
+      localStorage.setItem(DUB_VOL_KEY, dubVol);
+      localStorage.setItem(ORIG_VOL_KEY, origVol);
+      localStorage.setItem(ANTI_CLIP_KEY, String(antiClip));
     }
 
     function updateSubStylePreview() {
@@ -909,10 +1044,23 @@
     function loadDisplayPrefs() {
       const savedErase = localStorage.getItem(ERASE_MODE_KEY) || "xoa_ai_lama";
       const savedStyle = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
+      const savedDubVol = localStorage.getItem(DUB_VOL_KEY) || "150";
+      const savedOrigVol = localStorage.getItem(ORIG_VOL_KEY) || "20";
+      const savedAntiClip = localStorage.getItem(ANTI_CLIP_KEY);
+
       const eraseEl = document.getElementById("eraseModeSelect");
       const styleEl = document.getElementById("subStyleSelect");
+      const dubSlider = document.getElementById("dubVolumeSlider");
+      const origSlider = document.getElementById("origVolumeSlider");
+      const antiClipEl = document.getElementById("optAntiClip");
+
       if (eraseEl) eraseEl.value = savedErase;
       if (styleEl) styleEl.value = savedStyle;
+      if (dubSlider) dubSlider.value = savedDubVol;
+      if (origSlider) origSlider.value = savedOrigVol;
+      if (antiClipEl) antiClipEl.checked = savedAntiClip === null ? true : savedAntiClip === "true";
+
+      updateVolumeUI();
       updateSubStylePreview();
       toggleSubStyleArea();
     }
@@ -2069,12 +2217,16 @@
 
       requestNotifyPermission();
       enableBackgroundKeepAlive();
+      saveDisplayPrefs();
 
       const clientJobId = Math.random().toString(36).substring(2, 10);
       const srcLang = document.getElementById("srcLang").value;
       const tgtLang = document.getElementById("tgtLang").value;
       const eraseMode = document.getElementById("eraseModeSelect").value;
       const subStyle = document.getElementById("subStyleSelect").value;
+      const dubVolume = document.getElementById("dubVolumeSlider").value;
+      const origVolume = document.getElementById("origVolumeSlider").value;
+      const antiClip = document.getElementById("optAntiClip").checked;
       const origFileName = selectedFile.name;
 
       focusedJobId = clientJobId;
@@ -2096,6 +2248,9 @@
       formData.append("src_lang", srcLang);
       formData.append("tgt_lang", tgtLang);
       formData.append("dubbing", document.getElementById("optDubbing").checked);
+      formData.append("dub_volume", dubVolume);
+      formData.append("orig_volume", origVolume);
+      formData.append("anti_clipping", antiClip);
       formData.append("erase_mode", eraseMode);
       formData.append("erase_text", eraseMode !== "tat");
       formData.append("burn_sub", document.getElementById("optBurnSub").checked);
