@@ -57,6 +57,16 @@
       display: none; align-items: center; justify-content: space-between; gap: 10px;
     }
     .toast-banner.show { display: flex; }
+    .toast-banner.warn {
+      background: linear-gradient(135deg, #451a03, #0f172a);
+      border-color: #f59e0b;
+    }
+    .toast-banner.warn .toast-text strong { color: #fbbf24; }
+    .toast-banner.err {
+      background: linear-gradient(135deg, #450a0a, #0f172a);
+      border-color: #ef4444;
+    }
+    .toast-banner.err .toast-text strong { color: #f87171; }
     .toast-text strong { display: block; font-size: 0.88rem; color: #34d399; }
     .toast-text span { font-size: 0.78rem; color: #e2e8f0; }
 
@@ -159,7 +169,7 @@
     }
     .drawer-backdrop.open { display: block; }
     .history-drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: min(400px, 90vw);
+      position: fixed; top: 0; left: 0; bottom: 0; width: min(410px, 92vw);
       background: #0f1523; border-right: 1px solid var(--border); z-index: 999;
       transform: translateX(-100%); transition: transform 0.25s ease;
       display: flex; flex-direction: column;
@@ -204,7 +214,122 @@
     }
     .role-tag { font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.3px; }
     .role-admin { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .role-member { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+
+    /* THANH DUNG LƯỢNG GOOGLE DRIVE 15GB */
+    .drive-storage-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .drive-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #2b3954;
+    }
+    .drive-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .drive-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .drive-bar-fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    /* DANH SÁCH VÔ HẠN API KEY */
+    .key-section-group {
+      background: #0b0f19;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .key-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .key-count-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    .key-add-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .key-add-row input {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    .key-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 160px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .key-chip-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #131a2a;
+      border: 1px solid #232f48;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.77rem;
+    }
+    .key-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .key-chip-idx {
+      background: #1e293b;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .key-chip-code {
+      color: #f1f5f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .key-chip-status {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .kst-idle { background: #1e293b; color: #94a3b8; }
+    .kst-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .kst-err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
 
     .app-icon-editor {
       display: flex;
@@ -235,10 +360,6 @@
     .token-status-box.ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #34d399; }
     .token-status-box.err { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.14); color: #f87171; }
 
-    .member-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; background: #0f1523; border: 1px solid #1e293b; border-radius: 8px; font-size: 0.82rem;
-    }
     .locked-notice {
       background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(245, 158, 11, 0.45);
       color: #fbbf24; padding: 12px; border-radius: 10px; font-size: 0.82rem; text-align: center;
@@ -327,7 +448,7 @@
     .toggle-item small, .toggle-item-col small { display: block; font-size: 0.76rem; color: var(--muted); }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
 
-    /* THANH KÉO ÂM LƯỢNG 1000% */
+    /* THANH KÉO ÂM LƯỢNG 1000% + NÚT TINH CHỈNH -5% / +5% */
     .vol-control-group {
       display: flex;
       flex-direction: column;
@@ -384,6 +505,25 @@
     }
     .vol-preset-btn:hover {
       border-color: var(--primary);
+      color: #fff;
+    }
+    .vol-stepper-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .vol-step-btn {
+      background: #0b0f19;
+      border: 1px solid #2b3954;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .vol-step-btn:hover {
+      border-color: var(--primary);
+      background: #172136;
       color: #fff;
     }
 
@@ -467,7 +607,7 @@
     }
     .ring-status-msg { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
 
-    /* BẢNG 6 NẤC CHI TIẾT */
+    /* BẢNG 6 NẤC TIẾN TRÌNH CHI TIẾT */
     .steps-timeline {
       width: 100%;
       max-width: 480px;
@@ -541,7 +681,7 @@
 <body>
   <div class="toast-banner" id="toastBanner">
     <div class="toast-text">
-      <strong>🎉 Video đã xử lý hoàn tất!</strong>
+      <strong id="toastTitle">🎉 Video đã xử lý hoàn tất!</strong>
       <span id="toastDesc">Đã sẵn sàng xem & tải ngay.</span>
     </div>
     <button type="button" class="btn-success" style="padding: 6px 12px; border-radius: 999px; font-size: 0.78rem;" onclick="hideToast()">Đóng</button>
@@ -551,25 +691,25 @@
   <aside class="history-drawer" id="historyDrawer">
     <div class="drawer-header">
       <h2>Bảng điều khiển</h2>
-      <button class="btn-outline" style="padding: 5px 10px; font-size: 0.82rem;" onclick="closeDrawer()">✕</button>
+      <button type="button" class="btn-outline" style="padding: 5px 10px; font-size: 0.82rem;" onclick="closeDrawer()">✕</button>
     </div>
 
     <div class="drawer-main-tabs">
-      <button class="main-tab-btn active" id="mainTabHistory" onclick="switchDrawerSection('history')">Lịch sử Video</button>
-      <button class="main-tab-btn" id="mainTabSettings" onclick="switchDrawerSection('settings')">⚙ Cài đặt</button>
+      <button type="button" class="main-tab-btn active" id="mainTabHistory" onclick="switchDrawerSection('history')">Lịch sử Video</button>
+      <button type="button" class="main-tab-btn" id="mainTabSettings" onclick="switchDrawerSection('settings')">⚙ Cài đặt</button>
     </div>
 
     <!-- PHẦN A: LỊCH SỬ VIDEO -->
     <div id="sectionHistory" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
       <div class="drawer-sub-tabs">
-        <button class="tab-btn active" id="tabAll" onclick="setHistoryFilter('all')">Tất cả</button>
-        <button class="tab-btn" id="tabRunning" onclick="setHistoryFilter('processing')">Đang chạy</button>
-        <button class="tab-btn" id="tabDone" onclick="setHistoryFilter('completed')">Đã xong</button>
+        <button type="button" class="tab-btn active" id="tabAll" onclick="setHistoryFilter('all')">Tất cả</button>
+        <button type="button" class="tab-btn" id="tabRunning" onclick="setHistoryFilter('processing')">Đang chạy</button>
+        <button type="button" class="tab-btn" id="tabDone" onclick="setHistoryFilter('completed')">Đã xong</button>
       </div>
       <div class="drawer-body" id="historyList"></div>
       <div class="drawer-footer">
-        <button class="btn-outline" style="flex:1; font-size:0.8rem; padding:8px;" onclick="syncJobsFromServer(true)">Đồng bộ Colab</button>
-        <button class="btn-danger" style="font-size:0.8rem; padding:8px 12px;" onclick="clearCompletedHistory()">Xóa mục xong</button>
+        <button type="button" class="btn-outline" style="flex:1; font-size:0.8rem; padding:8px;" onclick="syncJobsFromServer(true)">Đồng bộ Colab</button>
+        <button type="button" class="btn-danger" style="font-size:0.8rem; padding:8px 12px;" onclick="clearCompletedHistory()">Xóa mục xong</button>
       </div>
     </div>
 
@@ -584,7 +724,7 @@
           </div>
           <div class="col">
             <label>Mật khẩu</label>
-            <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+            <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleLogin();}" />
           </div>
           <button type="button" class="btn-primary" style="border-radius:999px; margin-top:2px;" onclick="handleLogin()">Đăng nhập mở khóa</button>
         </div>
@@ -593,7 +733,7 @@
           <div class="acc-status-bar">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span id="loggedInEmail" style="font-size:0.84rem; font-weight:600; color:#f8fafc; word-break:break-all;"></span>
-              <span id="accountRoleBadge" class="role-tag role-member"><strong>Thành Viên</strong></span>
+              <span id="accountRoleBadge" class="role-tag role-admin"><strong>ADMIN</strong></span>
             </div>
             <button type="button" class="btn-danger" style="padding:5px 10px; font-size:0.76rem; border-radius:999px;" onclick="handleLogout()">Đăng xuất</button>
           </div>
@@ -619,37 +759,75 @@
           <div id="tokenStatusBox" class="token-status-box">
             ⚪ Chưa kiểm tra kết nối. Bấm nút trên để xác nhận Token còn chạy hay không.
           </div>
+
+          <!-- THANH DUNG LƯỢNG GOOGLE DRIVE 15GB -->
+          <div class="drive-storage-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">☁️ Google Drive (Tổng 15 GB)</span>
+              <span id="driveQuotaText" style="font-size:0.78rem; font-weight:800; color:#34d399;">-- / 15.00 GB</span>
+            </div>
+            <div class="drive-bar-track">
+              <div id="driveBarFill" class="drive-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div id="driveDetailSub" style="font-size:0.73rem; color:var(--muted);">
+              Kết nối Colab để xem dung lượng Google Drive đã lưu.
+            </div>
+            <div class="row" style="margin-top:2px;">
+              <button type="button" class="btn-outline" style="flex:1; padding:6px 8px; font-size:0.75rem; border-radius:999px;" onclick="refreshDriveStorage(true)">🔄 Cập nhật</button>
+              <button type="button" class="btn-danger" style="flex:1; padding:6px 8px; font-size:0.75rem; border-radius:999px;" onclick="cleanupDriveStorage()">🧹 Dọn file tạm</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- MỤC 3: CHỌN & NHẬP API KEY AI -->
+      <!-- MỤC 3: CHỌN & NHẬP VÔ HẠN API KEY AI -->
       <div class="settings-box">
         <h3>3. AI Dịch Ngữ Cảnh (Bắt buộc có Key)</h3>
         <div class="col">
           <label>Chọn AI dịch hội thoại</label>
           <select id="aiProviderSelect" onchange="saveAiKeys()">
             <option value="auto">Tự động (Dùng Gemini ----> Groq)</option>
-            <option value="gemini">Chỉ dùng Gemini (Mượt ngữ cảnh nhất)</option>
-            <option value="groq">Chỉ dùng Groq (Tốc độ siêu nhanh)</option>
+            <option value="groq_first">Ưu tiên Groq (Dùng Groq ----> Gemini)</option>
+            <option value="gemini">Chỉ dùng dàn Key Gemini</option>
+            <option value="groq">Chỉ dùng dàn Key Groq</option>
           </select>
         </div>
-        <div class="col">
-          <label>Gemini API Key (AIza... hoặc AQ...)</label>
-          <input type="password" id="geminiKeyInput" placeholder="Dán Gemini API Key..." oninput="saveAiKeys()" onchange="saveAiKeys()" />
+
+        <!-- DÀN KEY GEMINI -->
+        <div class="key-section-group">
+          <div class="key-group-header">
+            <span style="font-size:0.8rem; font-weight:700; color:#93c5fd;">✨ Gemini API Keys (AIza... hoặc AQ...)</span>
+            <span id="geminiKeyCountBadge" class="key-count-badge">0 Key</span>
+          </div>
+          <div class="key-add-row">
+            <input type="text" id="newGeminiKeyInput" placeholder="Dán 1 hoặc nhiều Key Gemini..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('gemini');}" />
+            <button type="button" class="btn-primary" style="padding:8px 12px; font-size:0.78rem; white-space:nowrap;" onclick="addAiKeysFromInput('gemini')">+ Thêm</button>
+          </div>
+          <div id="geminiKeyList" class="key-list-container"></div>
         </div>
-        <div class="col">
-          <label>Groq API Key (gsk_...)</label>
-          <input type="password" id="groqKeyInput" placeholder="Dán Groq API Key..." oninput="saveAiKeys()" onchange="saveAiKeys()" />
+
+        <!-- DÀN KEY GROQ -->
+        <div class="key-section-group">
+          <div class="key-group-header">
+            <span style="font-size:0.8rem; font-weight:700; color:#6ee7b7;">⚡ Groq API Keys (gsk_...)</span>
+            <span id="groqKeyCountBadge" class="key-count-badge" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(16,185,129,0.4);">0 Key</span>
+          </div>
+          <div class="key-add-row">
+            <input type="text" id="newGroqKeyInput" placeholder="Dán 1 hoặc nhiều Key Groq..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('groq');}" />
+            <button type="button" class="btn-success" style="padding:8px 12px; font-size:0.78rem; white-space:nowrap;" onclick="addAiKeysFromInput('groq')">+ Thêm</button>
+          </div>
+          <div id="groqKeyList" class="key-list-container"></div>
         </div>
+
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:0.78rem;">
-            <input type="checkbox" onchange="toggleShowAiKeys(this.checked)" /> Hiện mã Key
+            <input type="checkbox" onchange="toggleShowAiKeys(this.checked)" /> Hiện đầy đủ mã Key
           </label>
-          <span style="font-size:0.76rem; color:#34d399;">✓ Tự động lưu trên máy</span>
+          <span style="font-size:0.76rem; color:#34d399;">✓ Tự động lưu vĩnh viễn</span>
         </div>
-        <button type="button" id="btnTestAiKey" class="btn-primary" style="border-radius:999px; padding:10px; font-size:0.84rem;" onclick="testAiKeys()">🧪 Kiểm tra & Xác nhận API Key</button>
+        <button type="button" id="btnTestAiKey" class="btn-primary" style="border-radius:999px; padding:10px; font-size:0.84rem;" onclick="testAiKeys()">🧪 Kiểm tra toàn bộ dàn API Key</button>
         <div id="aiKeyStatusBox" class="token-status-box">
-          ⚪ Chọn AI, dán Key rồi bấm nút trên để xác nhận Key hoạt động trước khi dịch.
+          ⚪ Thêm không giới hạn Key Gemini & Groq. Hệ thống tự đổi sang Key kế tiếp khi hết lượt.
         </div>
       </div>
 
@@ -685,25 +863,6 @@
           <button type="button" class="btn-outline" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="resetAppIcon()">↺ Mặc định</button>
         </div>
       </div>
-
-      <!-- MỤC 6: QUẢN LÝ TÀI KHOẢN ADMIN -->
-      <div class="settings-box" id="adminPanelBox" style="display:none; border-color: rgba(239, 68, 68, 0.4);">
-        <h3>6. Quản lý tài khoản <span class="role-tag role-admin"><strong>ADMIN</strong></span></h3>
-        <div class="col">
-          <label>Thêm tài khoản mới</label>
-          <input type="text" id="newMemberUser" placeholder="Nhập email / tên tài khoản..." />
-        </div>
-        <div class="col">
-          <label>Mật khẩu tài khoản mới</label>
-          <input type="password" id="newMemberPass" placeholder="Nhập mật khẩu..." />
-        </div>
-        <button type="button" class="btn-success" style="border-radius:999px; padding:9px; font-size:0.82rem;" onclick="addMemberAccount()">+ Thêm tài khoản Thành Viên</button>
-
-        <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
-          <label>Danh sách tài khoản đã cấp quyền:</label>
-          <div id="memberListContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-      </div>
     </div>
   </aside>
 
@@ -725,6 +884,9 @@
       <span id="antiSleepChip" class="status-chip active-guard" onclick="openDrawer('settings')">
         🛡️ Chống ngủ đông: BẬT
       </span>
+      <span id="driveQuickChip" class="status-chip" onclick="openDrawer('settings')" title="Dung lượng Google Drive 15GB">
+        ☁️ Drive: -- / 15 GB
+      </span>
       <span id="activeAiChip" class="status-chip ai-chip" onclick="openDrawer('settings')">
         🤖 AI: Chưa có Key
       </span>
@@ -734,8 +896,8 @@
       <div class="card-title">
         <span>1. Chọn video gốc</span>
         <div style="display:flex; gap:6px;">
-          <button class="btn-outline" id="btnToggleDraw" style="display:none; padding: 4px 10px; font-size: 0.78rem;" onclick="toggleDrawMode()">Khoanh logo: Tắt</button>
-          <button class="btn-danger" id="btnClearBoxes" style="display:none; padding: 4px 10px; font-size: 0.78rem;" onclick="clearBoxes()">Xóa vùng chọn</button>
+          <button type="button" class="btn-outline" id="btnToggleDraw" style="display:none; padding: 4px 10px; font-size: 0.78rem;" onclick="toggleDrawMode()">Khoanh logo: Tắt</button>
+          <button type="button" class="btn-danger" id="btnClearBoxes" style="display:none; padding: 4px 10px; font-size: 0.78rem;" onclick="clearBoxes()">Xóa vùng chọn</button>
         </div>
       </div>
       <div class="upload-box" id="dropZone" onclick="document.getElementById('videoInput').click()">
@@ -792,12 +954,12 @@
           <input type="checkbox" id="optDubbing" checked />
         </div>
 
-        <!-- MỤC TĂNG ÂM LƯỢNG LÊN 1000% CHỐNG RÈ -->
+        <!-- MỤC TĂNG ÂM LƯỢNG LÊN 1000% CHỐNG RÈ + NÚT -5% / +5% -->
         <div class="toggle-item-col">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
             <div>
               <span>Kích âm lượng & Chống rè AI (Lên tới 1000%)</span>
-              <small>Dùng nén dải động + khóa đỉnh sóng -1dB giúp kéo 1000% vẫn trong trẻo </small>
+              <small>Dùng nén dải động + khóa đỉnh sóng -1dB giúp kéo 1000% vẫn trong trẻo</small>
             </div>
             <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
           </div>
@@ -807,13 +969,17 @@
               <span style="font-size:0.8rem; font-weight:600; color:#e2e8f0;">🎙 Âm lượng giọng lồng tiếng</span>
               <span id="dubVolBadge" class="vol-val-badge">150%</span>
             </div>
-            <input type="range" id="dubVolumeSlider" class="vol-slider" min="100" max="1000" step="10" value="150" oninput="updateVolumeUI()" onchange="saveDisplayPrefs()" />
+            <input type="range" id="dubVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="150" oninput="updateVolumeUI()" onchange="saveDisplayPrefs()" />
             <div class="vol-presets">
               <button type="button" class="vol-preset-btn" onclick="setDubVol(100)">100%</button>
               <button type="button" class="vol-preset-btn" onclick="setDubVol(250)">250%</button>
               <button type="button" class="vol-preset-btn" onclick="setDubVol(500)">500%</button>
               <button type="button" class="vol-preset-btn" onclick="setDubVol(800)">800%</button>
               <button type="button" class="vol-preset-btn" onclick="setDubVol(1000)">1000%</button>
+            </div>
+            <div class="vol-stepper-row">
+              <button type="button" class="vol-step-btn" onclick="stepDubVol(-5)">− 5%</button>
+              <button type="button" class="vol-step-btn" onclick="stepDubVol(5)">+ 5%</button>
             </div>
           </div>
 
@@ -829,6 +995,10 @@
               <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
               <button type="button" class="vol-preset-btn" onclick="setOrigVol(500)">500%</button>
               <button type="button" class="vol-preset-btn" onclick="setOrigVol(1000)">1000%</button>
+            </div>
+            <div class="vol-stepper-row">
+              <button type="button" class="vol-step-btn" onclick="stepOrigVol(-5)">− 5%</button>
+              <button type="button" class="vol-step-btn" onclick="stepOrigVol(5)">+ 5%</button>
             </div>
           </div>
         </div>
@@ -869,7 +1039,7 @@
         </div>
       </div>
 
-      <button class="btn-primary" id="btnStart" style="border-radius: 9999px; padding: 13px;" onclick="startProcessing()">Bắt đầu xử lý video</button>
+      <button type="button" class="btn-primary" id="btnStart" style="border-radius: 9999px; padding: 13px;" onclick="startProcessing()">Bắt đầu xử lý video</button>
     </div>
 
     <div class="card section4-card" id="section4Card">
@@ -937,9 +1107,10 @@
 
     const HISTORY_KEY = "ai_dub_job_history_v1";
     const AUTH_SESSION_KEY = "ai_dub_auth_session_v1";
-    const MEMBERS_KEY = "ai_dub_member_accounts_v1";
     const TOKEN_KEY = "colab_api_url";
     const AI_PROVIDER_KEY = "ai_dub_provider_v1";
+    const GEMINI_KEYS_LIST_STORAGE = "ai_dub_gemini_keys_list_v1";
+    const GROQ_KEYS_LIST_STORAGE = "ai_dub_groq_keys_list_v1";
     const GEMINI_KEY_STORAGE = "ai_dub_gemini_key_v1";
     const GROQ_KEY_STORAGE = "ai_dub_groq_key_v1";
     const APP_ICON_KEY = "ai_dub_app_icon_v1";
@@ -987,6 +1158,23 @@
     let toastTimer = null;
     let manifestBlobUrl = null;
 
+    let geminiKeysList = [];
+    let groqKeysList = [];
+    let keyStatusCache = {};
+    let showAllKeysMask = false;
+
+    function showNoticeToast(title, desc, type = "ok", durationMs = 4500) {
+      const banner = document.getElementById("toastBanner");
+      const titleEl = document.getElementById("toastTitle");
+      const descEl = document.getElementById("toastDesc");
+      if (!banner) return;
+      banner.className = `toast-banner show ${type === "err" ? "err" : (type === "warn" ? "warn" : "")}`.trim();
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = desc;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, durationMs);
+    }
+
     function updateVolumeUI() {
       const dubVal = parseInt(document.getElementById("dubVolumeSlider")?.value || "150", 10);
       const origVal = parseInt(document.getElementById("origVolumeSlider")?.value || "20", 10);
@@ -1004,12 +1192,30 @@
 
     function setDubVol(val) {
       const el = document.getElementById("dubVolumeSlider");
-      if (el) { el.value = val; updateVolumeUI(); saveDisplayPrefs(); }
+      if (el) {
+        el.value = Math.max(0, Math.min(1000, Math.round(Number(val) || 0)));
+        updateVolumeUI();
+        saveDisplayPrefs();
+      }
+    }
+
+    function stepDubVol(delta) {
+      const el = document.getElementById("dubVolumeSlider");
+      if (el) setDubVol((parseInt(el.value, 10) || 0) + delta);
     }
 
     function setOrigVol(val) {
       const el = document.getElementById("origVolumeSlider");
-      if (el) { el.value = val; updateVolumeUI(); saveDisplayPrefs(); }
+      if (el) {
+        el.value = Math.max(0, Math.min(1000, Math.round(Number(val) || 0)));
+        updateVolumeUI();
+        saveDisplayPrefs();
+      }
+    }
+
+    function stepOrigVol(delta) {
+      const el = document.getElementById("origVolumeSlider");
+      if (el) setOrigVol((parseInt(el.value, 10) || 0) + delta);
     }
 
     function saveDisplayPrefs() {
@@ -1041,7 +1247,8 @@
     }
 
     function loadDisplayPrefs() {
-      const savedErase = localStorage.getItem(ERASE_MODE_KEY) || "xoa_ai_lama";
+      const rawErase = localStorage.getItem(ERASE_MODE_KEY);
+      const savedErase = rawErase === "tat" ? "tat" : "xoa_ai_lama";
       const savedStyle = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
       const savedDubVol = localStorage.getItem(DUB_VOL_KEY) || "150";
       const savedOrigVol = localStorage.getItem(ORIG_VOL_KEY) || "20";
@@ -1064,9 +1271,61 @@
       toggleSubStyleArea();
     }
 
+    /* ================= TÀI KHOẢN TRUY CẬP ================= */
+    function getCurrentSession() {
+      try { const raw = localStorage.getItem(AUTH_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+
+    function handleLogin() {
+      const user = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      if (!user || !pass) {
+        showNoticeToast("⚠️ Thiếu thông tin", "Vui lòng nhập đầy đủ tài khoản và mật khẩu.", "warn");
+        return;
+      }
+      if (user === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email: user, role: "admin" }));
+        document.getElementById("loginPass").value = "";
+        updateAuthUI();
+        showNoticeToast("✅ Đăng nhập Admin", "Đã mở khóa kết nối Google Colab.", "ok");
+        return;
+      }
+      showNoticeToast("🔴 Sai thông tin", "Sai tài khoản hoặc mật khẩu!", "err");
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const session = getCurrentSession();
+      const loginForm = document.getElementById("loginFormArea");
+      const loggedInArea = document.getElementById("loggedInArea");
+      const roleBadge = document.getElementById("accountRoleBadge");
+      const lockedBox = document.getElementById("tokenLockedBox");
+      const unlockedBox = document.getElementById("tokenUnlockedBox");
+
+      if (!session) {
+        loginForm.style.display = "flex";
+        loggedInArea.style.display = "none";
+        lockedBox.style.display = "block";
+        unlockedBox.style.display = "none";
+      } else {
+        loginForm.style.display = "none";
+        loggedInArea.style.display = "flex";
+        document.getElementById("loggedInEmail").textContent = session.email;
+        lockedBox.style.display = "none";
+        unlockedBox.style.display = "flex";
+        roleBadge.className = "role-tag role-admin";
+        roleBadge.innerHTML = "<strong>ADMIN</strong>";
+      }
+    }
+
+    /* ================= LƯU TRỮ MEDIA INDEXEDDB TRÊN MÁY ================= */
     function openMediaDB() {
       return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return reject(new Error("Trình duyệt không hỗ trợ IndexedDB"));
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
         const req = indexedDB.open(MEDIA_DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
@@ -1074,15 +1333,15 @@
             db.createObjectStore(MEDIA_STORE_NAME, { keyPath: "job_id" });
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
       });
     }
 
     async function saveMediaToDB(jobId, videoBlob, srtBlob) {
       try {
         const db = await openMediaDB();
-        await new Promise((resolve, reject) => {
+        await new Promise((resolve) => {
           const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
           tx.objectStore(MEDIA_STORE_NAME).put({
             job_id: jobId,
@@ -1091,7 +1350,7 @@
             savedAt: Date.now()
           });
           tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
+          tx.onerror = () => resolve();
         });
         db.close();
       } catch (e) {}
@@ -1100,14 +1359,14 @@
     async function getMediaFromDB(jobId) {
       try {
         const db = await openMediaDB();
-        const record = await new Promise((resolve, reject) => {
+        const rec = await new Promise((resolve) => {
           const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
           const req = tx.objectStore(MEDIA_STORE_NAME).get(jobId);
           req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
+          req.onerror = () => resolve(null);
         });
         db.close();
-        return record;
+        return rec;
       } catch (e) {
         return null;
       }
@@ -1199,7 +1458,7 @@
             localStorage.setItem(APP_ICON_KEY, pngIcon);
             applyAppIcon(pngIcon);
           } catch (err) {
-            alert("Ảnh quá nặng để lưu trên trình duyệt, hãy chọn ảnh nhẹ hơn.");
+            showNoticeToast("⚠️ Ảnh quá nặng", "Hãy chọn ảnh dung lượng nhẹ hơn để lưu trên trình duyệt.", "warn");
           }
         };
         img.src = ev.target.result;
@@ -1213,47 +1472,200 @@
       applyAppIcon(null);
     }
 
+    /* ================= GOOGLE DRIVE 15GB STORAGE ================= */
+    function updateDriveStorageUI(info) {
+      if (!info) return;
+      const usedGb = Number(info.used_gb || 0).toFixed(2);
+      const totalGb = Number(info.total_gb || 15).toFixed(2);
+      const freeGb = Number(info.free_gb || Math.max(0, 15 - usedGb)).toFixed(2);
+      const pct = Math.max(0, Math.min(100, Number(info.percent || 0)));
+      const appMb = Number(info.app_mb || 0).toFixed(1);
+
+      const quotaText = document.getElementById("driveQuotaText");
+      const barFill = document.getElementById("driveBarFill");
+      const subText = document.getElementById("driveDetailSub");
+      const quickChip = document.getElementById("driveQuickChip");
+
+      if (quotaText) quotaText.textContent = `${usedGb} / ${totalGb} GB (${pct}%)`;
+      if (barFill) {
+        barFill.style.width = `${pct}%`;
+        barFill.className = "drive-bar-fill" + (pct >= 90 ? " danger" : (pct >= 72 ? " warn" : ""));
+      }
+      if (subText) {
+        const mountTag = info.mounted ? "Google Drive đã gắn" : "Bộ nhớ tạm Colab";
+        subText.textContent = `${mountTag} • Còn trống ${freeGb} GB • Dữ liệu nđa tool: ${appMb} MB`;
+      }
+      if (quickChip) {
+        quickChip.textContent = `☁️ Drive: ${usedGb}/${totalGb} GB (${pct}%)`;
+      }
+    }
+
+    async function refreshDriveStorage(showAlert = false) {
+      const url = getBaseUrl();
+      if (!url) {
+        if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy dán Token Colab trước để kiểm tra dung lượng Drive.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/api/drive/storage`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const info = await res.json();
+        updateDriveStorageUI(info);
+        if (showAlert) {
+          showNoticeToast("☁️ Dung lượng Google Drive", `Đã dùng ${info.used_gb} GB / ${info.total_gb} GB (${info.percent}%).`, "ok");
+        }
+      } catch (e) {
+        if (showAlert) showNoticeToast("🔴 Lỗi đọc Drive", "Không đọc được dung lượng Drive từ Colab.", "err");
+      }
+    }
+
+    async function cleanupDriveStorage() {
+      const url = getBaseUrl();
+      if (!url) return showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy kết nối Colab trước khi dọn file tạm.", "warn");
+      try {
+        const res = await fetch(`${url}/api/drive/cleanup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "temp" })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
+        showNoticeToast("🧹 Đã dọn file tạm", `Giải phóng được ${data.freed_mb || 0} MB trên Drive!`, "ok");
+      } catch (e) {
+        showNoticeToast("🔴 Lỗi dọn file", "Không thể dọn file tạm trên Colab.", "err");
+      }
+    }
+
+    /* ================= VÔ HẠN API KEYS GEMINI & GROQ ================= */
+    function maskApiKey(k) {
+      if (showAllKeysMask || k.length <= 12) return k;
+      return `${k.slice(0, 7)}••••••${k.slice(-4)}`;
+    }
+
+    function renderAllKeyLists() {
+      const gBadge = document.getElementById("geminiKeyCountBadge");
+      const qBadge = document.getElementById("groqKeyCountBadge");
+      if (gBadge) gBadge.textContent = `${geminiKeysList.length} Key`;
+      if (qBadge) qBadge.textContent = `${groqKeysList.length} Key`;
+
+      renderSingleKeyList("gemini", geminiKeysList, "geminiKeyList");
+      renderSingleKeyList("groq", groqKeysList, "groqKeyList");
+      updateActiveAiChip();
+    }
+
+    function renderSingleKeyList(type, list, containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (list.length === 0) {
+        box.innerHTML = `<div style="font-size:0.74rem; color:var(--muted); text-align:center; padding:6px;">Chưa có Key nào. Dán Key vào ô trên rồi bấm + Thêm.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((k, idx) => {
+        const st = keyStatusCache[k] || { state: "idle", label: "Sẵn sàng" };
+        const stCls = st.state === "ok" ? "kst-ok" : (st.state === "err" ? "kst-err" : "kst-idle");
+        return `
+          <div class="key-chip-item">
+            <div class="key-chip-left">
+              <span class="key-chip-idx">#${idx + 1}</span>
+              <span class="key-chip-code" title="${escapeHtml(k)}">${escapeHtml(maskApiKey(k))}</span>
+            </div>
+            <span class="key-chip-status ${stCls}">${escapeHtml(st.label)}</span>
+            <button type="button" class="btn-danger" style="padding:2px 7px; font-size:0.72rem; border-radius:6px;" onclick="removeAiKey('${type}', ${idx})" title="Xóa Key này">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addAiKeysFromInput(type) {
+      const inputId = type === "gemini" ? "newGeminiKeyInput" : "newGroqKeyInput";
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+
+      const tokens = raw.split(/[\s,;]+/).map(s => s.trim()).filter(s => s.length >= 10);
+      if (tokens.length === 0) {
+        showNoticeToast("⚠️ Key không hợp lệ", "Mã API Key quá ngắn.", "warn");
+        return;
+      }
+
+      const targetList = type === "gemini" ? geminiKeysList : groqKeysList;
+      let addedCount = 0;
+      for (const tk of tokens) {
+        if (!targetList.includes(tk)) {
+          targetList.push(tk);
+          addedCount++;
+        }
+      }
+      inputEl.value = "";
+      saveAiKeys();
+      renderAllKeyLists();
+      if (addedCount > 0) {
+        setAiKeyStatusUI("ok", `✓ Đã thêm ${addedCount} Key ${type.toUpperCase()} mới (Tổng: ${targetList.length} Key).`);
+      }
+    }
+
+    function removeAiKey(type, idx) {
+      if (type === "gemini") geminiKeysList.splice(idx, 1);
+      else groqKeysList.splice(idx, 1);
+      saveAiKeys();
+      renderAllKeyLists();
+    }
+
     function updateActiveAiChip() {
       const chip = document.getElementById("activeAiChip");
       if (!chip) return;
       const p = document.getElementById("aiProviderSelect")?.value || "auto";
-      const g = document.getElementById("geminiKeyInput")?.value.trim() || "";
-      const q = document.getElementById("groqKeyInput")?.value.trim() || "";
+      const gCnt = geminiKeysList.length;
+      const qCnt = groqKeysList.length;
 
       if (p === "gemini") {
-        chip.textContent = g ? "🤖 AI: Chỉ Gemini (Sẵn sàng)" : "⚠️ AI: Chỉ Gemini (Thiếu Key!)";
+        chip.textContent = gCnt > 0 ? `🤖 AI: ${gCnt} Key Gemini` : "⚠️ AI: Thiếu Key Gemini!";
       } else if (p === "groq") {
-        chip.textContent = q ? "⚡ AI: Chỉ Groq (Sẵn sàng)" : "⚠️ AI: Chỉ Groq (Thiếu Key!)";
+        chip.textContent = qCnt > 0 ? `⚡ AI: ${qCnt} Key Groq` : "⚠️ AI: Thiếu Key Groq!";
+      } else if (p === "groq_first") {
+        chip.textContent = (gCnt + qCnt) > 0 ? `⚡ AI: ${qCnt} Groq → ${gCnt} Gemini` : "⚠️ AI: Thiếu API Key!";
       } else {
-        const count = (g ? 1 : 0) + (q ? 1 : 0);
-        chip.textContent = count > 0 ? `🤖 AI: Tự động (${count} Key sẵn sàng)` : "⚠️ AI: Thiếu API Key!";
+        chip.textContent = (gCnt + qCnt) > 0 ? `🤖 AI: ${gCnt} Gemini → ${qCnt} Groq` : "⚠️ AI: Thiếu API Key!";
       }
     }
 
     function saveAiKeys() {
-      const p = document.getElementById("aiProviderSelect").value;
-      const g = document.getElementById("geminiKeyInput").value.trim();
-      const q = document.getElementById("groqKeyInput").value.trim();
+      const p = document.getElementById("aiProviderSelect")?.value || "auto";
       localStorage.setItem(AI_PROVIDER_KEY, p);
-      localStorage.setItem(GEMINI_KEY_STORAGE, g);
-      localStorage.setItem(GROQ_KEY_STORAGE, q);
+      localStorage.setItem(GEMINI_KEYS_LIST_STORAGE, JSON.stringify(geminiKeysList));
+      localStorage.setItem(GROQ_KEYS_LIST_STORAGE, JSON.stringify(groqKeysList));
+      localStorage.setItem(GEMINI_KEY_STORAGE, geminiKeysList[0] || "");
+      localStorage.setItem(GROQ_KEY_STORAGE, groqKeysList[0] || "");
       updateActiveAiChip();
     }
 
     function loadAiKeys() {
       const pEl = document.getElementById("aiProviderSelect");
-      const gEl = document.getElementById("geminiKeyInput");
-      const qEl = document.getElementById("groqKeyInput");
       if (pEl) pEl.value = localStorage.getItem(AI_PROVIDER_KEY) || "auto";
-      if (gEl) gEl.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-      if (qEl) qEl.value = localStorage.getItem(GROQ_KEY_STORAGE) || "";
-      updateActiveAiChip();
+
+      try {
+        const savedG = JSON.parse(localStorage.getItem(GEMINI_KEYS_LIST_STORAGE) || "[]");
+        geminiKeysList = Array.isArray(savedG) ? savedG.filter(Boolean) : [];
+      } catch (e) { geminiKeysList = []; }
+
+      try {
+        const savedQ = JSON.parse(localStorage.getItem(GROQ_KEYS_LIST_STORAGE) || "[]");
+        groqKeysList = Array.isArray(savedQ) ? savedQ.filter(Boolean) : [];
+      } catch (e) { groqKeysList = []; }
+
+      const legacyG = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      const legacyQ = (localStorage.getItem(GROQ_KEY_STORAGE) || "").trim();
+      if (legacyG && !geminiKeysList.includes(legacyG)) geminiKeysList.push(legacyG);
+      if (legacyQ && !groqKeysList.includes(legacyQ)) groqKeysList.push(legacyQ);
+
+      renderAllKeyLists();
     }
 
     function toggleShowAiKeys(show) {
-      const t = show ? "text" : "password";
-      document.getElementById("geminiKeyInput").type = t;
-      document.getElementById("groqKeyInput").type = t;
+      showAllKeysMask = !!show;
+      renderAllKeyLists();
     }
 
     function setAiKeyStatusUI(state, text) {
@@ -1263,45 +1675,15 @@
       box.textContent = text;
     }
 
-    async function getAvailableGeminiModels(key) {
-      const fallback = ["gemini-2.5-flash", "gemini-2.0-flash"];
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-        if (!res.ok) return fallback;
-        const data = await res.json();
-        const valid = (data.models || [])
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-          .map(m => (m.name || "").replace(/^models\//, ""))
-          .filter(id => id.startsWith("gemini-") && !/embedding|imagen|veo|tts|audio|live|computer|robotics|aqa/i.test(id));
-        if (valid.length === 0) return fallback;
-        const preferred = ["gemini-2.5-flash", "gemini-2.0-flash"];
-        const flashModels = valid.filter(id => /flash/i.test(id) && !preferred.includes(id));
-        const otherModels = valid.filter(id => !/flash/i.test(id) && !preferred.includes(id));
-        return [...preferred.filter(id => valid.includes(id)), ...flashModels, ...otherModels];
-      } catch (e) {
-        return fallback;
-      }
-    }
-
     async function testSingleGemini(key) {
-      const models = await getAvailableGeminiModels(key);
-      let lastErr = "Không kết nối được";
-      for (const m of models.slice(0, 4)) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
-        try {
-          const r = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }] })
-          });
-          if (r.ok) return { ok: true, model: m };
-          const errData = await r.json().catch(() => ({}));
-          lastErr = errData?.error?.message || `HTTP ${r.status}`;
-        } catch (e) {
-          lastErr = e.message;
-        }
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (r.status === 200) return { ok: true };
+        const errData = await r.json().catch(() => ({}));
+        return { ok: false, error: errData?.error?.message || `HTTP ${r.status}` };
+      } catch (e) {
+        return { ok: false, error: e.message };
       }
-      return { ok: false, error: lastErr };
     }
 
     async function testSingleGroq(key) {
@@ -1310,83 +1692,76 @@
           method: "GET",
           headers: { "Authorization": `Bearer ${key}` }
         });
-        if (!modelsRes.ok) {
-          const errData = await modelsRes.json().catch(() => ({}));
-          return { ok: false, error: errData?.error?.message || `HTTP ${modelsRes.status}` };
-        }
-        const modelsJson = await modelsRes.json();
-        const availableIds = (modelsJson.data || [])
-          .map(x => x.id)
-          .filter(id => id && !/whisper|tts|guard|orpheus|playai|embed/i.test(id));
-        const preferred = [
-          "llama-3.3-70b-versatile",
-          "meta-llama/llama-4-scout-17b-16e-instruct",
-          "openai/gpt-oss-120b",
-          "llama-3.1-8b-instant",
-          "openai/gpt-oss-20b"
-        ];
-        const orderedModels = [...preferred.filter(m => availableIds.includes(m)), ...availableIds.filter(m => !preferred.includes(m))];
-        if (orderedModels.length === 0) return { ok: false, error: "Tài khoản Groq không có model chat khả dụng." };
-
-        const chosenModel = orderedModels[0];
-        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: chosenModel, messages: [{ role: "user", content: "Reply OK" }], max_tokens: 5 })
-        });
-        if (r.ok) return { ok: true, model: chosenModel };
-        const errData = await r.json().catch(() => ({}));
-        return { ok: false, error: errData?.error?.message || `HTTP ${r.status}` };
+        if (modelsRes.status === 200) return { ok: true };
+        const errData = await modelsRes.json().catch(() => ({}));
+        return { ok: false, error: errData?.error?.message || `HTTP ${modelsRes.status}` };
       } catch (e) {
         return { ok: false, error: e.message };
       }
     }
 
     async function testAiKeys() {
+      addAiKeysFromInput("gemini");
+      addAiKeysFromInput("groq");
       saveAiKeys();
+
       const provider = document.getElementById("aiProviderSelect").value;
-      const gKey = document.getElementById("geminiKeyInput").value.trim();
-      const qKey = document.getElementById("groqKeyInput").value.trim();
       const btn = document.getElementById("btnTestAiKey");
 
-      if (provider === "gemini" && !gKey) {
-        setAiKeyStatusUI("err", "🔴 Bạn đang chọn 'Chỉ dùng Gemini' nhưng chưa dán Gemini API Key!");
+      if (provider === "gemini" && geminiKeysList.length === 0) {
+        setAiKeyStatusUI("err", "🔴 Bạn đang chọn 'Chỉ dùng dàn Key Gemini' nhưng chưa thêm Key nào!");
         return;
       }
-      if (provider === "groq" && !qKey) {
-        setAiKeyStatusUI("err", "🔴 Bạn đang chọn 'Chỉ dùng Groq' nhưng chưa dán Groq API Key!");
+      if (provider === "groq" && groqKeysList.length === 0) {
+        setAiKeyStatusUI("err", "🔴 Bạn đang chọn 'Chỉ dùng dàn Key Groq' nhưng chưa thêm Key nào!");
         return;
       }
-      if (provider === "auto" && !gKey && !qKey) {
-        setAiKeyStatusUI("err", "🔴 Bạn chưa dán mã API Key nào (Gemini hoặc Groq)!");
+      if (geminiKeysList.length === 0 && groqKeysList.length === 0) {
+        setAiKeyStatusUI("err", "🔴 Bạn chưa thêm mã API Key nào (Gemini hoặc Groq)!");
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "⏳ Đang kiểm tra API Key...";
-      setAiKeyStatusUI("checking", "⏳ Đang gửi tín hiệu kiểm tra tới máy chủ AI...");
+      btn.textContent = "⏳ Đang kiểm tra từng API Key...";
+      setAiKeyStatusUI("checking", `⏳ Đang kiểm tra ${geminiKeysList.length} Key Gemini và ${groqKeysList.length} Key Groq...`);
 
-      const results = [];
-      let allGood = true;
+      let gOk = 0, qOk = 0;
 
-      if (provider === "gemini" || (provider === "auto" && gKey)) {
-        const resG = await testSingleGemini(gKey);
-        if (resG.ok) results.push(`🟢 Gemini (${resG.model}): Hoạt động tốt!`);
-        else { results.push(`🔴 Gemini lỗi: ${resG.error}`); allGood = false; }
+      for (let i = 0; i < geminiKeysList.length; i++) {
+        const k = geminiKeysList[i];
+        const resG = await testSingleGemini(k);
+        if (resG.ok) {
+          gOk++;
+          keyStatusCache[k] = { state: "ok", label: "✓ Hoạt động" };
+        } else {
+          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi/Hết lượt" };
+        }
+        renderAllKeyLists();
       }
 
-      if (provider === "groq" || (provider === "auto" && qKey)) {
-        const resQ = await testSingleGroq(qKey);
-        if (resQ.ok) results.push(`🟢 Groq (${resQ.model}): Hoạt động tốt!`);
-        else { results.push(`🔴 Groq lỗi: ${resQ.error}`); allGood = false; }
+      for (let i = 0; i < groqKeysList.length; i++) {
+        const k = groqKeysList[i];
+        const resQ = await testSingleGroq(k);
+        if (resQ.ok) {
+          qOk++;
+          keyStatusCache[k] = { state: "ok", label: "✓ Hoạt động" };
+        } else {
+          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi/Hết lượt" };
+        }
+        renderAllKeyLists();
       }
 
       btn.disabled = false;
-      btn.textContent = "🧪 Kiểm tra & Xác nhận API Key";
-      setAiKeyStatusUI(allGood ? "ok" : "err", results.join(" | "));
+      btn.textContent = "🧪 Kiểm tra toàn bộ dàn API Key";
+      const totalOk = gOk + qOk;
+      setAiKeyStatusUI(
+        totalOk > 0 ? "ok" : "err",
+        `Kết quả: Gemini sống ${gOk}/${geminiKeysList.length} Key • Groq sống ${qOk}/${groqKeysList.length} Key.`
+      );
       updateActiveAiChip();
     }
 
+    /* ================= CHỐNG NGỦ ĐÔNG ================= */
     function initAntiSleep() {
       const saved = localStorage.getItem(ANTI_SLEEP_KEY);
       antiSleepEnabled = saved === null ? true : saved === "true";
@@ -1455,119 +1830,7 @@
       disableBackgroundKeepAliveIfIdle(true);
     }
 
-    function getMemberAccounts() {
-      try { const raw = localStorage.getItem(MEMBERS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-    }
-
-    function saveMemberAccounts(list) {
-      localStorage.setItem(MEMBERS_KEY, JSON.stringify(list));
-      renderMemberList();
-    }
-
-    function getCurrentSession() {
-      try { const raw = localStorage.getItem(AUTH_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
-    }
-
-    function handleLogin() {
-      const user = document.getElementById("loginUser").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPass").value;
-      if (!user || !pass) return alert("Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
-      if (user === ADMIN_EMAIL && pass === ADMIN_PASS) {
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email: user, role: "admin" }));
-        document.getElementById("loginPass").value = "";
-        updateAuthUI();
-        return;
-      }
-      const found = getMemberAccounts().find(m => m.email.toLowerCase() === user && m.password === pass);
-      if (found) {
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email: found.email, role: "member" }));
-        document.getElementById("loginPass").value = "";
-        updateAuthUI();
-        return;
-      }
-      alert("Sai tài khoản hoặc mật khẩu!");
-    }
-
-    function handleLogout() {
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      updateAuthUI();
-    }
-
-    function addMemberAccount() {
-      const session = getCurrentSession();
-      if (!session || session.role !== "admin") return;
-      const email = document.getElementById("newMemberUser").value.trim().toLowerCase();
-      const password = document.getElementById("newMemberPass").value.trim();
-      if (!email || !password) return alert("Hãy nhập tài khoản và mật khẩu cho thành viên mới.");
-      if (email === ADMIN_EMAIL) return alert("Tài khoản này trùng với tài khoản Admin.");
-      const list = getMemberAccounts();
-      if (list.some(m => m.email.toLowerCase() === email)) return alert("Tài khoản này đã tồn tại!");
-      list.push({ email, password });
-      saveMemberAccounts(list);
-      document.getElementById("newMemberUser").value = "";
-      document.getElementById("newMemberPass").value = "";
-    }
-
-    function deleteMemberAccount(idx) {
-      const session = getCurrentSession();
-      if (!session || session.role !== "admin") return;
-      const list = getMemberAccounts();
-      list.splice(idx, 1);
-      saveMemberAccounts(list);
-    }
-
-    function renderMemberList() {
-      const container = document.getElementById("memberListContainer");
-      const list = getMemberAccounts();
-      if (list.length === 0) {
-        container.innerHTML = `<div style="font-size:0.78rem; color:var(--muted);">Chưa có tài khoản thành viên nào.</div>`;
-        return;
-      }
-      container.innerHTML = list.map((m, idx) => `
-        <div class="member-item">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:0.82rem; color:#f8fafc; word-break:break-all;">${escapeHtml(m.email)}</span>
-            <span class="role-tag role-member" style="font-size:0.7rem; padding:2px 7px;"><strong>Thành Viên</strong></span>
-          </div>
-          <button type="button" class="btn-danger" style="padding:4px 9px; font-size:0.74rem; border-radius:999px;" onclick="deleteMemberAccount(${idx})">Xóa</button>
-        </div>
-      `).join("");
-    }
-
-    function updateAuthUI() {
-      const session = getCurrentSession();
-      const loginForm = document.getElementById("loginFormArea");
-      const loggedInArea = document.getElementById("loggedInArea");
-      const roleBadge = document.getElementById("accountRoleBadge");
-      const lockedBox = document.getElementById("tokenLockedBox");
-      const unlockedBox = document.getElementById("tokenUnlockedBox");
-      const adminPanel = document.getElementById("adminPanelBox");
-
-      if (!session) {
-        loginForm.style.display = "flex";
-        loggedInArea.style.display = "none";
-        lockedBox.style.display = "block";
-        unlockedBox.style.display = "none";
-        adminPanel.style.display = "none";
-      } else {
-        loginForm.style.display = "none";
-        loggedInArea.style.display = "flex";
-        document.getElementById("loggedInEmail").textContent = session.email;
-        lockedBox.style.display = "none";
-        unlockedBox.style.display = "flex";
-        if (session.role === "admin") {
-          roleBadge.className = "role-tag role-admin";
-          roleBadge.innerHTML = "<strong>ADMIN</strong>";
-          adminPanel.style.display = "flex";
-          renderMemberList();
-        } else {
-          roleBadge.className = "role-tag role-member";
-          roleBadge.innerHTML = "<strong>Thành Viên</strong>";
-          adminPanel.style.display = "none";
-        }
-      }
-    }
-
+    /* ================= TOKEN COLAB & SERVER CHECK ================= */
     function setTokenStatusUI(state, text) {
       const box = document.getElementById("tokenStatusBox");
       if (!box) return;
@@ -1598,10 +1861,12 @@
     function handleDirectPaste(e) {
       e.preventDefault();
       const pasted = (e.clipboardData || window.clipboardData).getData("text").trim();
+      const matchUrl = pasted.match(/https?:\/\/[^\s"'<>]+/i);
+      const clean = (matchUrl ? matchUrl[0] : pasted).replace(/\/+$/, "");
       const input = document.getElementById("apiUrl");
-      input.value = pasted;
-      saveTokenDirect(pasted);
-      if (pasted) checkServer(true);
+      input.value = clean;
+      saveTokenDirect(clean);
+      if (clean) checkServer(true);
     }
 
     async function pasteAndOverwriteToken() {
@@ -1613,8 +1878,10 @@
         if (navigator.clipboard && navigator.clipboard.readText) {
           const clipText = (await navigator.clipboard.readText()).trim();
           if (clipText) {
-            input.value = clipText;
-            saveTokenDirect(clipText);
+            const matchUrl = clipText.match(/https?:\/\/[^\s"'<>]+/i);
+            const clean = (matchUrl ? matchUrl[0] : clipText).replace(/\/+$/, "");
+            input.value = clean;
+            saveTokenDirect(clean);
             await checkServer(true);
             return;
           }
@@ -1670,6 +1937,7 @@
           badge.textContent = `Online (${gpuInfo})`;
           badge.className = "badge online";
           setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).`);
+          if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
           if (antiSleepEnabled) sendAntiSleepPing(false);
           await syncJobsFromServer(false);
         } else {
@@ -1713,11 +1981,7 @@
 
     function triggerCompletionNotification(fileName) {
       playCompletionChime();
-      const banner = document.getElementById("toastBanner");
-      document.getElementById("toastDesc").textContent = `${fileName} đã sẵn sàng xem & tải ngay!`;
-      banner.classList.add("show");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 7000);
+      showNoticeToast("🎉 Video đã xử lý hoàn tất!", `${fileName} đã sẵn sàng xem & tải ngay!`, "ok", 7000);
       try {
         if ("Notification" in window && Notification.permission === "granted") {
           new Notification("🎉 Video đã dịch hoàn tất!", { body: `${fileName} đã sẵn sàng xem và lưu vào thư viện.` });
@@ -1780,6 +2044,7 @@
       document.getElementById("mainTabSettings").classList.toggle("active", !isHist);
       document.getElementById("sectionHistory").style.display = isHist ? "flex" : "none";
       document.getElementById("sectionSettings").style.display = isHist ? "none" : "flex";
+      if (!isHist) refreshDriveStorage(false);
     }
 
     function loadHistory() {
@@ -1846,9 +2111,9 @@
             ` : ""}
             ${j.status === "error" ? `<div class="hist-meta" style="color:#f87171;">${escapeHtml(j.message || "Lỗi xử lý")}</div>` : ""}
             <div class="hist-actions">
-              ${j.status === "completed" ? `<button class="btn-primary" onclick="loadHistoryResult('${j.job_id}')">Mở xem & Lưu</button>` : ""}
-              ${isActiveStatus(j.status) ? `<button class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem vòng tiến độ</button>` : ""}
-              <button class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+              ${j.status === "completed" ? `<button type="button" class="btn-primary" onclick="loadHistoryResult('${j.job_id}')">Mở xem & Lưu</button>` : ""}
+              ${isActiveStatus(j.status) ? `<button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem vòng tiến độ</button>` : ""}
+              <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
             </div>
           </div>
         `;
@@ -1993,6 +2258,7 @@
             triggerCompletionNotification(job.file_name || "Video");
             focusedJobId = job.job_id;
             await finalizeResult(url, job.job_id, data.segments || [], job.file_name || "video_da_dich.mp4", true, data.ai_engine || "");
+            refreshDriveStorage(false);
             disableBackgroundKeepAliveIfIdle();
           } else if (data.status === "error") {
             upsertJob({ job_id: job.job_id, status: "error", message: data.message || "Lỗi xử lý" });
@@ -2009,7 +2275,10 @@
 
     async function syncJobsFromServer(showToast = false) {
       const url = getBaseUrl();
-      if (!url) { if (showToast) alert("Chưa có Token Colab trong Cài đặt."); return; }
+      if (!url) {
+        if (showToast) showNoticeToast("⚠️ Chưa có Token", "Chưa có Token Colab trong Cài đặt.", "warn");
+        return;
+      }
       try {
         const res = await fetch(`${url}/api/jobs`, { cache: "no-store" });
         if (!res.ok) return;
@@ -2040,9 +2309,9 @@
           showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title);
         }
         ensureBackgroundPoller();
-        if (showToast) alert(`Đã đồng bộ ${serverJobs.length} tác vụ từ Colab!`);
+        if (showToast) showNoticeToast("✅ Đã đồng bộ", `Đã đồng bộ ${serverJobs.length} tác vụ từ Colab!`, "ok");
       } catch (e) {
-        if (showToast) alert("Không thể đồng bộ từ Colab. Hãy kiểm tra lại Token.");
+        if (showToast) showNoticeToast("🔴 Lỗi đồng bộ", "Không thể đồng bộ từ Colab. Hãy kiểm tra lại Token.", "err");
       }
     }
 
@@ -2144,7 +2413,11 @@
       const w = Math.abs(endX - startX) / canvas.width;
       const h = Math.abs(endY - startY) / canvas.height;
 
-      if (w * h > 0.55) { alert("Vùng chọn quá lớn. Chỉ nên khoanh gọn vào góc có logo."); redrawBoxes(); return; }
+      if (w * h > 0.55) {
+        showNoticeToast("⚠️ Vùng chọn quá lớn", "Chỉ nên khoanh gọn vào góc có logo.", "warn");
+        redrawBoxes();
+        return;
+      }
       if (w > 0.02 && h > 0.02) {
         logoBoxes.push({ x, y, w, h });
         document.getElementById("btnClearBoxes").style.display = "inline-flex";
@@ -2193,25 +2466,34 @@
       const url = getBaseUrl();
       if (!url) {
         openDrawer("settings");
-        return alert("Bạn chưa nhập Token Google Colab! Hãy đăng nhập và dán Token trong Cài đặt.");
+        showNoticeToast("⚠️ Thiếu Token Colab", "Hãy đăng nhập và dán Token Google Colab trong Cài đặt.", "warn");
+        return;
       }
-      if (!selectedFile) return alert("Bạn chưa chọn video!");
+      if (!selectedFile) {
+        showNoticeToast("⚠️ Chưa chọn video", "Bạn chưa chọn video gốc từ thiết bị!", "warn");
+        return;
+      }
+
+      addAiKeysFromInput("gemini");
+      addAiKeysFromInput("groq");
+      saveAiKeys();
 
       const aiProvider = document.getElementById("aiProviderSelect").value;
-      const gKey = document.getElementById("geminiKeyInput").value.trim();
-      const qKey = document.getElementById("groqKeyInput").value.trim();
 
-      if (aiProvider === "gemini" && !gKey) {
+      if (aiProvider === "gemini" && geminiKeysList.length === 0) {
         openDrawer("settings");
-        return alert("Bạn đang chọn 'Chỉ dùng Gemini' nhưng chưa dán Gemini API Key ở Mục 3!");
+        showNoticeToast("⚠️ Thiếu Gemini Key", "Bạn đang chọn 'Chỉ dùng dàn Key Gemini' nhưng chưa thêm Key nào ở Mục 3!", "warn");
+        return;
       }
-      if (aiProvider === "groq" && !qKey) {
+      if (aiProvider === "groq" && groqKeysList.length === 0) {
         openDrawer("settings");
-        return alert("Bạn đang chọn 'Chỉ dùng Groq' nhưng chưa dán Groq API Key ở Mục 3!");
+        showNoticeToast("⚠️ Thiếu Groq Key", "Bạn đang chọn 'Chỉ dùng dàn Key Groq' nhưng chưa thêm Key nào ở Mục 3!", "warn");
+        return;
       }
-      if (aiProvider === "auto" && !gKey && !qKey) {
+      if (geminiKeysList.length === 0 && groqKeysList.length === 0) {
         openDrawer("settings");
-        return alert("Đã tắt dịch dự phòng! Bạn cần dán ít nhất 1 API Key (Gemini hoặc Groq) ở Mục 3.");
+        showNoticeToast("⚠️ Thiếu API Key", "Bạn cần thêm ít nhất 1 API Key (Gemini hoặc Groq) ở Mục 3.", "warn");
+        return;
       }
 
       requestNotifyPermission();
@@ -2256,8 +2538,10 @@
       formData.append("sub_style", subStyle);
       formData.append("logo_boxes", JSON.stringify(logoBoxes));
       formData.append("ai_provider", aiProvider);
-      formData.append("gemini_api_key", gKey);
-      formData.append("groq_api_key", qKey);
+      formData.append("gemini_api_keys", JSON.stringify(geminiKeysList));
+      formData.append("groq_api_keys", JSON.stringify(groqKeysList));
+      formData.append("gemini_api_key", geminiKeysList[0] || "");
+      formData.append("groq_api_key", groqKeysList[0] || "");
 
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `${url}/api/process`, true);
@@ -2285,7 +2569,9 @@
           }
         } else {
           upsertJob({ job_id: clientJobId, status: "error", message: `Server báo lỗi mã ${xhr.status}` });
-          if (focusedJobId === clientJobId) alert(`Server Colab không phản hồi (Mã ${xhr.status}).`);
+          if (focusedJobId === clientJobId) {
+            showNoticeToast("🔴 Lỗi Server Colab", `Server Colab không phản hồi (Mã ${xhr.status}).`, "err");
+          }
         }
       };
 
@@ -2414,7 +2700,7 @@
       } else {
         resultVideo.removeAttribute("src");
         resultVideo.load();
-        alert("Video này chưa được lưu trên bộ nhớ máy và phiên Colab chứa file đã tắt. Hãy chọn video và bấm chạy lại!");
+        showNoticeToast("⚠️ Không tìm thấy file", "Video này chưa lưu trên máy và phiên Colab cũ đã tắt.", "warn");
       }
 
       const tBox = document.getElementById("transcriptBox");
@@ -2504,7 +2790,7 @@
           triggerDirectUrlDownload(directUrl, cachedFileName);
           return;
         }
-        alert("Không tìm thấy dữ liệu video trên máy và phiên Colab cũ đã tắt. Hãy xử lý lại video!");
+        showNoticeToast("⚠️ Không có dữ liệu", "Không tìm thấy dữ liệu video trên máy và phiên Colab cũ đã tắt.", "warn");
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = origLabel;
@@ -2527,7 +2813,7 @@
           triggerDirectUrlDownload(directUrl, cachedFileName);
           return;
         }
-        alert("Không tìm thấy dữ liệu video trên máy và phiên Colab cũ đã tắt. Hãy xử lý lại video!");
+        showNoticeToast("⚠️ Không có dữ liệu", "Không tìm thấy dữ liệu video trên máy và phiên Colab cũ đã tắt.", "warn");
       } finally {
         dlBtn.disabled = false;
         dlBtn.textContent = origLabel;
@@ -2540,7 +2826,7 @@
         if (rec && rec.srtBlob) cachedSrtBlob = rec.srtBlob;
       }
       if (!cachedSrtBlob) {
-        alert("Chưa có dữ liệu phụ đề .SRT cho video này.");
+        showNoticeToast("⚠️ Chưa có phụ đề", "Chưa có dữ liệu phụ đề .SRT cho video này.", "warn");
         return;
       }
       triggerBlobDownload(cachedSrtBlob, cachedSrtName);
