@@ -215,7 +215,6 @@
     .role-tag { font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.3px; }
     .role-admin { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
 
-    /* THANH DUNG LƯỢNG GOOGLE DRIVE 15GB */
     .drive-storage-box {
       background: #0b0f19;
       border: 1px solid var(--border);
@@ -242,7 +241,6 @@
     .drive-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
     .drive-bar-fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
 
-    /* DANH SÁCH VÔ HẠN API KEY */
     .key-section-group {
       background: #0b0f19;
       border: 1px solid #1e293b;
@@ -375,10 +373,11 @@
     .hist-meta { font-size: 0.74rem; color: var(--muted); }
     .hist-status { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
     .st-processing { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .st-paused { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     .st-completed { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .st-error { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-    .hist-actions { display: flex; gap: 8px; margin-top: 2px; }
-    .hist-actions button { padding: 6px 12px; font-size: 0.78rem; border-radius: 999px; flex: 1; }
+    .hist-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .hist-actions button { padding: 6px 10px; font-size: 0.76rem; border-radius: 999px; flex: 1; white-space: nowrap; }
 
     .card {
       background: var(--card);
@@ -410,6 +409,8 @@
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover:not(:disabled) { background: var(--success-hover); }
+    .btn-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .btn-warning:hover:not(:disabled) { background: rgba(245, 158, 11, 0.3); }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover:not(:disabled) { background: #1e293b; }
     .btn-active { background: rgba(59, 130, 246, 0.2); border: 1px solid var(--primary); color: #60a5fa; }
@@ -448,7 +449,6 @@
     .toggle-item small, .toggle-item-col small { display: block; font-size: 0.76rem; color: var(--muted); }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
 
-    /* THANH KÉO ÂM LƯỢNG 1000% + NÚT TINH CHỈNH -5% / +5% */
     .vol-control-group {
       display: flex;
       flex-direction: column;
@@ -607,7 +607,22 @@
     }
     .ring-status-msg { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
 
-    /* BẢNG 6 NẤC TIẾN TRÌNH CHI TIẾT */
+    .ring-control-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 480px;
+      margin-top: 2px;
+    }
+    .ring-control-bar button {
+      flex: 1 1 135px;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.8rem;
+    }
+
     .steps-timeline {
       width: 100%;
       max-width: 480px;
@@ -703,7 +718,7 @@
     <div id="sectionHistory" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
       <div class="drawer-sub-tabs">
         <button type="button" class="tab-btn active" id="tabAll" onclick="setHistoryFilter('all')">Tất cả</button>
-        <button type="button" class="tab-btn" id="tabRunning" onclick="setHistoryFilter('processing')">Đang chạy</button>
+        <button type="button" class="tab-btn" id="tabRunning" onclick="setHistoryFilter('processing')">Đang chạy / Dừng</button>
         <button type="button" class="tab-btn" id="tabDone" onclick="setHistoryFilter('completed')">Đã xong</button>
       </div>
       <div class="drawer-body" id="historyList"></div>
@@ -760,7 +775,6 @@
             ⚪ Chưa kiểm tra kết nối. Bấm nút trên để xác nhận Token còn chạy hay không.
           </div>
 
-          <!-- THANH DUNG LƯỢNG GOOGLE DRIVE 15GB -->
           <div class="drive-storage-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">☁️ Google Drive (Tổng 15 GB)</span>
@@ -780,7 +794,6 @@
         </div>
       </div>
 
-      <!-- MỤC 3: CHỌN & NHẬP VÔ HẠN API KEY AI -->
       <div class="settings-box">
         <h3>3. AI Dịch Ngữ Cảnh (Bắt buộc có Key)</h3>
         <div class="col">
@@ -793,7 +806,6 @@
           </select>
         </div>
 
-        <!-- DÀN KEY GEMINI -->
         <div class="key-section-group">
           <div class="key-group-header">
             <span style="font-size:0.8rem; font-weight:700; color:#93c5fd;">✨ Gemini API Keys (AIza... hoặc AQ...)</span>
@@ -806,7 +818,6 @@
           <div id="geminiKeyList" class="key-list-container"></div>
         </div>
 
-        <!-- DÀN KEY GROQ -->
         <div class="key-section-group">
           <div class="key-group-header">
             <span style="font-size:0.8rem; font-weight:700; color:#6ee7b7;">⚡ Groq API Keys (gsk_...)</span>
@@ -831,7 +842,6 @@
         </div>
       </div>
 
-      <!-- MỤC 4: CHỐNG NGỦ ĐÔNG -->
       <div class="settings-box" style="border-color: rgba(16, 185, 129, 0.35);">
         <h3>4. Chống ngủ đông (Colab & Máy)</h3>
         <div class="toggle-item" style="background:#0b0f19;">
@@ -847,7 +857,6 @@
         </div>
       </div>
 
-      <!-- MỤC 5: CHỈNH ẢNH CỦA ỨNG DỤNG -->
       <div class="settings-box">
         <h3>5. Ảnh của ứng dụng (App Icon)</h3>
         <input type="file" id="appIconInput" accept="image/*" hidden onchange="handleAppIconUpload(event)" />
@@ -954,7 +963,6 @@
           <input type="checkbox" id="optDubbing" checked />
         </div>
 
-        <!-- MỤC TĂNG ÂM LƯỢNG LÊN 1000% CHỐNG RÈ + NÚT -5% / +5% -->
         <div class="toggle-item-col">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
             <div>
@@ -1069,7 +1077,13 @@
         <div class="ring-step-pill" id="ringStepPill">Nấc 1/6 • Tải lên & Tách âm thanh</div>
         <div class="ring-status-msg" id="ringStatusMsg">Đang tải video lên máy chủ...</div>
 
-        <!-- BẢNG 6 NẤC CHI TIẾT -->
+        <!-- NÚT TẠM DỪNG & CHẠY TIẾP TRÊN TOKEN MỚI -->
+        <div class="ring-control-bar" id="ringControlBar">
+          <button type="button" id="btnPauseFocused" class="btn-warning" onclick="pauseFocusedJob()">⏸ Tạm dừng</button>
+          <button type="button" id="btnResumeFocused" class="btn-success" style="display:none;" onclick="resumeFocusedJob()">▶ Tiếp tục trên Token mới</button>
+          <button type="button" class="btn-outline" onclick="openDrawer('settings')">⚙ Đổi Token Colab</button>
+        </div>
+
         <div class="steps-timeline" id="stepsTimeline"></div>
       </div>
 
@@ -1157,6 +1171,8 @@
     let silentAudioCtx = null;
     let toastTimer = null;
     let manifestBlobUrl = null;
+    let activeUploadXhrs = {};
+    let pollFailCounters = {};
 
     let geminiKeysList = [];
     let groqKeysList = [];
@@ -1271,7 +1287,6 @@
       toggleSubStyleArea();
     }
 
-    /* ================= TÀI KHOẢN TRUY CẬP ================= */
     function getCurrentSession() {
       try { const raw = localStorage.getItem(AUTH_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
     }
@@ -1322,7 +1337,6 @@
       }
     }
 
-    /* ================= LƯU TRỮ MEDIA INDEXEDDB TRÊN MÁY ================= */
     function openMediaDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error("No IndexedDB"));
@@ -1356,6 +1370,41 @@
       } catch (e) {}
     }
 
+    async function saveSourceFileToDB(jobId, fileObj) {
+      if (!fileObj) return;
+      try {
+        const db = await openMediaDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+          tx.objectStore(MEDIA_STORE_NAME).put({
+            job_id: "src_" + jobId,
+            sourceFile: fileObj,
+            fileName: fileObj.name || `${jobId}.mp4`,
+            savedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    async function getSourceFileFromDB(jobId) {
+      try {
+        const db = await openMediaDB();
+        const rec = await new Promise((resolve) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+          const req = tx.objectStore(MEDIA_STORE_NAME).get("src_" + jobId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+        db.close();
+        return rec ? rec.sourceFile : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function getMediaFromDB(jobId) {
       try {
         const db = await openMediaDB();
@@ -1378,6 +1427,7 @@
         await new Promise((resolve) => {
           const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
           tx.objectStore(MEDIA_STORE_NAME).delete(jobId);
+          tx.objectStore(MEDIA_STORE_NAME).delete("src_" + jobId);
           tx.oncomplete = () => resolve();
           tx.onerror = () => resolve();
         });
@@ -1472,7 +1522,6 @@
       applyAppIcon(null);
     }
 
-    /* ================= GOOGLE DRIVE 15GB STORAGE ================= */
     function updateDriveStorageUI(info) {
       if (!info) return;
       const usedGb = Number(info.used_gb || 0).toFixed(2);
@@ -1537,7 +1586,6 @@
       }
     }
 
-    /* ================= VÔ HẠN API KEYS GEMINI & GROQ ================= */
     function maskApiKey(k) {
       if (showAllKeysMask || k.length <= 12) return k;
       return `${k.slice(0, 7)}••••••${k.slice(-4)}`;
@@ -1761,7 +1809,6 @@
       updateActiveAiChip();
     }
 
-    /* ================= CHỐNG NGỦ ĐÔNG ================= */
     function initAntiSleep() {
       const saved = localStorage.getItem(ANTI_SLEEP_KEY);
       antiSleepEnabled = saved === null ? true : saved === "true";
@@ -1830,7 +1877,6 @@
       disableBackgroundKeepAliveIfIdle(true);
     }
 
-    /* ================= TOKEN COLAB & SERVER CHECK ================= */
     function setTokenStatusUI(state, text) {
       const box = document.getElementById("tokenStatusBox");
       if (!box) return;
@@ -1936,10 +1982,15 @@
           const gpuInfo = data.gpu || "GPU Ready";
           badge.textContent = `Online (${gpuInfo})`;
           badge.className = "badge online";
-          setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).`);
+          const pausedCnt = jobHistory.filter(j => j.status === "paused").length;
+          const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
+          setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).${extraResume}`);
           if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
           if (antiSleepEnabled) sendAntiSleepPing(false);
           await syncJobsFromServer(false);
+          if (isManual && pausedCnt > 0) {
+            showNoticeToast("▶ Sẵn sàng chạy tiếp!", `Đã nối Token mới. Bạn có ${pausedCnt} video đang dừng có thể tiếp tục ngay!`, "ok");
+          }
         } else {
           throw new Error("Invalid response");
         }
@@ -2074,13 +2125,22 @@
 
     function renderHistoryDrawer() {
       const runningCount = jobHistory.filter(j => isActiveStatus(j.status)).length;
+      const pausedCount = jobHistory.filter(j => j.status === "paused").length;
       const badge = document.getElementById("menuBadge");
-      badge.textContent = runningCount > 0 ? `${runningCount} chạy` : jobHistory.length;
-      badge.className = runningCount > 0 ? "menu-badge running" : "menu-badge";
+      if (runningCount > 0) {
+        badge.textContent = `${runningCount} chạy`;
+        badge.className = "menu-badge running";
+      } else if (pausedCount > 0) {
+        badge.textContent = `${pausedCount} dừng`;
+        badge.className = "menu-badge";
+      } else {
+        badge.textContent = jobHistory.length;
+        badge.className = "menu-badge";
+      }
 
       const listEl = document.getElementById("historyList");
       const filtered = jobHistory.filter(j => {
-        if (historyFilter === "processing") return isActiveStatus(j.status);
+        if (historyFilter === "processing") return isActiveStatus(j.status) || j.status === "paused";
         if (historyFilter === "completed") return j.status === "completed";
         return true;
       });
@@ -2093,8 +2153,9 @@
       listEl.innerHTML = filtered.map(j => {
         let stClass = "st-processing";
         let stLabel = j.status === "queued" ? "Đang xếp hàng" : `Đang chạy ${j.progress || 0}%`;
-        if (j.status === "completed") { stClass = "st-completed"; stLabel = "Hoàn thành"; }
-        else if (j.status === "error") { stClass = "st-error"; stLabel = "Lỗi"; }
+        if (j.status === "paused") { stClass = "st-paused"; stLabel = `Tạm dừng ${j.progress || 0}%`; }
+        else if (j.status === "completed") { stClass = "st-completed"; stLabel = "Hoàn thành"; }
+        else if (j.status === "error") { stClass = "st-error"; stLabel = "Lỗi / Ngắt"; }
         const isFocused = j.job_id === focusedJobId ? "active-job" : "";
         return `
           <div class="hist-card ${isFocused}">
@@ -2105,14 +2166,21 @@
               </div>
               <span class="hist-status ${stClass}">${stLabel}</span>
             </div>
-            ${isActiveStatus(j.status) ? `
+            ${(isActiveStatus(j.status) || j.status === "paused") ? `
               <div class="mini-bar"><div class="mini-fill" style="width:${j.progress || 5}%;"></div></div>
               <div class="hist-meta">${escapeHtml(j.message || "Đang xử lý ngầm trên Colab...")}</div>
             ` : ""}
             ${j.status === "error" ? `<div class="hist-meta" style="color:#f87171;">${escapeHtml(j.message || "Lỗi xử lý")}</div>` : ""}
             <div class="hist-actions">
               ${j.status === "completed" ? `<button type="button" class="btn-primary" onclick="loadHistoryResult('${j.job_id}')">Mở xem & Lưu</button>` : ""}
-              ${isActiveStatus(j.status) ? `<button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem vòng tiến độ</button>` : ""}
+              ${isActiveStatus(j.status) ? `
+                <button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem vòng</button>
+                <button type="button" class="btn-warning" onclick="pauseJobById('${j.job_id}')">⏸ Dừng</button>
+              ` : ""}
+              ${(j.status === "paused" || j.status === "error") ? `
+                <button type="button" class="btn-success" onclick="resumeJobById('${j.job_id}')">▶ Tiếp tục</button>
+                <button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem</button>
+              ` : ""}
               <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
             </div>
           </div>
@@ -2125,6 +2193,10 @@
     }
 
     async function removeHistoryItem(jobId) {
+      if (activeUploadXhrs[jobId]) {
+        try { activeUploadXhrs[jobId].abort(); } catch (e) {}
+        delete activeUploadXhrs[jobId];
+      }
       jobHistory = jobHistory.filter(j => j.job_id !== jobId);
       await deleteMediaFromDB(jobId);
       if (focusedJobId === jobId) {
@@ -2136,9 +2208,9 @@
     }
 
     async function clearCompletedHistory() {
-      const doneItems = jobHistory.filter(j => !isActiveStatus(j.status));
+      const doneItems = jobHistory.filter(j => !isActiveStatus(j.status) && j.status !== "paused");
       for (const item of doneItems) await deleteMediaFromDB(item.job_id);
-      jobHistory = jobHistory.filter(j => isActiveStatus(j.status));
+      jobHistory = jobHistory.filter(j => isActiveStatus(j.status) || j.status === "paused");
       saveHistory();
     }
 
@@ -2180,14 +2252,230 @@
       }).join("");
     }
 
+    function updateRingControlButtons(job) {
+      const pauseBtn = document.getElementById("btnPauseFocused");
+      const resumeBtn = document.getElementById("btnResumeFocused");
+      const badgeEl = document.getElementById("sec4Badge");
+      if (!pauseBtn || !resumeBtn) return;
+
+      if (!job || job.status === "completed") {
+        pauseBtn.style.display = "none";
+        resumeBtn.style.display = "none";
+        return;
+      }
+
+      if (job.status === "paused" || job.status === "error") {
+        pauseBtn.style.display = "none";
+        resumeBtn.style.display = "inline-flex";
+        if (badgeEl) {
+          badgeEl.textContent = job.status === "paused" ? "Đã tạm dừng" : "Ngắt kết nối";
+          badgeEl.className = "badge offline";
+        }
+      } else {
+        pauseBtn.style.display = "inline-flex";
+        resumeBtn.style.display = "none";
+        if (badgeEl) {
+          badgeEl.textContent = "Đang xử lý";
+          badgeEl.className = "badge";
+        }
+      }
+    }
+
     function focusRunningJob(jobId) {
       const job = jobHistory.find(j => j.job_id === jobId);
       if (!job) return;
       focusedJobId = jobId;
       showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...", job.step_index, job.step_title);
+      updateRingControlButtons(job);
       renderHistoryDrawer();
       closeDrawer();
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function pauseJobById(jobId) {
+      const job = jobHistory.find(j => j.job_id === jobId);
+      if (!job) return;
+
+      if (activeUploadXhrs[jobId]) {
+        try { activeUploadXhrs[jobId].abort(); } catch (e) {}
+        delete activeUploadXhrs[jobId];
+      }
+
+      const url = getBaseUrl() || job.api_url;
+      if (url) {
+        try {
+          await fetch(`${url}/api/pause/${jobId}`, { method: "POST" });
+        } catch (e) {}
+      }
+
+      const curPct = job.progress || 15;
+      const pauseMsg = `⏸ Đã tạm dừng ở ${curPct}% — Nhập Token Colab mới rồi bấm Tiếp tục!`;
+      upsertJob({
+        job_id: jobId,
+        status: "paused",
+        progress: curPct,
+        message: pauseMsg
+      });
+
+      if (focusedJobId === jobId) {
+        const updatedJob = jobHistory.find(j => j.job_id === jobId);
+        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title);
+        updateRingControlButtons(updatedJob);
+      }
+      showNoticeToast("⏸ Đã tạm dừng video", "Điểm dừng đã được lưu. Hãy đổi Token Colab mới rồi bấm Tiếp tục.", "warn");
+    }
+
+    function pauseFocusedJob() {
+      if (focusedJobId) pauseJobById(focusedJobId);
+    }
+
+    async function resumeJobById(jobId) {
+      const job = jobHistory.find(j => j.job_id === jobId);
+      if (!job) return;
+
+      const url = getBaseUrl();
+      if (!url) {
+        openDrawer("settings");
+        showNoticeToast("⚠️ Thiếu Token Colab mới", "Hãy dán Token Colab mới vào Cài đặt trước khi bấm Tiếp tục!", "warn");
+        return;
+      }
+
+      addAiKeysFromInput("gemini");
+      addAiKeysFromInput("groq");
+      saveAiKeys();
+
+      const aiProvider = document.getElementById("aiProviderSelect").value;
+      const srcLang = job.src_lang || document.getElementById("srcLang").value;
+      const tgtLang = job.tgt_lang || document.getElementById("tgtLang").value;
+      const eraseMode = job.erase_mode || document.getElementById("eraseModeSelect").value;
+      const subStyle = job.sub_style || document.getElementById("subStyleSelect").value;
+      const dubVolume = job.dub_volume ?? document.getElementById("dubVolumeSlider").value;
+      const origVolume = job.orig_volume ?? document.getElementById("origVolumeSlider").value;
+      const antiClip = job.anti_clipping ?? document.getElementById("optAntiClip").checked;
+      const dubbing = job.dubbing ?? document.getElementById("optDubbing").checked;
+      const burnSub = job.burn_sub ?? document.getElementById("optBurnSub").checked;
+      const boxes = job.logo_boxes || logoBoxes || [];
+
+      focusedJobId = jobId;
+      closeDrawer();
+      enableBackgroundKeepAlive();
+      pollFailCounters[jobId] = 0;
+
+      const resumeStartPct = Math.max(15, job.progress || 15);
+      upsertJob({
+        job_id: jobId,
+        status: "processing",
+        api_url: url,
+        progress: resumeStartPct,
+        message: "Đang kết nối Token mới & khôi phục điểm dừng..."
+      });
+      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối Token mới & khôi phục điểm dừng...", job.step_index, job.step_title);
+      updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+
+      const buildForm = (fileToAttach = null) => {
+        const fd = new FormData();
+        fd.append("job_id", jobId);
+        fd.append("orig_filename", job.file_name || `${jobId}.mp4`);
+        fd.append("src_lang", srcLang);
+        fd.append("tgt_lang", tgtLang);
+        fd.append("dubbing", dubbing);
+        fd.append("dub_volume", dubVolume);
+        fd.append("orig_volume", origVolume);
+        fd.append("anti_clipping", antiClip);
+        fd.append("erase_mode", eraseMode);
+        fd.append("erase_text", eraseMode !== "tat");
+        fd.append("burn_sub", burnSub);
+        fd.append("sub_style", subStyle);
+        fd.append("logo_boxes", JSON.stringify(boxes));
+        fd.append("ai_provider", aiProvider);
+        fd.append("gemini_api_keys", JSON.stringify(geminiKeysList));
+        fd.append("groq_api_keys", JSON.stringify(groqKeysList));
+        fd.append("gemini_api_key", geminiKeysList[0] || "");
+        fd.append("groq_api_key", groqKeysList[0] || "");
+        if (fileToAttach) fd.append("file", fileToAttach);
+        return fd;
+      };
+
+      try {
+        // Thử nối tiếp trực tiếp từ dữ liệu đã lưu sẵn trên Google Drive trước (không cần upload lại nếu Drive còn nguyên)
+        const res = await fetch(`${url}/api/resume`, { method: "POST", body: buildForm(null) });
+        if (res.ok) {
+          const data = await res.json();
+          const newPct = data.resumed_from || resumeStartPct;
+          upsertJob({
+            job_id: jobId,
+            status: "processing",
+            progress: newPct,
+            message: `Đã nối Token mới! Đang chạy tiếp từ ${newPct}%...`
+          });
+          ensureBackgroundPoller();
+          showNoticeToast("▶ Đang chạy tiếp!", `Khôi phục thành công trên Token mới từ ${newPct}%.`, "ok");
+          return;
+        }
+
+        // Nếu Colab mới chưa có file gốc (do không gắn Drive), tự lấy file gốc từ IndexedDB máy gửi lên và nối tiếp
+        if (res.status === 409) {
+          const localSrc = await getSourceFileFromDB(jobId) || (selectedFile && selectedFile.name === job.file_name ? selectedFile : null);
+          if (!localSrc) {
+            upsertJob({
+              job_id: jobId,
+              status: "paused",
+              message: "Colab mới không có Drive — Hãy chọn lại video gốc ở Mục 1 rồi bấm Tiếp tục!"
+            });
+            updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+            showNoticeToast("⚠️ Cần file video gốc", "Phiên Colab mới không gắn Drive. Hãy chọn lại video ở Mục 1 rồi bấm Tiếp tục.", "warn");
+            return;
+          }
+
+          showCircularProgress(5, job.file_name, "Đang gửi lại video gốc sang Token mới để chạy tiếp...", 1, "Nấc 1/6 • Nạp lại video gốc");
+          const xhr = new XMLHttpRequest();
+          activeUploadXhrs[jobId] = xhr;
+          xhr.open("POST", `${url}/api/resume`, true);
+          xhr.timeout = 300000;
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+              const upPct = Math.round((e.loaded / e.total) * 100);
+              const msg = `Đang chuyển video sang Token mới (${upPct}%) để chạy tiếp...`;
+              upsertJob({ job_id: jobId, status: "uploading", progress: Math.max(1, Math.min(15, Math.round(upPct * 0.15))), message: msg });
+              if (focusedJobId === jobId) showCircularProgress(Math.max(1, Math.min(15, Math.round(upPct * 0.15))), job.file_name, msg, 1, "Nấc 1/6 • Nạp lại video gốc");
+            }
+          };
+          xhr.onload = () => {
+            delete activeUploadXhrs[jobId];
+            if (xhr.status >= 200 && xhr.status < 300) {
+              upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong, đang chạy tiếp từ ${resumeStartPct}%...` });
+              ensureBackgroundPoller();
+            } else {
+              upsertJob({ job_id: jobId, status: "paused", message: `Token mới báo lỗi (${xhr.status}) — Kiểm tra lại Token!` });
+              if (focusedJobId === jobId) updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+            }
+          };
+          xhr.onerror = () => {
+            delete activeUploadXhrs[jobId];
+            upsertJob({ job_id: jobId, status: "paused", message: "Mất kết nối tới Token mới — Hãy kiểm tra lại Token!" });
+            if (focusedJobId === jobId) updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+          };
+          xhr.send(buildForm(localSrc));
+          return;
+        }
+
+        throw new Error(`HTTP ${res.status}`);
+      } catch (err) {
+        upsertJob({
+          job_id: jobId,
+          status: "paused",
+          message: "Không kết nối được Token mới — Hãy dán Token Colab đang chạy rồi bấm Tiếp tục!"
+        });
+        if (focusedJobId === jobId) {
+          showCircularProgress(resumeStartPct, job.file_name, "Không kết nối được Token mới — Hãy dán Token Colab đang chạy rồi bấm Tiếp tục!", job.step_index, job.step_title);
+          updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+        }
+        showNoticeToast("🔴 Lỗi kết nối Token", "Token chưa hoạt động. Hãy kiểm tra lại link Cloudflare mới.", "err");
+      }
+    }
+
+    function resumeFocusedJob() {
+      if (focusedJobId) resumeJobById(focusedJobId);
     }
 
     async function loadHistoryResult(jobId) {
@@ -2202,8 +2490,6 @@
     function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "") {
       const sec4 = document.getElementById("section4Card");
       sec4.style.display = "flex";
-      document.getElementById("sec4Badge").textContent = "Đang xử lý";
-      document.getElementById("sec4Badge").className = "badge";
       document.getElementById("circularProgressBox").style.display = "flex";
       document.getElementById("completedShowcase").style.display = "none";
 
@@ -2217,6 +2503,9 @@
       document.getElementById("ringStepPill").textContent = stepTitle || `Nấc ${activeIdx}/6 • ${stepObj ? stepObj.name : "Đang xử lý"}`;
       if (statusMsg) document.getElementById("ringStatusMsg").textContent = statusMsg;
       renderStepsTimeline(clamped, activeIdx);
+
+      const curJob = focusedJobId ? jobHistory.find(j => j.job_id === focusedJobId) : null;
+      updateRingControlButtons(curJob);
     }
 
     function ensureBackgroundPoller() {
@@ -2229,11 +2518,24 @@
       if (activeJobs.length === 0) { disableBackgroundKeepAliveIfIdle(); return; }
 
       for (const job of activeJobs) {
+        if (job.status === "uploading") continue;
         const url = getBaseUrl() || job.api_url;
         if (!url) continue;
         try {
           const res = await fetch(`${url}/api/status/${job.job_id}`, { cache: "no-store" });
-          if (!res.ok) continue;
+          if (!res.ok) {
+            pollFailCounters[job.job_id] = (pollFailCounters[job.job_id] || 0) + 1;
+            if (pollFailCounters[job.job_id] >= 5) {
+              const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
+              upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
+              if (focusedJobId === job.job_id) {
+                showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
+              }
+              showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
+            }
+            continue;
+          }
+          pollFailCounters[job.job_id] = 0;
           const data = await res.json();
 
           if (data.status === "processing" || data.status === "queued") {
@@ -2247,6 +2549,18 @@
             });
             if (focusedJobId === job.job_id) {
               showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", data.step_index, data.step_title);
+            }
+          } else if (data.status === "paused") {
+            const pPct = Math.max(15, Math.round(data.progress || job.progress || 15));
+            const pMsg = data.message || `Đã tạm dừng ở ${pPct}% — Nhập Token mới rồi bấm Tiếp tục!`;
+            upsertJob({
+              job_id: job.job_id, status: "paused", progress: pPct,
+              step_index: data.step_index || inferStepIndex(pPct),
+              message: pMsg,
+              segments: data.segments || job.segments || []
+            });
+            if (focusedJobId === job.job_id) {
+              showCircularProgress(pPct, job.file_name, pMsg, data.step_index, data.step_title);
             }
           } else if (data.status === "completed") {
             upsertJob({
@@ -2263,13 +2577,21 @@
           } else if (data.status === "error") {
             upsertJob({ job_id: job.job_id, status: "error", message: data.message || "Lỗi xử lý" });
             if (focusedJobId === job.job_id) {
-              document.getElementById("sec4Badge").textContent = "Lỗi xử lý";
-              document.getElementById("sec4Badge").className = "badge offline";
               showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message, job.step_index, "Gặp lỗi xử lý");
             }
             disableBackgroundKeepAliveIfIdle();
           }
-        } catch (e) {}
+        } catch (e) {
+          pollFailCounters[job.job_id] = (pollFailCounters[job.job_id] || 0) + 1;
+          if (pollFailCounters[job.job_id] >= 5) {
+            const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
+            upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
+            if (focusedJobId === job.job_id) {
+              showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
+            }
+            showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
+          }
+        }
       }
     }
 
@@ -2303,7 +2625,7 @@
             segments: sj.segments || (existing && existing.segments) || []
           });
         }
-        const running = jobHistory.find(j => isActiveStatus(j.status));
+        const running = jobHistory.find(j => isActiveStatus(j.status) || j.status === "paused");
         if (running && !focusedJobId) {
           focusedJobId = running.job_id;
           showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title);
@@ -2462,7 +2784,7 @@
       return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
-    function startProcessing() {
+    async function startProcessing() {
       const url = getBaseUrl();
       if (!url) {
         openDrawer("settings");
@@ -2508,11 +2830,19 @@
       const dubVolume = document.getElementById("dubVolumeSlider").value;
       const origVolume = document.getElementById("origVolumeSlider").value;
       const antiClip = document.getElementById("optAntiClip").checked;
+      const dubbing = document.getElementById("optDubbing").checked;
+      const burnSub = document.getElementById("optBurnSub").checked;
       const origFileName = selectedFile.name;
 
+      // Lưu bản sao video gốc vào IndexedDB để có thể khôi phục chạy tiếp nếu đổi sang Colab khác không có Drive
+      saveSourceFileToDB(clientJobId, selectedFile);
+
       focusedJobId = clientJobId;
+      pollFailCounters[clientJobId] = 0;
       upsertJob({
         job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
+        dubbing, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
+        erase_mode: eraseMode, burn_sub: burnSub, sub_style: subStyle, logo_boxes: logoBoxes,
         status: "uploading", progress: 1, step_index: 1,
         step_title: "Nấc 1/6 • Tải lên & Tách âm thanh",
         message: "Đang tải video lên máy chủ (0%)...",
@@ -2528,13 +2858,13 @@
       formData.append("orig_filename", origFileName);
       formData.append("src_lang", srcLang);
       formData.append("tgt_lang", tgtLang);
-      formData.append("dubbing", document.getElementById("optDubbing").checked);
+      formData.append("dubbing", dubbing);
       formData.append("dub_volume", dubVolume);
       formData.append("orig_volume", origVolume);
       formData.append("anti_clipping", antiClip);
       formData.append("erase_mode", eraseMode);
       formData.append("erase_text", eraseMode !== "tat");
-      formData.append("burn_sub", document.getElementById("optBurnSub").checked);
+      formData.append("burn_sub", burnSub);
       formData.append("sub_style", subStyle);
       formData.append("logo_boxes", JSON.stringify(logoBoxes));
       formData.append("ai_provider", aiProvider);
@@ -2544,6 +2874,7 @@
       formData.append("groq_api_key", groqKeysList[0] || "");
 
       const xhr = new XMLHttpRequest();
+      activeUploadXhrs[clientJobId] = xhr;
       xhr.open("POST", `${url}/api/process`, true);
       xhr.timeout = 300000;
 
@@ -2558,6 +2889,7 @@
       };
 
       xhr.onload = () => {
+        delete activeUploadXhrs[clientJobId];
         if (xhr.status >= 200 && xhr.status < 300) {
           try {
             const data = JSON.parse(xhr.responseText);
@@ -2565,22 +2897,32 @@
             upsertJob({ job_id: serverJobId, status: data.status || "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
             ensureBackgroundPoller();
           } catch (err) {
-            upsertJob({ job_id: clientJobId, status: "error", message: err.message });
+            upsertJob({ job_id: clientJobId, status: "paused", message: err.message });
           }
         } else {
-          upsertJob({ job_id: clientJobId, status: "error", message: `Server báo lỗi mã ${xhr.status}` });
+          const pMsg = `Server báo lỗi mã ${xhr.status} — Kiểm tra Token Colab mới rồi bấm Tiếp tục!`;
+          upsertJob({ job_id: clientJobId, status: "paused", message: pMsg });
           if (focusedJobId === clientJobId) {
+            showCircularProgress(1, origFileName, pMsg, 1, "Nấc 1/6 • Tạm dừng");
             showNoticeToast("🔴 Lỗi Server Colab", `Server Colab không phản hồi (Mã ${xhr.status}).`, "err");
           }
         }
       };
 
       xhr.onerror = () => {
-        upsertJob({ job_id: clientJobId, status: "processing", message: "Đang kiểm tra lại kết nối ngầm..." });
-        ensureBackgroundPoller();
+        delete activeUploadXhrs[clientJobId];
+        const curJob = jobHistory.find(j => j.job_id === clientJobId);
+        if (curJob && curJob.status === "paused") return;
+        upsertJob({ job_id: clientJobId, status: "paused", message: "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!" });
+        if (focusedJobId === clientJobId) {
+          showCircularProgress(curJob?.progress || 1, origFileName, "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!", 1, "Tạm dừng");
+        }
       };
 
-      xhr.ontimeout = () => { upsertJob({ job_id: clientJobId, status: "error", message: "Hết thời gian chờ tải lên" }); };
+      xhr.ontimeout = () => {
+        delete activeUploadXhrs[clientJobId];
+        upsertJob({ job_id: clientJobId, status: "paused", message: "Hết thời gian chờ tải lên — Bấm Tiếp tục để thử lại!" });
+      };
       xhr.send(formData);
     }
 
@@ -2842,11 +3184,19 @@
       if (savedToken) document.getElementById("apiUrl").value = savedToken;
       loadHistory();
 
-      const running = jobHistory.find(j => isActiveStatus(j.status));
-      if (running) {
-        focusedJobId = running.job_id;
-        showCircularProgress(running.progress || 15, running.file_name, "Đang khôi phục tiến trình ngầm...", running.step_index, running.step_title);
-        ensureBackgroundPoller();
+      const runningOrPaused = jobHistory.find(j => isActiveStatus(j.status) || j.status === "paused");
+      if (runningOrPaused) {
+        focusedJobId = runningOrPaused.job_id;
+        showCircularProgress(
+          runningOrPaused.progress || 15,
+          runningOrPaused.file_name,
+          runningOrPaused.status === "paused"
+            ? (runningOrPaused.message || `⏸ Đang tạm dừng ở ${runningOrPaused.progress || 15}% — Bấm Tiếp tục để chạy nốt!`)
+            : "Đang khôi phục tiến trình ngầm...",
+          runningOrPaused.step_index,
+          runningOrPaused.step_title
+        );
+        if (isActiveStatus(runningOrPaused.status)) ensureBackgroundPoller();
       } else {
         const latestDone = jobHistory.find(j => j.status === "completed");
         if (latestDone) {
