@@ -1077,7 +1077,6 @@
         <div class="ring-step-pill" id="ringStepPill">Nấc 1/6 • Tải lên & Tách âm thanh</div>
         <div class="ring-status-msg" id="ringStatusMsg">Đang tải video lên máy chủ...</div>
 
-        <!-- NÚT TẠM DỪNG & CHẠY TIẾP TRÊN TOKEN MỚI -->
         <div class="ring-control-bar" id="ringControlBar">
           <button type="button" id="btnPauseFocused" class="btn-warning" onclick="pauseFocusedJob()">⏸ Tạm dừng</button>
           <button type="button" id="btnResumeFocused" class="btn-success" style="display:none;" onclick="resumeFocusedJob()">▶ Tiếp tục trên Token mới</button>
@@ -1178,6 +1177,19 @@
     let groqKeysList = [];
     let keyStatusCache = {};
     let showAllKeysMask = false;
+
+    function normalizeColabToken(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "";
+      const cfMatch = text.match(/https?:\/\/[a-zA-Z0-9.-]+\.trycloudflare\.com/i);
+      if (cfMatch) return cfMatch[0].replace(/^http:\/\//i, "https://").replace(/\/+$/, "");
+      const anyUrl = text.match(/https?:\/\/[^\s"'<>]+/i);
+      if (anyUrl) return anyUrl[0].replace(/\/+$/, "");
+      if (/^[a-zA-Z0-9.-]+\.trycloudflare\.com$/i.test(text)) {
+        return "https://" + text.replace(/\/+$/, "");
+      }
+      return text.replace(/\/+$/, "");
+    }
 
     function showNoticeToast(title, desc, type = "ok", durationMs = 4500) {
       const banner = document.getElementById("toastBanner");
@@ -1886,16 +1898,21 @@
 
     function getBaseUrl() {
       const inputEl = document.getElementById("apiUrl");
-      const fromInput = inputEl ? inputEl.value.trim() : "";
-      const fromStorage = localStorage.getItem(TOKEN_KEY) || "";
-      const active = (fromInput || fromStorage).trim().replace(/\/+$/, "");
-      if (active) localStorage.setItem(TOKEN_KEY, active);
+      const fromInput = inputEl ? normalizeColabToken(inputEl.value) : "";
+      const fromStorage = normalizeColabToken(localStorage.getItem(TOKEN_KEY) || "");
+      const active = fromInput || fromStorage;
+      if (active) {
+        if (inputEl && inputEl.value !== active) inputEl.value = active;
+        localStorage.setItem(TOKEN_KEY, active);
+      }
       return active;
     }
 
     function saveTokenDirect(val) {
-      const clean = val.trim().replace(/\/+$/, "");
+      const clean = normalizeColabToken(val);
+      const inputEl = document.getElementById("apiUrl");
       if (clean) {
+        if (inputEl && inputEl.value !== clean) inputEl.value = clean;
         localStorage.setItem(TOKEN_KEY, clean);
         setTokenStatusUI("", "⚪ Đã lưu link mới. Bấm 'Kiểm tra kết nối máy chủ' để xác nhận.");
       } else {
@@ -1906,9 +1923,8 @@
 
     function handleDirectPaste(e) {
       e.preventDefault();
-      const pasted = (e.clipboardData || window.clipboardData).getData("text").trim();
-      const matchUrl = pasted.match(/https?:\/\/[^\s"'<>]+/i);
-      const clean = (matchUrl ? matchUrl[0] : pasted).replace(/\/+$/, "");
+      const pasted = (e.clipboardData || window.clipboardData).getData("text");
+      const clean = normalizeColabToken(pasted);
       const input = document.getElementById("apiUrl");
       input.value = clean;
       saveTokenDirect(clean);
@@ -1922,10 +1938,9 @@
       setTokenStatusUI("checking", "⏳ Đang đọc bộ nhớ tạm để dán Token...");
       try {
         if (navigator.clipboard && navigator.clipboard.readText) {
-          const clipText = (await navigator.clipboard.readText()).trim();
-          if (clipText) {
-            const matchUrl = clipText.match(/https?:\/\/[^\s"'<>]+/i);
-            const clean = (matchUrl ? matchUrl[0] : clipText).replace(/\/+$/, "");
+          const clipText = await navigator.clipboard.readText();
+          const clean = normalizeColabToken(clipText);
+          if (clean) {
             input.value = clean;
             saveTokenDirect(clean);
             await checkServer(true);
@@ -1968,41 +1983,61 @@
       badge.textContent = "Đang kiểm tra...";
       badge.className = "badge";
       if (checkBtn) { checkBtn.disabled = true; checkBtn.textContent = "⏳ Đang kiểm tra máy chủ..."; }
-      setTokenStatusUI("checking", "⏳ Đang gửi tín hiệu tới Google Colab (tối đa 8 giây)...");
+      setTokenStatusUI("checking", "⏳ Đang gửi tín hiệu tới Google Colab...");
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      let lastErr = null;
+      const maxAttempts = isManual ? 3 : 2;
 
-      try {
-        const res = await fetch(`${url}/health`, { method: "GET", cache: "no-store", signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (data.status === "ok") {
-          const gpuInfo = data.gpu || "GPU Ready";
-          badge.textContent = `Online (${gpuInfo})`;
-          badge.className = "badge online";
-          const pausedCnt = jobHistory.filter(j => j.status === "paused").length;
-          const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
-          setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).${extraResume}`);
-          if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-          if (antiSleepEnabled) sendAntiSleepPing(false);
-          await syncJobsFromServer(false);
-          if (isManual && pausedCnt > 0) {
-            showNoticeToast("▶ Sẵn sàng chạy tiếp!", `Đã nối Token mới. Bạn có ${pausedCnt} video đang dừng có thể tiếp tục ngay!`, "ok");
-          }
-        } else {
-          throw new Error("Invalid response");
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (attempt > 1) {
+          setTokenStatusUI("checking", `⏳ Đang chờ Cloudflare cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
+          await new Promise(r => setTimeout(r, 2500));
         }
-      } catch (e) {
-        clearTimeout(timeoutId);
-        badge.textContent = "Token ngắt / Hết hạn";
-        badge.className = "badge offline";
-        const reason = e.name === "AbortError" ? "Quá thời gian chờ (8s) — Colab đã tắt hoặc mạng yếu." : "Không kết nối được — Link Cloudflare đã hết hạn hoặc ô Colab chưa chạy.";
-        setTokenStatusUI("err", `🔴 Token KHÔNG chạy! ${reason}`);
-      } finally {
-        if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = "Kiểm tra kết nối máy chủ"; }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const res = await fetch(`${url}/health`, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data.status === "ok") {
+            const gpuInfo = data.gpu || "GPU Ready";
+            badge.textContent = `Online (${gpuInfo})`;
+            badge.className = "badge online";
+            const pausedCnt = jobHistory.filter(j => j.status === "paused").length;
+            const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
+            setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).${extraResume}`);
+            if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
+            if (antiSleepEnabled) sendAntiSleepPing(false);
+            await syncJobsFromServer(false);
+            if (isManual && pausedCnt > 0) {
+              showNoticeToast("▶ Sẵn sàng chạy tiếp!", `Đã nối Token mới. Bạn có ${pausedCnt} video đang dừng có thể tiếp tục ngay!`, "ok");
+            }
+            if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = "Kiểm tra kết nối máy chủ"; }
+            return;
+          } else {
+            throw new Error("Phản hồi không hợp lệ");
+          }
+        } catch (e) {
+          clearTimeout(timeoutId);
+          lastErr = e;
+        }
       }
+
+      badge.textContent = "Token ngắt / Hết hạn";
+      badge.className = "badge offline";
+      const reason = lastErr && lastErr.name === "AbortError"
+        ? "Quá thời gian chờ — Colab đã tắt hoặc mạng 4G/Wi-Fi yếu."
+        : "Cloudflare chưa thông DNS hoặc ô Colab đã dừng. Nếu vừa bấm chạy Colab, hãy đợi 5 giây rồi bấm Kiểm tra lại!";
+      setTokenStatusUI("err", `🔴 Token KHÔNG chạy! ${reason}`);
+      if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = "Kiểm tra kết nối máy chủ"; }
     }
 
     function requestNotifyPermission() {
@@ -2397,7 +2432,6 @@
       };
 
       try {
-        // Thử nối tiếp trực tiếp từ dữ liệu đã lưu sẵn trên Google Drive trước (không cần upload lại nếu Drive còn nguyên)
         const res = await fetch(`${url}/api/resume`, { method: "POST", body: buildForm(null) });
         if (res.ok) {
           const data = await res.json();
@@ -2413,7 +2447,6 @@
           return;
         }
 
-        // Nếu Colab mới chưa có file gốc (do không gắn Drive), tự lấy file gốc từ IndexedDB máy gửi lên và nối tiếp
         if (res.status === 409) {
           const localSrc = await getSourceFileFromDB(jobId) || (selectedFile && selectedFile.name === job.file_name ? selectedFile : null);
           if (!localSrc) {
@@ -2834,7 +2867,6 @@
       const burnSub = document.getElementById("optBurnSub").checked;
       const origFileName = selectedFile.name;
 
-      // Lưu bản sao video gốc vào IndexedDB để có thể khôi phục chạy tiếp nếu đổi sang Colab khác không có Drive
       saveSourceFileToDB(clientJobId, selectedFile);
 
       focusedJobId = clientJobId;
@@ -3180,8 +3212,11 @@
       loadDisplayPrefs();
       initAntiSleep();
       applyAppIcon(localStorage.getItem(APP_ICON_KEY));
-      const savedToken = localStorage.getItem(TOKEN_KEY);
-      if (savedToken) document.getElementById("apiUrl").value = savedToken;
+      const savedToken = normalizeColabToken(localStorage.getItem(TOKEN_KEY) || "");
+      if (savedToken) {
+        localStorage.setItem(TOKEN_KEY, savedToken);
+        document.getElementById("apiUrl").value = savedToken;
+      }
       loadHistory();
 
       const runningOrPaused = jobHistory.find(j => isActiveStatus(j.status) || j.status === "paused");
