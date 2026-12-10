@@ -955,12 +955,22 @@
       </div>
 
       <div class="toggle-list">
-        <div class="toggle-item">
-          <div>
-            <span>Nhân bản giọng gốc theo từng nhân vật</span>
-            <small>AI tách giọng gốc, khóa từng nhân vật xuyên suốt video và phân tách giọng Nam / Nữ riêng biệt</small>
+        <div class="toggle-item-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span>Lồng tiếng AI & Chế độ giọng đọc</span>
+              <small>Khóa 1 giọng kể xuyên suốt (tránh nhảy giọng Nam/Nữ) hoặc phân vai nhiều nhân vật</small>
+            </div>
+            <input type="checkbox" id="optDubbing" checked onchange="toggleVoiceModeArea()" />
           </div>
-          <input type="checkbox" id="optDubbing" checked />
+          <div id="voiceModeBox" style="padding-top:4px; border-top:1px solid #1e293b;">
+            <select id="voiceModeSelect" onchange="saveDisplayPrefs()">
+              <option value="single_auto" selected>Tự động khóa 1 giọng chủ đạo (Chuẩn Review / Hoạt hình)</option>
+              <option value="single_female">Khóa 1 giọng Nữ xuyên suốt (Hoài My)</option>
+              <option value="single_male">Khóa 1 giọng Nam xuyên suốt (Nam Minh)</option>
+              <option value="multi">Phân vai nhiều nhân vật Nam / Nữ (Phim hội thoại)</option>
+            </select>
+          </div>
         </div>
 
         <div class="toggle-item-col">
@@ -1014,10 +1024,10 @@
         <div class="toggle-item-col">
           <div>
             <span>Xử lý chữ gốc trên video</span>
-            <small>Mặc định tự động xóa sạch phụ đề gốc trên khung hình bằng AI LaMa</small>
+            <small>Tự động lấy mẫu nền gốc từ khung hình sạch + tách đúng nét chữ để khôi phục như bản gốc</small>
           </div>
           <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
-            <option value="xoa_ai_lama" selected>Xóa sạch chữ bằng AI LaMa (Tẩy nền tự động)</option>
+            <option value="xoa_ai_lama" selected>Khôi phục nền gốc + AI LaMa (Sạch nét tự nhiên)</option>
             <option value="tat">Tắt (Giữ nguyên chữ gốc trên video)</option>
           </select>
         </div>
@@ -1129,6 +1139,7 @@
     const APP_ICON_KEY = "ai_dub_app_icon_v1";
     const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
     const ERASE_MODE_KEY = "ai_dub_erase_mode_v2";
+    const VOICE_MODE_KEY = "ai_dub_voice_mode_v1";
     const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
     const DUB_VOL_KEY = "ai_dub_vol_pct_v1";
     const ORIG_VOL_KEY = "ai_orig_vol_pct_v1";
@@ -1172,6 +1183,7 @@
     let manifestBlobUrl = null;
     let activeUploadXhrs = {};
     let pollFailCounters = {};
+    let lastCheckpointSyncAt = {};
 
     let geminiKeysList = [];
     let groqKeysList = [];
@@ -1248,15 +1260,23 @@
 
     function saveDisplayPrefs() {
       const eraseVal = document.getElementById("eraseModeSelect")?.value || "xoa_ai_lama";
+      const voiceVal = document.getElementById("voiceModeSelect")?.value || "single_auto";
       const styleVal = document.getElementById("subStyleSelect")?.value || "mac_dinh";
       const dubVol = document.getElementById("dubVolumeSlider")?.value || "150";
       const origVol = document.getElementById("origVolumeSlider")?.value || "20";
       const antiClip = document.getElementById("optAntiClip")?.checked !== false;
       localStorage.setItem(ERASE_MODE_KEY, eraseVal);
+      localStorage.setItem(VOICE_MODE_KEY, voiceVal);
       localStorage.setItem(SUB_STYLE_KEY, styleVal);
       localStorage.setItem(DUB_VOL_KEY, dubVol);
       localStorage.setItem(ORIG_VOL_KEY, origVol);
       localStorage.setItem(ANTI_CLIP_KEY, String(antiClip));
+    }
+
+    function toggleVoiceModeArea() {
+      const checked = document.getElementById("optDubbing")?.checked;
+      const box = document.getElementById("voiceModeBox");
+      if (box) box.style.display = checked ? "block" : "none";
     }
 
     function updateSubStylePreview() {
@@ -1277,18 +1297,21 @@
     function loadDisplayPrefs() {
       const rawErase = localStorage.getItem(ERASE_MODE_KEY);
       const savedErase = rawErase === "tat" ? "tat" : "xoa_ai_lama";
+      const savedVoice = localStorage.getItem(VOICE_MODE_KEY) || "single_auto";
       const savedStyle = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
       const savedDubVol = localStorage.getItem(DUB_VOL_KEY) || "150";
       const savedOrigVol = localStorage.getItem(ORIG_VOL_KEY) || "20";
       const savedAntiClip = localStorage.getItem(ANTI_CLIP_KEY);
 
       const eraseEl = document.getElementById("eraseModeSelect");
+      const voiceEl = document.getElementById("voiceModeSelect");
       const styleEl = document.getElementById("subStyleSelect");
       const dubSlider = document.getElementById("dubVolumeSlider");
       const origSlider = document.getElementById("origVolumeSlider");
       const antiClipEl = document.getElementById("optAntiClip");
 
       if (eraseEl) eraseEl.value = savedErase;
+      if (voiceEl) voiceEl.value = savedVoice;
       if (styleEl) styleEl.value = savedStyle;
       if (dubSlider) dubSlider.value = savedDubVol;
       if (origSlider) origSlider.value = savedOrigVol;
@@ -1297,6 +1320,7 @@
       updateVolumeUI();
       updateSubStylePreview();
       toggleSubStyleArea();
+      toggleVoiceModeArea();
     }
 
     function getCurrentSession() {
@@ -1440,11 +1464,65 @@
           const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
           tx.objectStore(MEDIA_STORE_NAME).delete(jobId);
           tx.objectStore(MEDIA_STORE_NAME).delete("src_" + jobId);
+          tx.objectStore(MEDIA_STORE_NAME).delete("cp_" + jobId);
           tx.oncomplete = () => resolve();
           tx.onerror = () => resolve();
         });
         db.close();
       } catch (e) {}
+    }
+
+    async function saveCheckpointBundleToDB(jobId, zipBlob) {
+      if (!zipBlob || zipBlob.size < 64) return;
+      try {
+        const db = await openMediaDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+          tx.objectStore(MEDIA_STORE_NAME).put({
+            job_id: "cp_" + jobId,
+            cpBlob: zipBlob,
+            savedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    async function getCheckpointBundleFromDB(jobId) {
+      try {
+        const db = await openMediaDB();
+        const rec = await new Promise((resolve) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+          const req = tx.objectStore(MEDIA_STORE_NAME).get("cp_" + jobId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+        db.close();
+        return rec ? rec.cpBlob : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function syncCheckpointFromServer(url, jobId, force = false) {
+      if (!url || !jobId) return false;
+      const now = Date.now();
+      if (!force && lastCheckpointSyncAt[jobId] && (now - lastCheckpointSyncAt[jobId] < 12000)) {
+        return false;
+      }
+      lastCheckpointSyncAt[jobId] = now;
+      try {
+        const res = await fetch(`${url}/api/checkpoint/${jobId}`, { cache: "no-store" });
+        if (!res.ok) return false;
+        const zipBlob = await res.blob();
+        if (zipBlob && zipBlob.size > 64) {
+          await saveCheckpointBundleToDB(jobId, zipBlob);
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
 
     function buildDefaultAppIconDataUrl() {
@@ -2340,11 +2418,13 @@
       if (url) {
         try {
           await fetch(`${url}/api/pause/${jobId}`, { method: "POST" });
+          await new Promise(r => setTimeout(r, 900));
+          await syncCheckpointFromServer(url, jobId, true);
         } catch (e) {}
       }
 
       const curPct = job.progress || 15;
-      const pauseMsg = `⏸ Đã tạm dừng ở ${curPct}% — Nhập Token Colab mới rồi bấm Tiếp tục!`;
+      const pauseMsg = `⏸ Đã tạm dừng ở ${curPct}% — Đổi Token Colab mới (cùng hoặc khác tài khoản) rồi bấm Tiếp tục!`;
       upsertJob({
         job_id: jobId,
         status: "paused",
@@ -2383,6 +2463,7 @@
       const srcLang = job.src_lang || document.getElementById("srcLang").value;
       const tgtLang = job.tgt_lang || document.getElementById("tgtLang").value;
       const eraseMode = job.erase_mode || document.getElementById("eraseModeSelect").value;
+      const voiceMode = job.voice_mode || document.getElementById("voiceModeSelect").value;
       const subStyle = job.sub_style || document.getElementById("subStyleSelect").value;
       const dubVolume = job.dub_volume ?? document.getElementById("dubVolumeSlider").value;
       const origVolume = job.orig_volume ?? document.getElementById("origVolumeSlider").value;
@@ -2402,18 +2483,18 @@
         status: "processing",
         api_url: url,
         progress: resumeStartPct,
-        message: "Đang kết nối Token mới & khôi phục điểm dừng..."
+        message: "Đang kết nối lại Token Colab mới..."
       });
-      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối Token mới & khôi phục điểm dừng...", job.step_index, job.step_title);
-      updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab mới...", job.step_index, job.step_title);
 
-      const buildForm = (fileToAttach = null) => {
+      const buildForm = (fileToAttach = null, cpZipToAttach = null) => {
         const fd = new FormData();
         fd.append("job_id", jobId);
         fd.append("orig_filename", job.file_name || `${jobId}.mp4`);
         fd.append("src_lang", srcLang);
         fd.append("tgt_lang", tgtLang);
         fd.append("dubbing", dubbing);
+        fd.append("voice_mode", voiceMode);
         fd.append("dub_volume", dubVolume);
         fd.append("orig_volume", origVolume);
         fd.append("anti_clipping", antiClip);
@@ -2428,11 +2509,12 @@
         fd.append("gemini_api_key", geminiKeysList[0] || "");
         fd.append("groq_api_key", groqKeysList[0] || "");
         if (fileToAttach) fd.append("file", fileToAttach);
+        if (cpZipToAttach) fd.append("checkpoint_zip", cpZipToAttach, `cp_${jobId}.zip`);
         return fd;
       };
 
       try {
-        const res = await fetch(`${url}/api/resume`, { method: "POST", body: buildForm(null) });
+        const res = await fetch(`${url}/api/resume_bundle`, { method: "POST", body: buildForm(null, null) });
         if (res.ok) {
           const data = await res.json();
           const newPct = data.resumed_from || resumeStartPct;
@@ -2449,35 +2531,40 @@
 
         if (res.status === 409) {
           const localSrc = await getSourceFileFromDB(jobId) || (selectedFile && selectedFile.name === job.file_name ? selectedFile : null);
+          const localCpZip = await getCheckpointBundleFromDB(jobId);
           if (!localSrc) {
             upsertJob({
               job_id: jobId,
               status: "paused",
-              message: "Colab mới không có Drive — Hãy chọn lại video gốc ở Mục 1 rồi bấm Tiếp tục!"
+              message: "Tài khoản Colab mới chưa có file gốc — Hãy chọn lại video gốc ở Mục 1 rồi bấm Tiếp tục!"
             });
             updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
-            showNoticeToast("⚠️ Cần file video gốc", "Phiên Colab mới không gắn Drive. Hãy chọn lại video ở Mục 1 rồi bấm Tiếp tục.", "warn");
+            showNoticeToast("⚠️ Cần file video gốc", "Bạn đang dùng tài khoản Colab khác. Hãy chọn lại video ở Mục 1 rồi bấm Tiếp tục để nối từ điểm dừng.", "warn");
             return;
           }
 
-          showCircularProgress(5, job.file_name, "Đang gửi lại video gốc sang Token mới để chạy tiếp...", 1, "Nấc 1/6 • Nạp lại video gốc");
+          const transferLabel = localCpZip
+            ? "Đang chuyển video gốc + gói điểm dừng sang tài khoản mới..."
+            : "Đang chuyển video gốc sang tài khoản mới để chạy tiếp...";
+          showCircularProgress(5, job.file_name, transferLabel, 1, "Nấc 1/6 • Đồng bộ sang tài khoản mới");
           const xhr = new XMLHttpRequest();
           activeUploadXhrs[jobId] = xhr;
-          xhr.open("POST", `${url}/api/resume`, true);
+          xhr.open("POST", `${url}/api/resume_bundle`, true);
           xhr.timeout = 300000;
           xhr.upload.onprogress = (e) => {
             if (e.lengthComputable) {
               const upPct = Math.round((e.loaded / e.total) * 100);
-              const msg = `Đang chuyển video sang Token mới (${upPct}%) để chạy tiếp...`;
+              const msg = `Đang nạp dữ liệu sang tài khoản mới (${upPct}%)...`;
               upsertJob({ job_id: jobId, status: "uploading", progress: Math.max(1, Math.min(15, Math.round(upPct * 0.15))), message: msg });
-              if (focusedJobId === jobId) showCircularProgress(Math.max(1, Math.min(15, Math.round(upPct * 0.15))), job.file_name, msg, 1, "Nấc 1/6 • Nạp lại video gốc");
+              if (focusedJobId === jobId) showCircularProgress(Math.max(1, Math.min(15, Math.round(upPct * 0.15))), job.file_name, msg, 1, "Nấc 1/6 • Đồng bộ sang tài khoản mới");
             }
           };
           xhr.onload = () => {
             delete activeUploadXhrs[jobId];
             if (xhr.status >= 200 && xhr.status < 300) {
-              upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong, đang chạy tiếp từ ${resumeStartPct}%...` });
+              upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong điểm dừng! Đang chạy tiếp từ ${resumeStartPct}%...` });
               ensureBackgroundPoller();
+              showNoticeToast("▶ Đã chuyển tài khoản thành công!", "Đang chạy tiếp đúng từ đoạn đang dở.", "ok");
             } else {
               upsertJob({ job_id: jobId, status: "paused", message: `Token mới báo lỗi (${xhr.status}) — Kiểm tra lại Token!` });
               if (focusedJobId === jobId) updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
@@ -2488,7 +2575,7 @@
             upsertJob({ job_id: jobId, status: "paused", message: "Mất kết nối tới Token mới — Hãy kiểm tra lại Token!" });
             if (focusedJobId === jobId) updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
           };
-          xhr.send(buildForm(localSrc));
+          xhr.send(buildForm(localSrc, localCpZip));
           return;
         }
 
@@ -2583,9 +2670,13 @@
             if (focusedJobId === job.job_id) {
               showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", data.step_index, data.step_title);
             }
+            if (exactPct >= 21) {
+              syncCheckpointFromServer(url, job.job_id, false);
+            }
           } else if (data.status === "paused") {
             const pPct = Math.max(15, Math.round(data.progress || job.progress || 15));
             const pMsg = data.message || `Đã tạm dừng ở ${pPct}% — Nhập Token mới rồi bấm Tiếp tục!`;
+            syncCheckpointFromServer(url, job.job_id, true);
             upsertJob({
               job_id: job.job_id, status: "paused", progress: pPct,
               step_index: data.step_index || inferStepIndex(pPct),
@@ -2859,6 +2950,7 @@
       const srcLang = document.getElementById("srcLang").value;
       const tgtLang = document.getElementById("tgtLang").value;
       const eraseMode = document.getElementById("eraseModeSelect").value;
+      const voiceMode = document.getElementById("voiceModeSelect").value;
       const subStyle = document.getElementById("subStyleSelect").value;
       const dubVolume = document.getElementById("dubVolumeSlider").value;
       const origVolume = document.getElementById("origVolumeSlider").value;
@@ -2873,7 +2965,7 @@
       pollFailCounters[clientJobId] = 0;
       upsertJob({
         job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
-        dubbing, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
+        dubbing, voice_mode: voiceMode, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
         erase_mode: eraseMode, burn_sub: burnSub, sub_style: subStyle, logo_boxes: logoBoxes,
         status: "uploading", progress: 1, step_index: 1,
         step_title: "Nấc 1/6 • Tải lên & Tách âm thanh",
@@ -2891,6 +2983,7 @@
       formData.append("src_lang", srcLang);
       formData.append("tgt_lang", tgtLang);
       formData.append("dubbing", dubbing);
+      formData.append("voice_mode", voiceMode);
       formData.append("dub_volume", dubVolume);
       formData.append("orig_volume", origVolume);
       formData.append("anti_clipping", antiClip);
@@ -2947,32 +3040,56 @@
         if (curJob && curJob.status === "paused") return;
         upsertJob({ job_id: clientJobId, status: "paused", message: "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!" });
         if (focusedJobId === clientJobId) {
-          showCircularProgress(curJob?.progress || 1, origFileName, "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!", 1, "Tạm dừng");
+          showCircularProgress(1, origFileName, "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!", 1, "Nấc 1/6 • Tạm dừng");
         }
+        disableBackgroundKeepAliveIfIdle();
       };
 
       xhr.ontimeout = () => {
         delete activeUploadXhrs[clientJobId];
-        upsertJob({ job_id: clientJobId, status: "paused", message: "Hết thời gian chờ tải lên — Bấm Tiếp tục để thử lại!" });
+        upsertJob({ job_id: clientJobId, status: "paused", message: "Hết thời gian tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!" });
+        if (focusedJobId === clientJobId) {
+          showCircularProgress(1, origFileName, "Hết thời gian tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!", 1, "Nấc 1/6 • Tạm dừng");
+        }
+        disableBackgroundKeepAliveIfIdle();
       };
+
       xhr.send(formData);
     }
 
     function setResultActionButtonsDisabled(disabled) {
-      ["saveLibraryBtn", "downloadVideoBtn", "downloadSrtBtn"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = disabled;
-      });
+      const saveBtn = document.getElementById("saveLibraryBtn");
+      const dlBtn = document.getElementById("downloadVideoBtn");
+      if (saveBtn) saveBtn.disabled = disabled;
+      if (dlBtn) dlBtn.disabled = disabled;
     }
 
-    async function fetchVideoBlobWithRetry(videoApiUrl, retries = 2) {
+    async function fetchVideoBlobWithRetry(videoApiUrl, retries = 2, onProgress = null) {
       for (let attempt = 0; attempt < retries; attempt++) {
         try {
           const res = await fetch(videoApiUrl, { cache: "no-store" });
           if (res.ok) {
-            const blob = await res.blob();
-            if (blob && blob.size > 1000) {
-              return new Blob([blob], { type: "video/mp4" });
+            const totalBytes = Number(res.headers.get("content-length") || 0);
+            if (res.body && typeof res.body.getReader === "function") {
+              const reader = res.body.getReader();
+              const chunks = [];
+              let loadedBytes = 0;
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) {
+                  chunks.push(value);
+                  loadedBytes += value.byteLength;
+                  if (onProgress) onProgress(loadedBytes, totalBytes);
+                }
+              }
+              const blob = new Blob(chunks, { type: "video/mp4" });
+              if (blob.size > 1000) return blob;
+            } else {
+              const blob = await res.blob();
+              if (blob && blob.size > 1000) {
+                return new Blob([blob], { type: "video/mp4" });
+              }
             }
           }
         } catch (e) {}
@@ -3014,7 +3131,20 @@
         cachedVideoBlob = localMedia.videoBlob;
         cachedSrtBlob = localMedia.srtBlob || null;
       } else if (videoApiUrl) {
-        cachedVideoBlob = await fetchVideoBlobWithRetry(videoApiUrl, 2);
+        cachedVideoBlob = await fetchVideoBlobWithRetry(videoApiUrl, 2, (loaded, total) => {
+          const loadedMb = (loaded / (1024 * 1024)).toFixed(1);
+          if (total > 0) {
+            const totalMb = (total / (1024 * 1024)).toFixed(1);
+            const dlPct = Math.min(100, Math.round((loaded / total) * 100));
+            const detailMsg = `Đang tải video thành phẩm về máy: ${loadedMb} / ${totalMb} MB (${dlPct}%)...`;
+            document.getElementById("ringStatusMsg").textContent = detailMsg;
+            saveBtn.textContent = `⏳ Đang tải ${dlPct}% (${loadedMb}MB)`;
+          } else {
+            const detailMsg = `Đang tải video thành phẩm về máy: ${loadedMb} MB...`;
+            document.getElementById("ringStatusMsg").textContent = detailMsg;
+            saveBtn.textContent = `⏳ Đang tải ${loadedMb} MB`;
+          }
+        });
         try {
           const sRes = await fetch(srtApiUrl, { cache: "no-store" });
           if (sRes.ok) {
