@@ -2446,6 +2446,23 @@
       if (focusedJobId) pauseJobById(focusedJobId);
     }
 
+    function sendFormWithXHR(endpointUrl, formData, onUploadPct = null) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", endpointUrl, true);
+        xhr.timeout = 300000;
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && onUploadPct) {
+            onUploadPct(Math.round((e.loaded / e.total) * 100));
+          }
+        };
+        xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText || "" });
+        xhr.onerror = () => reject(new Error("Mất kết nối mạng hoặc Cloudflare đang chặn gói tin"));
+        xhr.ontimeout = () => reject(new Error("Quá thời gian phản hồi từ Colab"));
+        xhr.send(formData);
+      });
+    }
+
     async function resumeJobById(jobId) {
       const job = jobHistory.find(j => j.job_id === jobId);
       if (!job) return;
@@ -2495,19 +2512,19 @@
         fd.append("orig_filename", job.file_name || `${jobId}.mp4`);
         fd.append("src_lang", srcLang);
         fd.append("tgt_lang", tgtLang);
-        fd.append("dubbing", dubbing);
+        fd.append("dubbing", String(dubbing));
         fd.append("voice_mode", voiceMode);
-        fd.append("dub_volume", dubVolume);
-        fd.append("orig_volume", origVolume);
-        fd.append("anti_clipping", antiClip);
+        fd.append("dub_volume", String(dubVolume));
+        fd.append("orig_volume", String(origVolume));
+        fd.append("anti_clipping", String(antiClip));
         fd.append("erase_mode", eraseMode);
-        fd.append("erase_text", eraseMode !== "tat");
-        fd.append("burn_sub", burnSub);
+        fd.append("erase_text", String(eraseMode !== "tat"));
+        fd.append("burn_sub", String(burnSub));
         fd.append("sub_style", subStyle);
         fd.append("logo_boxes", JSON.stringify(boxes));
         fd.append("ai_provider", aiProvider);
-        fd.append("gemini_api_keys", JSON.stringify(geminiKeysList));
-        fd.append("groq_api_keys", JSON.stringify(groqKeysList));
+        fd.append("gemini_keys_csv", geminiKeysList.join(","));
+        fd.append("groq_keys_csv", groqKeysList.join(","));
         fd.append("gemini_api_key", geminiKeysList[0] || "");
         fd.append("groq_api_key", groqKeysList[0] || "");
         if (fileToAttach) fd.append("file", fileToAttach);
@@ -2516,9 +2533,9 @@
       };
 
       try {
-        const res = await fetch(`${url}/api/resume_bundle`, { method: "POST", body: buildForm(null, null) });
-        if (res.ok) {
-          const data = await res.json();
+        const resp = await sendFormWithXHR(`${url}/api/resume`, buildForm(null, null));
+        if (resp.status >= 200 && resp.status < 300) {
+          const data = JSON.parse(resp.text || "{}");
           const newPct = data.resumed_from || resumeStartPct;
           const nextSt = data.next_step || inferStepIndex(newPct);
           upsertJob({
@@ -2536,7 +2553,7 @@
           return;
         }
 
-        if (res.status === 409) {
+        if (resp.status === 409) {
           const localSrc = await getSourceFileFromDB(jobId) || (selectedFile && selectedFile.name === job.file_name ? selectedFile : null);
           const localCpZip = await getCheckpointBundleFromDB(jobId);
           if (!localSrc) {
@@ -2554,50 +2571,41 @@
             ? "Đang chuyển video gốc + gói điểm dừng sang tài khoản mới..."
             : "Đang chuyển video gốc sang tài khoản mới để chạy tiếp...";
           showCircularProgress(5, job.file_name, transferLabel, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
-          const xhr = new XMLHttpRequest();
-          activeUploadXhrs[jobId] = xhr;
-          xhr.open("POST", `${url}/api/resume_bundle`, true);
-          xhr.timeout = 300000;
-          xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) {
-              const upPct = Math.round((e.loaded / e.total) * 100);
-              const msg = `Đang nạp dữ liệu sang tài khoản mới (${upPct}%)...`;
-              upsertJob({ job_id: jobId, status: "uploading", progress: Math.max(1, Math.min(15, Math.round(upPct * 0.15))), message: msg });
-              if (focusedJobId === jobId) showCircularProgress(Math.max(1, Math.min(15, Math.round(upPct * 0.15))), job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
-            }
-          };
-          xhr.onload = () => {
-            delete activeUploadXhrs[jobId];
-            if (xhr.status >= 200 && xhr.status < 300) {
-              upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong điểm dừng! Đang chạy tiếp từ ${resumeStartPct}%...` });
-              ensureBackgroundPoller();
-              showNoticeToast("▶ Đã chuyển tài khoản thành công!", "Đang chạy tiếp từ nấc đang dở.", "ok");
-            } else {
-              upsertJob({ job_id: jobId, status: "paused", message: `Token mới báo lỗi (${xhr.status}) — Kiểm tra lại Token!` });
-              if (focusedJobId === jobId) updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
-            }
-          };
-          xhr.onerror = () => {
-            delete activeUploadXhrs[jobId];
-            upsertJob({ job_id: jobId, status: "paused", message: "Mất kết nối tới Token mới — Hãy kiểm tra lại Token!" });
-            if (focusedJobId === jobId) updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
-          };
-          xhr.send(buildForm(localSrc, localCpZip));
-          return;
+
+          const upResp = await sendFormWithXHR(`${url}/api/resume`, buildForm(localSrc, localCpZip), (upPct) => {
+            const msg = `Đang nạp dữ liệu sang tài khoản mới (${upPct}%)...`;
+            const barPct = Math.max(1, Math.min(15, Math.round(upPct * 0.15)));
+            upsertJob({ job_id: jobId, status: "uploading", progress: barPct, message: msg });
+            if (focusedJobId === jobId) showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
+          });
+
+          if (upResp.status >= 200 && upResp.status < 300) {
+            upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong điểm dừng! Đang chạy tiếp từ ${resumeStartPct}%...` });
+            ensureBackgroundPoller();
+            showNoticeToast("▶ Đã chuyển tài khoản thành công!", "Đang chạy tiếp từ nấc đang dở.", "ok");
+            return;
+          }
+          throw new Error(`Server trả về mã ${upResp.status}`);
         }
 
-        throw new Error(`HTTP ${res.status}`);
+        let serverErr = `Mã lỗi ${resp.status}`;
+        try {
+          const jErr = JSON.parse(resp.text);
+          if (jErr.error || jErr.message) serverErr = jErr.error || jErr.message;
+        } catch (e) {}
+        throw new Error(serverErr);
       } catch (err) {
+        const errMsg = `Không chạy tiếp được (${err.message}) — Kiểm tra lại Colab rồi bấm Tiếp tục!`;
         upsertJob({
           job_id: jobId,
           status: "paused",
-          message: "Không kết nối được Token mới — Hãy dán Token Colab đang chạy rồi bấm Tiếp tục!"
+          message: errMsg
         });
         if (focusedJobId === jobId) {
-          showCircularProgress(resumeStartPct, job.file_name, "Không kết nối được Token mới — Hãy dán Token Colab đang chạy rồi bấm Tiếp tục!", job.step_index, job.step_title);
+          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title);
           updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
         }
-        showNoticeToast("🔴 Lỗi kết nối Token", "Token chưa hoạt động. Hãy kiểm tra lại link Cloudflare mới.", "err");
+        showNoticeToast("🔴 Chưa tiếp tục được", err.message, "err", 6000);
       }
     }
 
@@ -2667,7 +2675,6 @@
 
           if (data.status === "processing" || data.status === "queued") {
             const rawPct = data.status === "queued" ? 15 : Math.min(99, Math.max(15, Math.round(data.progress || 15)));
-            // Khóa phần trăm không bị nhảy lùi khi đang chạy liên tục
             const exactPct = Math.max(job.progress || 15, rawPct);
             const curStepIdx = Math.max(job.step_index || 1, data.step_index || inferStepIndex(exactPct));
             upsertJob({
@@ -2994,19 +3001,19 @@
       formData.append("orig_filename", origFileName);
       formData.append("src_lang", srcLang);
       formData.append("tgt_lang", tgtLang);
-      formData.append("dubbing", dubbing);
+      formData.append("dubbing", String(dubbing));
       formData.append("voice_mode", voiceMode);
-      formData.append("dub_volume", dubVolume);
-      formData.append("orig_volume", origVolume);
-      formData.append("anti_clipping", antiClip);
+      formData.append("dub_volume", String(dubVolume));
+      formData.append("orig_volume", String(origVolume));
+      formData.append("anti_clipping", String(antiClip));
       formData.append("erase_mode", eraseMode);
-      formData.append("erase_text", eraseMode !== "tat");
-      formData.append("burn_sub", burnSub);
+      formData.append("erase_text", String(eraseMode !== "tat"));
+      formData.append("burn_sub", String(burnSub));
       formData.append("sub_style", subStyle);
       formData.append("logo_boxes", JSON.stringify(logoBoxes));
       formData.append("ai_provider", aiProvider);
-      formData.append("gemini_api_keys", JSON.stringify(geminiKeysList));
-      formData.append("groq_api_keys", JSON.stringify(groqKeysList));
+      formData.append("gemini_keys_csv", geminiKeysList.join(","));
+      formData.append("groq_keys_csv", groqKeysList.join(","));
       formData.append("gemini_api_key", geminiKeysList[0] || "");
       formData.append("groq_api_key", groqKeysList[0] || "");
 
