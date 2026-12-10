@@ -1151,6 +1151,37 @@
     const ADMIN_PASS = "haikokochin";
     const RING_CIRCUMFERENCE = 2 * Math.PI * 62;
 
+    // Biến trạng thái toàn cục
+    let jobHistory = [];
+    let historyFilter = "all";
+    let focusedJobId = null;
+    let selectedFile = null;
+    let logoBoxes = [];
+    let drawMode = false;
+    let isDrawing = false;
+    let startX = 0;
+    let startY = 0;
+    let geminiKeysList = [];
+    let groqKeysList = [];
+    let showAllKeysMask = false;
+    let keyStatusCache = {};
+    let antiSleepEnabled = true;
+    let antiSleepTimer = null;
+    let wakeLockSentinel = null;
+    let silentAudioCtx = null;
+    let backgroundPoller = null;
+    let pollFailCounters = {};
+    let activeUploadXhrs = {};
+    let lastCheckpointSyncAt = {};
+    let toastTimer = null;
+    let manifestBlobUrl = null;
+    let cachedVideoBlob = null;
+    let cachedSrtBlob = null;
+    let activeVideoDirectUrl = "";
+    let activeVideoObjectUrl = null;
+    let cachedFileName = "video_da_dich.mp4";
+    let cachedSrtName = "phu_de.srt";
+
     const PIPELINE_STEPS = [
       { idx: 1, name: "Tải lên & Tách âm thanh gốc", range: "0% – 21%" },
       { idx: 2, name: "Nhận diện thoại & Phân vai Nam/Nữ", range: "22% – 40%" },
@@ -1180,6 +1211,12 @@
       if (overallPct <= sStart) return 0;
       return Math.max(0, Math.min(100, Math.round(((overallPct - sStart) / Math.max(1, sEnd - sStart)) * 100)));
     }
+
+    function normalizeColabToken(raw) {
+      if (!raw) return "";
+      let text = String(raw).trim();
+      const match = text.match(/https?:\/\/[^\s"'<>]+/i);
+      if (match) text = match[0];
       return text.replace(/\/+$/, "");
     }
 
@@ -1658,6 +1695,42 @@
 
     function maskApiKey(k) {
       if (showAllKeysMask || k.length <= 12) return k;
+      return `${k.slice(0, 6)}••••${k.slice(-4)}`;
+    }
+
+    function renderSingleKeyList(type, list, containerId, badgeId) {
+      const container = document.getElementById(containerId);
+      const badge = document.getElementById(badgeId);
+      if (badge) badge.textContent = `${list.length} Key`;
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size:0.74rem; color:#64748b; text-align:center; padding:6px 0;">Chưa có Key ${type.toUpperCase()} nào.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((k, idx) => {
+        const st = keyStatusCache[k] || { state: "idle", label: "Sẵn sàng" };
+        const stCls = st.state === "ok" ? "kst-ok" : (st.state === "err" ? "kst-err" : "kst-idle");
+        return `
+          <div class="key-chip-item">
+            <div class="key-chip-left">
+              <span class="key-chip-idx">#${idx + 1}</span>
+              <span class="key-chip-code">${escapeHtml(maskApiKey(k))}</span>
+            </div>
+            <span class="key-chip-status ${stCls}">${escapeHtml(st.label)}</span>
+            <button type="button" class="btn-danger" style="padding:3px 7px; font-size:0.72rem; border-radius:6px;" onclick="removeAiKey('${type}', ${idx})">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAllKeyLists() {
+      renderSingleKeyList("gemini", geminiKeysList, "geminiKeyList", "geminiKeyCountBadge");
+      renderSingleKeyList("groq", groqKeysList, "groqKeyList", "groqKeyCountBadge");
+      updateActiveAiChip();
+    }
+
     function renderStepsTimeline(currentPct, stepIndex, stepPercent = null, statusMsg = "") {
       const container = document.getElementById("stepsTimeline");
       if (!container) return;
@@ -2317,35 +2390,6 @@
       return 7;
     }
 
-    function renderStepsTimeline(currentPct, stepIndex) {
-      const container = document.getElementById("stepsTimeline");
-      if (!container) return;
-      const activeIdx = stepIndex || inferStepIndex(currentPct);
-      container.innerHTML = PIPELINE_STEPS.map(st => {
-        let cls = "";
-        let icon = "○";
-        let rightTag = st.range;
-        if (st.idx < activeIdx || currentPct >= 100) {
-          cls = "done";
-          icon = "✓";
-          rightTag = "Xong";
-        } else if (st.idx === activeIdx) {
-          cls = "active";
-          icon = "⚡";
-          rightTag = `${Math.round(currentPct)}%`;
-        }
-        return `
-          <div class="step-row ${cls}">
-            <div class="step-row-left">
-              <span>${icon}</span>
-              <span>Nấc ${st.idx}: ${st.name}</span>
-            </div>
-            <span class="step-row-pct">${rightTag}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
     function updateRingControlButtons(job) {
       const pauseBtn = document.getElementById("btnPauseFocused");
       const resumeBtn = document.getElementById("btnResumeFocused");
@@ -2379,7 +2423,7 @@
       const job = jobHistory.find(j => j.job_id === jobId);
       if (!job) return;
       focusedJobId = jobId;
-      showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...", job.step_index, job.step_title);
+      showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...", job.step_index, job.step_title, job.step_percent);
       updateRingControlButtons(job);
       renderHistoryDrawer();
       closeDrawer();
@@ -2600,6 +2644,7 @@
       focusedJobId = jobId;
       await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", true, job.ai_engine || "");
     }
+
     function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "", stepPercent = null) {
       const sec4 = document.getElementById("section4Card");
       sec4.style.display = "flex";
@@ -3359,7 +3404,8 @@
             ? (runningOrPaused.message || `⏸ Đang tạm dừng ở ${runningOrPaused.progress || 15}% — Bấm Tiếp tục để chạy nốt!`)
             : "Đang khôi phục tiến trình ngầm...",
           runningOrPaused.step_index,
-          runningOrPaused.step_title
+          runningOrPaused.step_title,
+          runningOrPaused.step_percent
         );
         if (isActiveStatus(runningOrPaused.status)) ensureBackgroundPoller();
       } else {
