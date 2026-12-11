@@ -576,6 +576,54 @@
       text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px #000;
     }
 
+    .voice-drawer-list {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+      background: #0b0f19;
+      border: 1px solid #2b3954;
+      border-radius: 11px;
+      padding: 8px;
+    }
+    .voice-drawer-list.open { display: flex; }
+    .voice-option-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #131a2a;
+      border: 1px solid #1e293b;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .voice-option-card.selected {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: #3b82f6;
+    }
+    .voice-opt-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .voice-opt-title { font-size: 0.83rem; font-weight: 700; color: #f8fafc; }
+    .voice-opt-desc { font-size: 0.72rem; color: var(--muted); }
+    .voice-preview-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .voice-preview-btn.playing {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
     .mini-bar { width: 100%; height: 6px; background: #0f1523; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .mini-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.3s; }
 
@@ -963,13 +1011,74 @@
             </div>
             <input type="checkbox" id="optDubbing" checked onchange="toggleVoiceModeArea()" />
           </div>
-          <div id="voiceModeBox" style="padding-top:4px; border-top:1px solid #1e293b;">
-            <select id="voiceModeSelect" onchange="saveDisplayPrefs()">
-              <option value="single_auto" selected>Tự động khóa 1 giọng chủ đạo (Chuẩn Review / Hoạt hình)</option>
-              <option value="single_female">Khóa 1 giọng Nữ xuyên suốt (Hoài My)</option>
-              <option value="single_male">Khóa 1 giọng Nam xuyên suốt (Nam Minh)</option>
-              <option value="multi">Phân vai nhiều nhân vật Nam / Nữ (Phim hội thoại)</option>
+          <div id="voiceModeBox" style="padding-top:6px; border-top:1px solid #1e293b; display:flex; flex-direction:column; gap:8px;">
+            <select id="voiceModeSelect" onchange="onMainVoiceCategoryChange()">
+              <option value="single_auto" selected>🤖 Tự động khóa 1 giọng chủ đạo (Chuẩn Review / Hoạt hình)</option>
+              <option value="mimic_orig">🎭 Nhại y hệt giọng gốc trong video (Tự khớp cao độ & âm sắc)</option>
+              <option value="single_female">👩 Khóa 1 giọng Nữ xuyên suốt</option>
+              <option value="single_male">👨 Khóa 1 giọng Nam xuyên suốt</option>
+              <option value="multi">🎬 Phân vai nhiều nhân vật Nam / Nữ (Phim hội thoại)</option>
             </select>
+
+            <div id="subVoiceDrawerWrap" style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span id="subVoiceGroupTitle" style="font-size:0.76rem; font-weight:700; color:#93c5fd;">Chọn chất giọng chi tiết & Nghe thử:</span>
+                <button type="button" class="btn-primary" style="padding:4px 10px; font-size:0.73rem; border-radius:999px;" onclick="toggleCustomVoiceCreator()">➕ Tự tạo / Nhân bản giọng</button>
+              </div>
+
+              <!-- Khung tự tạo & nhân bản giọng mới -->
+              <div id="customVoiceCreatorBox" style="display:none; flex-direction:column; gap:8px; background:#0b0f19; border:1px solid rgba(59,130,246,0.45); border-radius:11px; padding:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:0.8rem; color:#60a5fa;">🎙️ Tạo giọng đọc riêng (Lưu dùng thật)</strong>
+                  <button type="button" class="btn-outline" style="padding:2px 8px; font-size:0.72rem;" onclick="toggleCustomVoiceCreator(false)">✕</button>
+                </div>
+                <div class="row">
+                  <div class="col" style="min-width:130px;">
+                    <label style="font-size:0.74rem;">Tên giọng mới</label>
+                    <input type="text" id="cvNameInput" placeholder="VD: Giọng Review Đêm..." style="padding:7px 10px; font-size:0.82rem;" />
+                  </div>
+                  <div class="col" style="min-width:110px;">
+                    <label style="font-size:0.74rem;">Nền giọng</label>
+                    <select id="cvGenderSelect" style="padding:7px 10px; font-size:0.82rem;">
+                      <option value="female">👩 Giọng Nữ</option>
+                      <option value="male">👨 Giọng Nam</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:6px; background:#131a2a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+                    <span>Cao độ (Trầm ↔ Bổng):</span>
+                    <strong id="cvPitchVal" style="color:#34d399;">0 Hz</strong>
+                  </div>
+                  <input type="range" id="cvPitchRange" min="-35" max="35" value="0" oninput="document.getElementById('cvPitchVal').textContent=(this.value>0?'+':'')+this.value+' Hz'" />
+
+                  <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+                    <span>Tốc độ đọc:</span>
+                    <strong id="cvRateVal" style="color:#34d399;">0%</strong>
+                  </div>
+                  <input type="range" id="cvRateRange" min="-20" max="35" value="0" oninput="document.getElementById('cvRateVal').textContent=(this.value>0?'+':'')+this.value+'%'" />
+
+                  <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+                    <span>Độ ấm / Sáng giọng:</span>
+                    <strong id="cvEqVal" style="color:#34d399;">0.0 dB</strong>
+                  </div>
+                  <input type="range" id="cvEqRange" min="-5" max="5" step="0.5" value="0" oninput="document.getElementById('cvEqVal').textContent=(this.value>0?'+':'')+Number(this.value).toFixed(1)+' dB'" />
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:5px; background:#131a2a; padding:8px; border-radius:8px; border:1px dashed #334155;">
+                  <span style="font-size:0.73rem; color:#cbd5e1;">Hoặc tải file giọng mẫu (.mp3 / .wav) để AI bắt chước tông:</span>
+                  <input type="file" id="cvSampleFileInput" accept="audio/*" hidden onchange="analyzeUploadedVoiceSample(event)" />
+                  <button type="button" id="btnAnalyzeVoiceSample" class="btn-outline" style="padding:6px 10px; font-size:0.75rem;" onclick="document.getElementById('cvSampleFileInput').click()">📂 Chọn file giọng mẫu để nhân bản</button>
+                </div>
+
+                <div class="row">
+                  <button type="button" class="btn-outline" style="flex:1; padding:7px; font-size:0.78rem; border-radius:999px;" onclick="previewDraftCustomVoice()">▶ Nghe thử giọng này</button>
+                  <button type="button" class="btn-success" style="flex:1; padding:7px; font-size:0.78rem; border-radius:999px;" onclick="saveNewCustomVoice()">💾 Lưu & Chọn dùng</button>
+                </div>
+              </div>
+
+              <div id="voiceDrawerList" class="voice-drawer-list open" style="max-height:260px;"></div>
+            </div>
           </div>
         </div>
 
@@ -984,10 +1093,10 @@
 
           <div class="vol-control-group">
             <div class="vol-header">
-              <span style="font-size:0.8rem; font-weight:600; color:#e2e8f0;">🎙 Âm lượng giọng lồng tiếng</span>
+              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🎙️ Âm lượng giọng lồng tiếng</span>
               <span id="dubVolBadge" class="vol-val-badge">150%</span>
             </div>
-            <input type="range" id="dubVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="150" oninput="updateVolumeUI()" onchange="saveDisplayPrefs()" />
+            <input type="range" id="dubVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="150" oninput="updateVolumeUI(); saveDisplayPrefs();" />
             <div class="vol-presets">
               <button type="button" class="vol-preset-btn" onclick="setDubVol(100)">100%</button>
               <button type="button" class="vol-preset-btn" onclick="setDubVol(250)">250%</button>
@@ -1003,10 +1112,10 @@
 
           <div class="vol-control-group">
             <div class="vol-header">
-              <span style="font-size:0.8rem; font-weight:600; color:#e2e8f0;">🎵 Âm lượng âm thanh gốc (nền video)</span>
+              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🎵 Âm lượng âm thanh gốc (nền video)</span>
               <span id="origVolBadge" class="vol-val-badge">20%</span>
             </div>
-            <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="20" oninput="updateVolumeUI()" onchange="saveDisplayPrefs()" />
+            <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="20" oninput="updateVolumeUI(); saveDisplayPrefs();" />
             <div class="vol-presets">
               <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% (Tắt)</button>
               <button type="button" class="vol-preset-btn" onclick="setOrigVol(20)">20%</button>
@@ -1113,6 +1222,7 @@
           <button type="button" id="saveLibraryBtn" class="btn-success btn-pill" onclick="saveToLibrary()">📲 Lưu vào Thư viện</button>
           <button type="button" id="downloadVideoBtn" class="btn-primary btn-pill" onclick="downloadVideoFile()">⬇ Tải Video (.MP4)</button>
           <button type="button" id="downloadSrtBtn" class="btn-outline btn-pill" onclick="downloadSrtFile()">📄 Tải Phụ Đề (.SRT)</button>
+          <button type="button" id="reRenderSubBtn" class="btn-warning btn-pill" style="display:none;" onclick="applyEditedSubtitles()">✨ Cập nhật chữ lên Video</button>
         </div>
 
         <div class="transcript-box" id="transcriptBox"></div>
@@ -1140,6 +1250,8 @@
     const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
     const ERASE_MODE_KEY = "ai_dub_erase_mode_v2";
     const VOICE_MODE_KEY = "ai_dub_voice_mode_v1";
+    const VOICE_SUB_ID_KEY = "ai_dub_voice_sub_id_v1";
+    const CUSTOM_VOICES_KEY = "ai_dub_custom_voices_v1";
     const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
     const DUB_VOL_KEY = "ai_dub_vol_pct_v1";
     const ORIG_VOL_KEY = "ai_orig_vol_pct_v1";
@@ -1181,6 +1293,283 @@
     let activeVideoObjectUrl = null;
     let cachedFileName = "video_da_dich.mp4";
     let cachedSrtName = "phu_de.srt";
+    let currentEditingSegments = [];
+    let currentPreviewAudio = null;
+    let playingVoiceId = null;
+    let selectedSubVoiceId = "fem_panda_fast";
+    let customVoicesList = [];
+
+    const VOICE_SUB_CATALOG = {
+      single_auto: [
+        {
+          id: "fem_panda_fast",
+          title: "🐼 Giọng Gấu Trúc Kể Nhanh (Mẫu Video 1)",
+          desc: "Giọng nữ AI tốc độ cao, đều nhịp dứt khoát chuẩn review hoạt hình Gấu Trúc",
+          pitch: 1.06,
+          rate: 1.24,
+          sample: "Vẫn nhớ năm tôi tám tuổi, à không, năm tôi chín tuổi, hôm ấy đi thi được giấy khen."
+        },
+        {
+          id: "fem_panda_google",
+          title: "🤖 Giọng Chị Google • Gấu Hài Hước (Mẫu Video 2)",
+          desc: "Giọng chị Google huyền thoại, nhịp kể hài hước lầy lội chuẩn kênh Gấu Hài Hước",
+          pitch: 1.0,
+          rate: 1.04,
+          sample: "Tôi liền chạy ngay ra chuồng lừa định thuần hóa chiến mã của mình, nhưng không ngờ điều này lại khó hơn tôi tưởng tượng."
+        },
+        {
+          id: "fem_review_anime",
+          title: "🎬 Nữ Review / Hoạt hình (Hoài My • Biểu cảm)",
+          desc: "Giọng nữ biểu cảm cao, nhấn nhá kịch tính",
+          pitch: 1.08,
+          rate: 1.15,
+          sample: "Chào mừng các bạn đã quay trở lại với kênh review phim hoạt hình cực cuốn hôm nay!"
+        },
+        {
+          id: "male_review_anime",
+          title: "🎬 Nam Review / Hoạt hình (Hoàng Dũng • Cuốn hút)",
+          desc: "Giọng nam sôi nổi, nhấn nhá kịch tính chuẩn kênh review phim",
+          pitch: 1.04,
+          rate: 1.15,
+          sample: "Không ngờ nhân vật chính lại giấu kín thân phận suốt bao năm qua, cùng xem diễn biến tiếp theo nhé!"
+        }
+      ],
+      single_female: [
+        {
+          id: "fem_hoaimy",
+          title: "👩 Nữ • Hoài My (Chuẩn truyền cảm)",
+          desc: "Giọng nữ miền Bắc ấm áp, tự nhiên, dễ nghe",
+          pitch: 1.0,
+          rate: 1.0,
+          sample: "Xin chào, tôi là Hoài My. Giọng đọc truyền cảm, rõ ràng phù hợp mọi thể loại video."
+        },
+        {
+          id: "fem_panda_fast",
+          title: "🐼 Giọng Gấu Trúc Kể Nhanh (Hoài My • Tốc độ cao)",
+          desc: "Nhịp nhanh dứt khoát chuẩn review hoạt hình Gấu Trúc",
+          pitch: 1.06,
+          rate: 1.24,
+          sample: "Vẫn nhớ năm tôi tám tuổi, hôm ấy đi thi được giấy khen nên tự hào lắm!"
+        },
+        {
+          id: "fem_panda_google",
+          title: "🤖 Giọng Chị Google (Gấu Hài Hước)",
+          desc: "Giọng chị Google chuẩn kênh hoạt hình Gấu Hài Hước",
+          pitch: 1.0,
+          rate: 1.04,
+          sample: "Sau một hồi vật lộn mà vẫn không khuất phục được chú lừa điên, tôi liền nghĩ ra cách mới."
+        },
+        {
+          id: "fem_lannhi",
+          title: "✨ Nữ • Lan Nhi (Trẻ trung / Nhí nhảnh)",
+          desc: "Tông cao tươi sáng, hợp TikTok, Vlog, Giải trí",
+          pitch: 1.12,
+          rate: 1.08,
+          sample: "Hello mọi người! Hôm nay cùng mình khám phá câu chuyện siêu thú vị này nha!"
+        },
+        {
+          id: "fem_thanhthao",
+          title: "🌙 Nữ • Thanh Thảo (Trầm ấm / Kể chuyện)",
+          desc: "Giọng nữ trầm nhẹ, sâu lắng, hợp tâm sự & phim",
+          pitch: 0.92,
+          rate: 0.96,
+          sample: "Đêm khuya thanh vắng, những ký ức xưa cũ bỗng ùa về trong tâm trí..."
+        }
+      ],
+      single_male: [
+        {
+          id: "male_namminh",
+          title: "👨 Nam • Nam Minh (Chuẩn trầm ấm)",
+          desc: "Giọng nam chuẩn mực, rõ ràng, cân mọi nội dung",
+          pitch: 1.0,
+          rate: 1.0,
+          sample: "Xin chào, tôi là Nam Minh. Giọng đọc nam trầm ấm, rõ chữ và tự nhiên."
+        },
+        {
+          id: "male_review_anime",
+          title: "🎬 Nam • Hoàng Dũng (Review / Hoạt hình sôi nổi)",
+          desc: "Nhịp nhanh năng lượng, hợp review phim & hoạt hình",
+          pitch: 1.04,
+          rate: 1.15,
+          sample: "Cú bẻ lái cực gắt ở phút cuối khiến toàn bộ khán giả phải ngỡ ngàng!"
+        },
+        {
+          id: "male_tranhung",
+          title: "🔥 Nam • Trần Hùng (Trầm hùng / Thuyết minh)",
+          desc: "Giọng nam trầm sâu uy lực, hợp phim hành động, lịch sử",
+          pitch: 0.88,
+          rate: 0.95,
+          sample: "Trận chiến cuối cùng đã bắt đầu, vận mệnh cả vương quốc nằm trong tay người anh hùng."
+        },
+        {
+          id: "male_minhkhoi",
+          title: "⚡ Nam • Minh Khôi (Trẻ trung / Đời thường)",
+          desc: "Giọng nam thanh thoát, gần gũi, tự nhiên",
+          pitch: 1.08,
+          rate: 1.05,
+          sample: "Anh em thấy pha xử lý vừa rồi thế nào? Để lại bình luận bên dưới nhé!"
+        }
+      ]
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getEffectiveVoiceMode() {
+      const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+      if (cat === "mimic_orig" || cat === "multi") return cat;
+      return selectedSubVoiceId || cat;
+    }
+
+    function loadCustomVoices() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_VOICES_KEY);
+        customVoicesList = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(customVoicesList)) customVoicesList = [];
+      } catch (e) { customVoicesList = []; }
+    }
+
+    function saveCustomVoicesToStorage() {
+      try { localStorage.setItem(CUSTOM_VOICES_KEY, JSON.stringify(customVoicesList)); } catch (e) {}
+    }
+
+    function getCustomVoiceById(vid) {
+      return customVoicesList.find(v => v.id === vid) || null;
+    }
+
+    function toggleCustomVoiceCreator(forceState = null) {
+      const box = document.getElementById("customVoiceCreatorBox");
+      if (!box) return;
+      const show = forceState !== null ? forceState : (box.style.display === "none");
+      box.style.display = show ? "flex" : "none";
+      if (show) {
+        const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+        const gSel = document.getElementById("cvGenderSelect");
+        if (gSel && cat === "single_male") gSel.value = "male";
+        else if (gSel && cat === "single_female") gSel.value = "female";
+      }
+    }
+
+    async function analyzeUploadedVoiceSample(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = getBaseUrl();
+      if (!url) {
+        showNoticeToast("⚠️ Cần nối Colab", "Hãy kết nối Token Colab để AI phân tích file giọng mẫu.", "warn");
+        e.target.value = "";
+        return;
+      }
+      const btn = document.getElementById("btnAnalyzeVoiceSample");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang phân tích chất giọng...";
+      try {
+        const fd = new FormData();
+        fd.append("sample_audio", file);
+        const res = await fetch(`${url}/api/analyze_voice_sample`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.profile) throw new Error(data.error || "Lỗi phân tích file");
+        const p = data.profile;
+        document.getElementById("cvGenderSelect").value = p.gender === "male" ? "male" : "female";
+        document.getElementById("cvPitchRange").value = p.pitch_hz || 0;
+        document.getElementById("cvPitchVal").textContent = `${p.pitch_hz > 0 ? "+" : ""}${p.pitch_hz || 0} Hz`;
+        document.getElementById("cvEqRange").value = p.eq_gain || 0;
+        document.getElementById("cvEqVal").textContent = `${p.eq_gain > 0 ? "+" : ""}${Number(p.eq_gain || 0).toFixed(1)} dB`;
+        const nameEl = document.getElementById("cvNameInput");
+        if (!nameEl.value.trim()) {
+          nameEl.value = "Nhân bản: " + file.name.replace(/\.[^/.]+$/, "").slice(0, 22);
+        }
+        showNoticeToast("✅ Đã bắt được tông giọng!", `Nhận diện giọng ${p.gender === "male" ? "Nam" : "Nữ"} (${p.orig_f0}Hz). Bấm Nghe thử hoặc Lưu!`, "ok");
+      } catch (err) {
+        showNoticeToast("🔴 Lỗi phân tích mẫu", err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        e.target.value = "";
+      }
+    }
+
+    function readDraftCustomVoiceConfig() {
+      const name = (document.getElementById("cvNameInput")?.value || "").trim() || `Giọng tự tạo #${customVoicesList.length + 1}`;
+      const gender = document.getElementById("cvGenderSelect")?.value || "female";
+      const pitch_hz = parseInt(document.getElementById("cvPitchRange")?.value || "0", 10);
+      const rate_pct = parseInt(document.getElementById("cvRateRange")?.value || "0", 10);
+      const eq_gain = parseFloat(document.getElementById("cvEqRange")?.value || "0");
+      return {
+        name,
+        gender,
+        pitch_hz,
+        rate_pct,
+        eq_gain,
+        eq_freq: 2400,
+        pitch: Math.max(0.6, Math.min(1.6, 1.0 + pitch_hz / 70)),
+        rate: Math.max(0.7, Math.min(1.5, 1.0 + rate_pct / 100)),
+        sample: "Xin chào, đây là giọng đọc riêng do bạn tự tạo trên hệ thống nđa tool."
+      };
+    }
+
+    async function previewDraftCustomVoice() {
+      const cfg = readDraftCustomVoiceConfig();
+      const tempId = "custom_draft_preview";
+      await playVoiceWithConfig(tempId, cfg);
+    }
+
+    function saveNewCustomVoice() {
+      const cfg = readDraftCustomVoiceConfig();
+      const newId = "custom_" + Date.now().toString(36);
+      const newVoice = {
+        id: newId,
+        title: `🎙️ ${cfg.name} (${cfg.gender === "male" ? "Nam" : "Nữ"})`,
+        desc: `Tự tạo • Cao độ ${cfg.pitch_hz >= 0 ? "+" : ""}${cfg.pitch_hz}Hz • Tốc độ ${cfg.rate_pct >= 0 ? "+" : ""}${cfg.rate_pct}%`,
+        custom_cfg: cfg,
+        pitch: cfg.pitch,
+        rate: cfg.rate,
+        sample: cfg.sample,
+        isCustom: true
+      };
+      customVoicesList.unshift(newVoice);
+      saveCustomVoicesToStorage();
+      selectedSubVoiceId = newId;
+      saveDisplayPrefs();
+      toggleCustomVoiceCreator(false);
+      renderVoiceCatalog();
+      showNoticeToast("✅ Đã lưu giọng mới!", `Đã chọn "${cfg.name}" làm giọng lồng tiếng chính.`, "ok");
+    }
+
+    function deleteCustomVoice(voiceId) {
+      customVoicesList = customVoicesList.filter(v => v.id !== voiceId);
+      saveCustomVoicesToStorage();
+      if (selectedSubVoiceId === voiceId) {
+        selectedSubVoiceId = "fem_panda_fast";
+        saveDisplayPrefs();
+      }
+      renderVoiceCatalog();
+    }
+
+    function selectVoiceOption(voiceId) {
+      selectedSubVoiceId = voiceId;
+      saveDisplayPrefs();
+      renderVoiceCatalog();
+    }
+
+    function stopVoicePreview() {
+      if (currentPreviewAudio) {
+        try { currentPreviewAudio.pause(); } catch (e) {}
+        currentPreviewAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      playingVoiceId = null;
+      renderVoiceCatalog();
+    }
 
     const PIPELINE_STEPS = [
       { idx: 1, name: "Tải lên & Tách âm thanh gốc", range: "0% – 21%" },
@@ -1284,6 +1673,7 @@
       const antiClip = document.getElementById("optAntiClip")?.checked !== false;
       localStorage.setItem(ERASE_MODE_KEY, eraseVal);
       localStorage.setItem(VOICE_MODE_KEY, voiceVal);
+      localStorage.setItem(VOICE_SUB_ID_KEY, selectedSubVoiceId);
       localStorage.setItem(SUB_STYLE_KEY, styleVal);
       localStorage.setItem(DUB_VOL_KEY, dubVol);
       localStorage.setItem(ORIG_VOL_KEY, origVol);
@@ -1293,7 +1683,7 @@
     function toggleVoiceModeArea() {
       const checked = document.getElementById("optDubbing")?.checked;
       const box = document.getElementById("voiceModeBox");
-      if (box) box.style.display = checked ? "block" : "none";
+      if (box) box.style.display = checked ? "flex" : "none";
     }
 
     function updateSubStylePreview() {
@@ -1315,6 +1705,7 @@
       const rawErase = localStorage.getItem(ERASE_MODE_KEY);
       const savedErase = rawErase === "tat" ? "tat" : "xoa_ai_lama";
       const savedVoice = localStorage.getItem(VOICE_MODE_KEY) || "single_auto";
+      selectedSubVoiceId = localStorage.getItem(VOICE_SUB_ID_KEY) || "fem_panda_fast";
       const savedStyle = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
       const savedDubVol = localStorage.getItem(DUB_VOL_KEY) || "150";
       const savedOrigVol = localStorage.getItem(ORIG_VOL_KEY) || "20";
@@ -1338,6 +1729,7 @@
       updateSubStylePreview();
       toggleSubStyleArea();
       toggleVoiceModeArea();
+      renderVoiceCatalog();
     }
 
     function getCurrentSession() {
@@ -2305,57 +2697,174 @@
       }
 
       const listEl = document.getElementById("historyList");
+      if (!listEl) return;
+
       const filtered = jobHistory.filter(j => {
-        if (historyFilter === "processing") return isActiveStatus(j.status) || j.status === "paused";
+        if (historyFilter === "processing") return isActiveStatus(j.status) || j.status === "paused" || j.status === "error";
         if (historyFilter === "completed") return j.status === "completed";
         return true;
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.84rem; padding:28px 10px;">Chưa có video nào trong mục này.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.84rem; padding:28px 12px;">Chưa có video nào trong mục này.</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(j => {
-        let stClass = "st-processing";
-        let stLabel = j.status === "queued" ? "Đang xếp hàng" : `Đang chạy ${j.progress || 0}%`;
-        if (j.status === "paused") { stClass = "st-paused"; stLabel = `Tạm dừng ${j.progress || 0}%`; }
-        else if (j.status === "completed") { stClass = "st-completed"; stLabel = "Hoàn thành"; }
-        else if (j.status === "error") { stClass = "st-error"; stLabel = "Lỗi / Ngắt"; }
-        const isFocused = j.job_id === focusedJobId ? "active-job" : "";
+        const isDone = j.status === "completed";
+        const isPaused = j.status === "paused";
+        const isErr = j.status === "error";
+        const stCls = isDone ? "st-completed" : (isPaused ? "st-paused" : (isErr ? "st-error" : "st-processing"));
+        const stText = isDone ? "Đã xong 100%" : (isPaused ? `Tạm dừng ${j.progress || 15}%` : (isErr ? "Lỗi / Ngắt" : `Đang chạy ${j.progress || 15}%`));
+        const activeCls = j.job_id === focusedJobId ? "active-job" : "";
+
+        let actionBtns = "";
+        if (isDone) {
+          actionBtns = `
+            <button type="button" class="btn-success" onclick="loadHistoryResult('${j.job_id}')">▶ Xem & Tải</button>
+            <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+          `;
+        } else if (isPaused || isErr) {
+          actionBtns = `
+            <button type="button" class="btn-success" onclick="resumeJobById('${j.job_id}')">▶ Tiếp tục</button>
+            <button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem</button>
+            <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+          `;
+        } else {
+          actionBtns = `
+            <button type="button" class="btn-primary" onclick="focusRunningJob('${j.job_id}')">Xem vòng</button>
+            <button type="button" class="btn-warning" onclick="pauseJobById('${j.job_id}')">⏸ Dừng</button>
+            <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+          `;
+        }
+
         return `
-          <div class="hist-card ${isFocused}">
+          <div class="hist-card ${activeCls}">
             <div class="hist-top">
-              <div>
-                <div class="hist-name">${escapeHtml(j.file_name || "Video chưa đặt tên")}</div>
-                <div class="hist-meta">${j.created_at || ""} • ${(j.src_lang || "auto").toUpperCase()} → ${(j.tgt_lang || "vi").toUpperCase()} ${j.ai_engine ? `• ${escapeHtml(j.ai_engine)}` : ""}</div>
-              </div>
-              <span class="hist-status ${stClass}">${stLabel}</span>
+              <div class="hist-name">${escapeHtml(j.file_name || "Video")}</div>
+              <span class="hist-status ${stCls}">${stText}</span>
             </div>
-            ${(isActiveStatus(j.status) || j.status === "paused") ? `
-              <div class="mini-bar"><div class="mini-fill" style="width:${j.progress || 5}%;"></div></div>
-              <div class="hist-meta">${escapeHtml(j.message || "Đang xử lý ngầm trên Colab...")}</div>
-            ` : ""}
-            ${j.status === "error" ? `<div class="hist-meta" style="color:#f87171;">${escapeHtml(j.message || "Lỗi xử lý")}</div>` : ""}
-            <div class="hist-actions">
-              ${j.status === "completed" ? `<button type="button" class="btn-primary" onclick="loadHistoryResult('${j.job_id}')">Mở xem & Lưu</button>` : ""}
-              ${isActiveStatus(j.status) ? `
-                <button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem vòng</button>
-                <button type="button" class="btn-warning" onclick="pauseJobById('${j.job_id}')">⏸ Dừng</button>
-              ` : ""}
-              ${(j.status === "paused" || j.status === "error") ? `
-                <button type="button" class="btn-success" onclick="resumeJobById('${j.job_id}')">▶ Tiếp tục</button>
-                <button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem</button>
-              ` : ""}
-              <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+            <div class="hist-meta">${escapeHtml(j.created_at || "")} • ${(j.src_lang || "AUTO").toUpperCase()} → ${(j.tgt_lang || "VI").toUpperCase()}${j.ai_engine ? " • " + escapeHtml(j.ai_engine) : ""}</div>
+            ${!isDone ? `<div class="mini-bar"><div class="mini-fill" style="width:${j.progress || 10}%"></div></div>` : ""}
+            <div style="font-size:0.75rem; color:${isErr ? "#f87171" : "#94a3b8"};">${escapeHtml(j.message || "")}</div>
+            <div class="hist-actions">${actionBtns}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onMainVoiceCategoryChange() {
+      const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+      const builtInList = VOICE_SUB_CATALOG[cat] || [];
+      const allAvailable = [...customVoicesList, ...builtInList];
+      if (allAvailable.length > 0 && !allAvailable.some(x => x.id === selectedSubVoiceId)) {
+        selectedSubVoiceId = allAvailable[0].id;
+      }
+      saveDisplayPrefs();
+      renderVoiceCatalog();
+    }
+
+    function renderVoiceCatalog() {
+      const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+      const wrapEl = document.getElementById("subVoiceDrawerWrap");
+      const listEl = document.getElementById("voiceDrawerList");
+      const builtInList = VOICE_SUB_CATALOG[cat];
+
+      if (!wrapEl || !listEl) return;
+      if (!builtInList || builtInList.length === 0) {
+        wrapEl.style.display = "none";
+        return;
+      }
+
+      const filteredCustom = customVoicesList.filter(cv => {
+        if (cat === "single_female") return cv.custom_cfg?.gender === "female";
+        if (cat === "single_male") return cv.custom_cfg?.gender === "male";
+        return true;
+      });
+      const mergedList = [...filteredCustom, ...builtInList];
+
+      wrapEl.style.display = "flex";
+      listEl.innerHTML = mergedList.map(v => {
+        const isSel = v.id === selectedSubVoiceId;
+        const isPlay = playingVoiceId === v.id;
+        return `
+          <div class="voice-option-card ${isSel ? "selected" : ""}" onclick="selectVoiceOption('${v.id}')">
+            <div class="voice-opt-info">
+              <div class="voice-opt-title">${isSel ? "✓ " : ""}${escapeHtml(v.title)}</div>
+              <div class="voice-opt-desc">${escapeHtml(v.desc)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              <button type="button" class="voice-preview-btn ${isPlay ? "playing" : ""}" onclick="event.stopPropagation(); previewVoiceSample('${v.id}')">
+                ${isPlay ? "⏹ Dừng" : "▶ Nghe thử"}
+              </button>
+              ${v.isCustom ? `<button type="button" class="btn-danger" style="padding:5px 8px; font-size:0.72rem; border-radius:999px;" onclick="event.stopPropagation(); deleteCustomVoice('${v.id}')">✕</button>` : ""}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    async function playVoiceWithConfig(voiceId, vObj) {
+      if (playingVoiceId === voiceId) {
+        stopVoicePreview();
+        return;
+      }
+      stopVoicePreview();
+      playingVoiceId = voiceId;
+      renderVoiceCatalog();
+
+      const url = getBaseUrl();
+      const tgtLang = document.getElementById("tgtLang")?.value || "vi";
+
+      if (url) {
+        try {
+          const payload = { voice_mode: voiceId, tgt_lang: tgtLang, text: vObj.sample };
+          if (vObj.custom_cfg) payload.custom_voice = vObj.custom_cfg;
+          else if (vObj.gender) payload.custom_voice = vObj;
+
+          const res = await fetch(`${url}/api/preview_voice`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const audioUrl = URL.createObjectURL(blob);
+            const audio = new Audio(audioUrl);
+            currentPreviewAudio = audio;
+            audio.onended = () => {
+              URL.revokeObjectURL(audioUrl);
+              if (playingVoiceId === voiceId) { playingVoiceId = null; renderVoiceCatalog(); }
+            };
+            audio.onerror = () => {
+              if (playingVoiceId === voiceId) { playingVoiceId = null; renderVoiceCatalog(); }
+            };
+            await audio.play();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(vObj.sample);
+        utter.lang = tgtLang === "vi" ? "vi-VN" : "en-US";
+        utter.pitch = vObj.pitch || 1.0;
+        utter.rate = vObj.rate || 1.0;
+        utter.onend = () => { if (playingVoiceId === voiceId) { playingVoiceId = null; renderVoiceCatalog(); } };
+        utter.onerror = () => { if (playingVoiceId === voiceId) { playingVoiceId = null; renderVoiceCatalog(); } };
+        window.speechSynthesis.speak(utter);
+      } else {
+        playingVoiceId = null;
+        renderVoiceCatalog();
+        showNoticeToast("⚠️ Cần nối Colab", "Hãy kết nối Colab để nghe thử giọng AI thực tế.", "warn");
+      }
+    }
+
+    async function previewVoiceSample(voiceId) {
+      const allItems = [...customVoicesList, ...Object.values(VOICE_SUB_CATALOG).flat()];
+      const vObj = allItems.find(x => x.id === voiceId);
+      if (!vObj) return;
+      await playVoiceWithConfig(voiceId, vObj);
     }
 
     async function removeHistoryItem(jobId) {
@@ -2505,7 +3014,8 @@
       const srcLang = job.src_lang || document.getElementById("srcLang").value;
       const tgtLang = job.tgt_lang || document.getElementById("tgtLang").value;
       const eraseMode = job.erase_mode || document.getElementById("eraseModeSelect").value;
-      const voiceMode = job.voice_mode || document.getElementById("voiceModeSelect").value;
+      const voiceMode = job.voice_mode || getEffectiveVoiceMode();
+      const customVoiceObj = job.custom_voice || getCustomVoiceById(voiceMode)?.custom_cfg || null;
       const subStyle = job.sub_style || document.getElementById("subStyleSelect").value;
       const dubVolume = job.dub_volume ?? document.getElementById("dubVolumeSlider").value;
       const origVolume = job.orig_volume ?? document.getElementById("origVolumeSlider").value;
@@ -2537,6 +3047,7 @@
         fd.append("tgt_lang", tgtLang);
         fd.append("dubbing", String(dubbing));
         fd.append("voice_mode", voiceMode);
+        if (customVoiceObj) fd.append("custom_voice", JSON.stringify(customVoiceObj));
         fd.append("dub_volume", String(dubVolume));
         fd.append("orig_volume", String(origVolume));
         fd.append("anti_clipping", String(antiClip));
@@ -2995,7 +3506,8 @@
       const srcLang = document.getElementById("srcLang").value;
       const tgtLang = document.getElementById("tgtLang").value;
       const eraseMode = document.getElementById("eraseModeSelect").value;
-      const voiceMode = document.getElementById("voiceModeSelect").value;
+      const voiceMode = getEffectiveVoiceMode();
+      const customVoiceObj = getCustomVoiceById(voiceMode)?.custom_cfg || null;
       const subStyle = document.getElementById("subStyleSelect").value;
       const dubVolume = document.getElementById("dubVolumeSlider").value;
       const origVolume = document.getElementById("origVolumeSlider").value;
@@ -3010,7 +3522,7 @@
       pollFailCounters[clientJobId] = 0;
       upsertJob({
         job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
-        dubbing, voice_mode: voiceMode, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
+        dubbing, voice_mode: voiceMode, custom_voice: customVoiceObj, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
         erase_mode: eraseMode, burn_sub: burnSub, sub_style: subStyle, logo_boxes: logoBoxes,
         status: "uploading", progress: 1, step_index: 1,
         step_title: "Nấc 1/7 • Tải lên & Tách âm thanh",
@@ -3029,6 +3541,7 @@
       formData.append("tgt_lang", tgtLang);
       formData.append("dubbing", String(dubbing));
       formData.append("voice_mode", voiceMode);
+      if (customVoiceObj) formData.append("custom_voice", JSON.stringify(customVoiceObj));
       formData.append("dub_volume", String(dubVolume));
       formData.append("orig_volume", String(origVolume));
       formData.append("anti_clipping", String(antiClip));
@@ -3253,14 +3766,21 @@
       }
 
       const tBox = document.getElementById("transcriptBox");
-      tBox.innerHTML = (segments || []).map(s => {
+      currentEditingSegments = JSON.parse(JSON.stringify(segments || []));
+      const reRenderBtn = document.getElementById("reRenderSubBtn");
+      if (reRenderBtn) reRenderBtn.style.display = "none";
+
+      tBox.innerHTML = currentEditingSegments.map((s, idx) => {
         const cIdx = typeof s.char_id === "number" ? s.char_id : 0;
         const cColor = CHAR_COLORS[cIdx % CHAR_COLORS.length];
         return `
           <div class="seg-item">
             <div class="seg-time">[${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s] • <span style="color:${cColor};">${escapeHtml(s.role || "Nhân vật 1")}</span></div>
             <div><strong>Gốc:</strong> ${escapeHtml(s.orig)}</div>
-            <div style="color:#38bdf8;"><strong>Dịch:</strong> ${escapeHtml(s.trans)}</div>
+            <div style="color:#38bdf8; margin-top:4px; display:flex; align-items:center; gap:6px;">
+              <strong>Dịch:</strong>
+              <input type="text" value="${escapeHtml(s.trans)}" onchange="onEditSegmentText(${idx}, this.value)" oninput="onEditSegmentText(${idx}, this.value)" style="padding:5px 8px; font-size:0.82rem; border-color:#2b3954;" />
+            </div>
           </div>
         `;
       }).join("");
@@ -3268,29 +3788,66 @@
       if (shouldScroll) showcase.scrollIntoView({ behavior: "smooth" });
     }
 
+    function onEditSegmentText(idx, newVal) {
+      if (currentEditingSegments[idx]) {
+        currentEditingSegments[idx].trans = newVal;
+        const reRenderBtn = document.getElementById("reRenderSubBtn");
+        if (reRenderBtn) reRenderBtn.style.display = "inline-flex";
+      }
+    }
+
+    async function applyEditedSubtitles() {
+      const url = getBaseUrl();
+      if (!url || !focusedJobId) {
+        showNoticeToast("⚠️ Chưa kết nối Colab", "Cần kết nối Colab để gắn lại phụ đề mới lên video.", "warn");
+        return;
+      }
+      const btn = document.getElementById("reRenderSubBtn");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang gắn chữ mới...";
+      try {
+        const res = await fetch(`${url}/api/re_render/${focusedJobId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            segments: currentEditingSegments,
+            sub_style: document.getElementById("subStyleSelect")?.value || "mac_dinh",
+            burn_sub: document.getElementById("optBurnSub")?.checked !== false
+          })
+        });
+        if (!res.ok) throw new Error(`Mã lỗi ${res.status}`);
+        await deleteMediaFromDB(focusedJobId);
+        upsertJob({ job_id: focusedJobId, segments: currentEditingSegments });
+        const job = jobHistory.find(j => j.job_id === focusedJobId);
+        await finalizeResult(url, focusedJobId, currentEditingSegments, job?.file_name || "video_da_dich.mp4", false, job?.ai_engine || "");
+        showNoticeToast("✅ Đã cập nhật phụ đề!", "Video đã được gắn lại lời thoại mới cực nét.", "ok");
+      } catch (e) {
+        showNoticeToast("🔴 Lỗi cập nhật", e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    }
+
     function triggerBlobDownload(blob, fileName) {
-      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.style.display = "none";
+      const blobUrl = URL.createObjectURL(blob);
       a.href = blobUrl;
       a.download = fileName;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(blobUrl);
-      }, 2000);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     }
 
     function triggerDirectUrlDownload(directUrl, fileName) {
       const a = document.createElement("a");
-      a.style.display = "none";
       a.href = directUrl;
       a.download = fileName;
-      a.target = "_blank";
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => document.body.removeChild(a), 1500);
+      document.body.removeChild(a);
     }
 
     async function ensureVideoBlobForAction() {
@@ -3304,8 +3861,8 @@
       }
       const fallbackUrl = activeVideoDirectUrl || (getBaseUrl() && focusedJobId ? `${getBaseUrl()}/api/download/${focusedJobId}/video` : "");
       if (fallbackUrl) {
-        const fetched = await fetchVideoBlobWithRetry(fallbackUrl, 1);
-        if (fetched) {
+        const fetched = await fetchVideoBlobWithRetry(fallbackUrl, 2);
+        if (fetched && fetched.size > 1000) {
           cachedVideoBlob = fetched;
           if (focusedJobId) await saveMediaToDB(focusedJobId, cachedVideoBlob, cachedSrtBlob);
           return cachedVideoBlob;
@@ -3318,28 +3875,29 @@
       const saveBtn = document.getElementById("saveLibraryBtn");
       const origLabel = saveBtn.textContent;
       saveBtn.disabled = true;
-      saveBtn.textContent = "⏳ Đang chuẩn bị lưu...";
+      saveBtn.textContent = "⏳ Đang chuẩn bị...";
+
       try {
         const blob = await ensureVideoBlobForAction();
-        if (blob) {
-          const file = new File([blob], cachedFileName, { type: "video/mp4", lastModified: Date.now() });
-          if (navigator.share) {
-            try {
-              await navigator.share({ files: [file], title: cachedFileName });
-              return;
-            } catch (err) {
-              if (err && err.name === "AbortError") return;
-            }
+        if (!blob) {
+          const directUrl = activeVideoDirectUrl || (getBaseUrl() && focusedJobId ? `${getBaseUrl()}/api/download/${focusedJobId}/video` : "");
+          if (directUrl && await checkRemoteVideoAvailable(directUrl)) {
+            triggerDirectUrlDownload(directUrl, cachedFileName);
+            return;
           }
-          triggerBlobDownload(blob, cachedFileName);
+          showNoticeToast("⚠️ Không tìm thấy video", "Không tìm thấy dữ liệu video trên máy và phiên Colab cũ đã tắt.", "warn");
           return;
         }
-        const directUrl = activeVideoDirectUrl || (getBaseUrl() && focusedJobId ? `${getBaseUrl()}/api/download/${focusedJobId}/video` : "");
-        if (directUrl && await checkRemoteVideoAvailable(directUrl)) {
-          triggerDirectUrlDownload(directUrl, cachedFileName);
-          return;
+        const fileObj = new File([blob], cachedFileName, { type: "video/mp4" });
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+          try {
+            await navigator.share({ files: [fileObj], title: cachedFileName });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
         }
-        showNoticeToast("⚠️ Không có dữ liệu", "Không tìm thấy dữ liệu video trên máy và phiên Colab cũ đã tắt.", "warn");
+        triggerBlobDownload(blob, cachedFileName);
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = origLabel;
@@ -3384,6 +3942,7 @@
     window.addEventListener("DOMContentLoaded", async () => {
       updateAuthUI();
       loadAiKeys();
+      loadCustomVoices();
       loadDisplayPrefs();
       initAntiSleep();
       applyAppIcon(localStorage.getItem(APP_ICON_KEY));
