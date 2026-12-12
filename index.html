@@ -887,7 +887,7 @@
         </div>
         <button type="button" id="btnTestAiKey" class="btn-primary" style="border-radius:999px; padding:10px; font-size:0.84rem;" onclick="testAiKeys()">🧪 Kiểm tra toàn bộ dàn API Key</button>
         <div id="aiKeyStatusBox" class="token-status-box">
-          ⚪ Thêm không giới hạn Key Gemini & Groq. Hệ thống tự đổi sang Key kế tiếp khi hết lượt.
+          ⚪ Chỉ sử dụng dàn Key Gemini & Groq (không dùng dự phòng ngoài). Hệ thống tự xoay vòng sang Key kế tiếp khi hết lượt.
         </div>
       </div>
 
@@ -2258,25 +2258,54 @@
     }
 
     async function testSingleGemini(key) {
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-        if (r.status === 200) return { ok: true };
-        const errData = await r.json().catch(() => ({}));
-        return { ok: false, error: errData?.error?.message || `HTTP ${r.status}` };
-      } catch (e) {
-        return { ok: false, error: e.message };
+      const models = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
+      let lastErr = "Lỗi không xác định";
+      for (const m of models) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: "Translate 'Hello' to Vietnamese. Reply only 2 words." }] }],
+              generationConfig: { maxOutputTokens: 16, temperature: 0.1 }
+            })
+          });
+          if (r.status === 200) {
+            const d = await r.json();
+            const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (reply.trim()) return { ok: true, model: m };
+          }
+          const errData = await r.json().catch(() => ({}));
+          lastErr = errData?.error?.message || `HTTP ${r.status}`;
+        } catch (e) {
+          lastErr = e.message;
+        }
       }
+      return { ok: false, error: lastErr };
     }
 
     async function testSingleGroq(key) {
       try {
-        const modelsRes = await fetch("https://api.groq.com/openai/v1/models", {
-          method: "GET",
-          headers: { "Authorization": `Bearer ${key}` }
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${key}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [{ role: "user", content: "Translate 'Hello' to Vietnamese. Reply only 2 words." }],
+            max_tokens: 16,
+            temperature: 0.1
+          })
         });
-        if (modelsRes.status === 200) return { ok: true };
-        const errData = await modelsRes.json().catch(() => ({}));
-        return { ok: false, error: errData?.error?.message || `HTTP ${modelsRes.status}` };
+        if (res.status === 200) {
+          const d = await res.json();
+          const reply = d?.choices?.[0]?.message?.content || "";
+          if (reply.trim()) return { ok: true };
+        }
+        const errData = await res.json().catch(() => ({}));
+        return { ok: false, error: errData?.error?.message || `HTTP ${res.status}` };
       } catch (e) {
         return { ok: false, error: e.message };
       }
@@ -2304,19 +2333,21 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "⏳ Đang kiểm tra từng API Key...";
-      setAiKeyStatusUI("checking", `⏳ Đang kiểm tra ${geminiKeysList.length} Key Gemini và ${groqKeysList.length} Key Groq...`);
+      btn.textContent = "⏳ Đang dịch thử từng API Key...";
+      setAiKeyStatusUI("checking", `⏳ Đang gửi câu dịch thử thật tới ${geminiKeysList.length} Key Gemini và ${groqKeysList.length} Key Groq...`);
 
       let gOk = 0, qOk = 0;
+      let sampleError = "";
 
       for (let i = 0; i < geminiKeysList.length; i++) {
         const k = geminiKeysList[i];
         const resG = await testSingleGemini(k);
         if (resG.ok) {
           gOk++;
-          keyStatusCache[k] = { state: "ok", label: "✓ Hoạt động" };
+          keyStatusCache[k] = { state: "ok", label: "✓ Dịch OK" };
         } else {
-          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi/Hết lượt" };
+          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi dịch" };
+          if (!sampleError) sampleError = `Gemini #${i + 1}: ${resG.error}`;
         }
         renderAllKeyLists();
       }
@@ -2326,9 +2357,10 @@
         const resQ = await testSingleGroq(k);
         if (resQ.ok) {
           qOk++;
-          keyStatusCache[k] = { state: "ok", label: "✓ Hoạt động" };
+          keyStatusCache[k] = { state: "ok", label: "✓ Dịch OK" };
         } else {
-          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi/Hết lượt" };
+          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi dịch" };
+          if (!sampleError) sampleError = `Groq #${i + 1}: ${resQ.error}`;
         }
         renderAllKeyLists();
       }
@@ -2336,9 +2368,10 @@
       btn.disabled = false;
       btn.textContent = "🧪 Kiểm tra toàn bộ dàn API Key";
       const totalOk = gOk + qOk;
+      const errNote = sampleError ? ` (${sampleError.slice(0, 90)})` : "";
       setAiKeyStatusUI(
         totalOk > 0 ? "ok" : "err",
-        `Kết quả: Gemini sống ${gOk}/${geminiKeysList.length} Key • Groq sống ${qOk}/${groqKeysList.length} Key.`
+        `Kết quả dịch thử thật: Gemini sống ${gOk}/${geminiKeysList.length} Key • Groq sống ${qOk}/${groqKeysList.length} Key.${errNote}`
       );
       updateActiveAiChip();
     }
@@ -2499,6 +2532,12 @@
         badge.textContent = "Link không hợp lệ";
         badge.className = "badge offline";
         setTokenStatusUI("err", "🔴 Sai định dạng link! Link phải bắt đầu bằng https://...");
+        return;
+      }
+      if (/^https?:\/\/(dashboard|www|docs)\.pinggy\.io/i.test(url)) {
+        badge.textContent = "Sai link Pinggy";
+        badge.className = "badge offline";
+        setTokenStatusUI("err", "🔴 Đây là trang chủ Pinggy, không phải link Server Colab! Hãy chạy lại ô Colab để lấy link dạng *.pinggy.link hoặc *.trycloudflare.com.");
         return;
       }
 
