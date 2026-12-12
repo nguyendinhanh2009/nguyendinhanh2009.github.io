@@ -2410,12 +2410,12 @@
       if (antiSleepTimer) { clearInterval(antiSleepTimer); antiSleepTimer = null; }
       disableBackgroundKeepAliveIfIdle(true);
     }
-
-    function setTokenStatusUI(state, text) {
+    function setTokenStatusUI(state, text, isHtml = false) {
       const box = document.getElementById("tokenStatusBox");
       if (!box) return;
       box.className = `token-status-box ${state || ""}`.trim();
-      box.textContent = text;
+      if (isHtml) box.innerHTML = text;
+      else box.textContent = text;
     }
 
     function getBaseUrl() {
@@ -2508,19 +2508,19 @@
       setTokenStatusUI("checking", "⏳ Đang gửi tín hiệu tới Google Colab...");
 
       let lastErr = null;
-      const maxAttempts = isManual ? 3 : 2;
+      const maxAttempts = isManual ? 4 : 2;
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         if (attempt > 1) {
-          setTokenStatusUI("checking", `⏳ Đang chờ Cloudflare cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
+          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Cloudflare cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
           await new Promise(r => setTimeout(r, 2500));
         }
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
 
         try {
-          const res = await fetch(`${url}/health`, {
+          const res = await fetch(`${url}/health?_t=${Date.now()}`, {
             method: "GET",
             mode: "cors",
             cache: "no-store",
@@ -2556,9 +2556,13 @@
       badge.textContent = "Token ngắt / Hết hạn";
       badge.className = "badge offline";
       const reason = lastErr && lastErr.name === "AbortError"
-        ? "Quá thời gian chờ — Colab đã tắt hoặc mạng 4G/Wi-Fi yếu."
-        : "Cloudflare chưa thông DNS hoặc ô Colab đã dừng. Nếu vừa bấm chạy Colab, hãy đợi 5 giây rồi bấm Kiểm tra lại!";
-      setTokenStatusUI("err", `🔴 Token KHÔNG chạy! ${reason}`);
+        ? "Quá thời gian chờ — Colab đã tắt hoặc mạng 5G/Wi-Fi yếu."
+        : "DNS 5G chưa cập nhật tên miền mới hoặc ô Colab đã dừng.";
+      setTokenStatusUI(
+        "err",
+        `🔴 Token KHÔNG chạy! ${escapeHtml(reason)} <a href="${escapeHtml(url)}/health" target="_blank" rel="noopener" style="color:#60a5fa; text-decoration:underline; display:inline-block; margin-top:4px;">Mở thử link trực tiếp trên Safari ↗</a>`,
+        true
+      );
       if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = "Kiểm tra kết nối máy chủ"; }
     }
 
