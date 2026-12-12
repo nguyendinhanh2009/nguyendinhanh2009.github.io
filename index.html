@@ -648,7 +648,10 @@
     }
     .ring-pct { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .ring-sub { font-size: 0.7rem; color: #60a5fa; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-    .ring-filename { font-size: 0.9rem; font-weight: 600; color: #f8fafc; max-width: 90%; word-break: break-word; }
+    .ring-filename {
+      font-size: 0.9rem; font-weight: 600; color: #f8fafc; max-width: 92%; word-break: break-word;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
     .ring-step-pill {
       background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.45);
       color: #60a5fa; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
@@ -762,7 +765,6 @@
       <button type="button" class="main-tab-btn" id="mainTabSettings" onclick="switchDrawerSection('settings')">⚙ Cài đặt</button>
     </div>
 
-    <!-- PHẦN A: LỊCH SỬ VIDEO -->
     <div id="sectionHistory" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
       <div class="drawer-sub-tabs">
         <button type="button" class="tab-btn active" id="tabAll" onclick="setHistoryFilter('all')">Tất cả</button>
@@ -776,7 +778,6 @@
       </div>
     </div>
 
-    <!-- PHẦN B: CÀI ĐẶT -->
     <div id="sectionSettings" class="drawer-body" style="display:none;">
       <div class="settings-box">
         <h3>1. Tài khoản truy cập</h3>
@@ -1026,7 +1027,6 @@
                 <button type="button" class="btn-primary" style="padding:4px 10px; font-size:0.73rem; border-radius:999px;" onclick="toggleCustomVoiceCreator()">➕ Tự tạo / Nhân bản giọng</button>
               </div>
 
-              <!-- Khung tự tạo & nhân bản giọng mới -->
               <div id="customVoiceCreatorBox" style="display:none; flex-direction:column; gap:8px; background:#0b0f19; border:1px solid rgba(59,130,246,0.45); border-radius:11px; padding:10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong style="font-size:0.8rem; color:#60a5fa;">🎙️ Tạo giọng đọc riêng (Lưu dùng thật)</strong>
@@ -1263,7 +1263,6 @@
     const ADMIN_PASS = "haikokochin";
     const RING_CIRCUMFERENCE = 2 * Math.PI * 62;
 
-    // Biến trạng thái toàn cục
     let jobHistory = [];
     let historyFilter = "all";
     let focusedJobId = null;
@@ -3183,6 +3182,44 @@
       backgroundPoller = setInterval(pollAllActiveJobs, 1000);
     }
 
+    async function handlePollFailure(url, job, statusCode = 0) {
+      pollFailCounters[job.job_id] = (pollFailCounters[job.job_id] || 0) + 1;
+      if (pollFailCounters[job.job_id] < 7) return;
+
+      let serverStillAlive = false;
+      try {
+        const hRes = await fetch(`${url}/health`, { cache: "no-store" });
+        serverStillAlive = hRes.ok;
+      } catch (e) {
+        serverStillAlive = false;
+      }
+
+      if (serverStillAlive) {
+        pollFailCounters[job.job_id] = 0;
+        if (statusCode === 404) {
+          const pMsg = `⚠️ Phiên Colab mới chưa có tác vụ này (${job.progress || 15}%) — Bấm Tiếp tục để chạy nốt!`;
+          upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
+          if (focusedJobId === job.job_id) {
+            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
+          }
+          showNoticeToast("⚠️ Cần đồng bộ tác vụ", "Colab vừa khởi động lại. Bấm 'Tiếp tục trên Token mới' để chạy nốt!", "warn", 6000);
+        }
+        return;
+      }
+
+      const badge = document.getElementById("serverBadge");
+      if (badge) {
+        badge.textContent = "Token ngắt / Hết hạn";
+        badge.className = "badge offline";
+      }
+      const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
+      upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
+      if (focusedJobId === job.job_id) {
+        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
+      }
+      showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
+    }
+
     async function pollAllActiveJobs() {
       const activeJobs = jobHistory.filter(j => isActiveStatus(j.status));
       if (activeJobs.length === 0) { disableBackgroundKeepAliveIfIdle(); return; }
@@ -3194,15 +3231,7 @@
         try {
           const res = await fetch(`${url}/api/status/${job.job_id}`, { cache: "no-store" });
           if (!res.ok) {
-            pollFailCounters[job.job_id] = (pollFailCounters[job.job_id] || 0) + 1;
-            if (pollFailCounters[job.job_id] >= 5) {
-              const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
-              upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
-              if (focusedJobId === job.job_id) {
-                showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
-              }
-              showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
-            }
+            await handlePollFailure(url, job, res.status);
             continue;
           }
           pollFailCounters[job.job_id] = 0;
@@ -3255,6 +3284,7 @@
             refreshDriveStorage(false);
             disableBackgroundKeepAliveIfIdle();
           } else if (data.status === "error") {
+            hideToast();
             upsertJob({ job_id: job.job_id, status: "error", message: data.message || "Lỗi xử lý" });
             if (focusedJobId === job.job_id) {
               showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message, job.step_index, "Gặp lỗi xử lý");
@@ -3262,15 +3292,7 @@
             disableBackgroundKeepAliveIfIdle();
           }
         } catch (e) {
-          pollFailCounters[job.job_id] = (pollFailCounters[job.job_id] || 0) + 1;
-          if (pollFailCounters[job.job_id] >= 5) {
-            const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
-            upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
-            if (focusedJobId === job.job_id) {
-              showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
-            }
-            showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
-          }
+          await handlePollFailure(url, job, 0);
         }
       }
     }
