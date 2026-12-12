@@ -241,6 +241,40 @@
     .drive-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
     .drive-bar-fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
 
+    .ai-models-box {
+      background: #0b0f19;
+      border: 1px solid #232f48;
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ai-model-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #131a2a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .ai-model-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .ai-model-name { font-size: 0.78rem; font-weight: 700; color: #f1f5f9; }
+    .ai-model-meta { font-size: 0.7rem; color: #94a3b8; }
+    .ai-model-pill {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .amp-ready { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .amp-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .amp-err { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
     .key-section-group {
       background: #0b0f19;
       border: 1px solid #1e293b;
@@ -745,6 +779,19 @@
   </style>
 </head>
 <body>
+  <header>
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="menu-btn" onclick="openDrawer('history')" aria-label="Mở bảng điều khiển">
+          ☰ <span class="menu-badge" id="menuBadge">0</span>
+        </button>
+        <img id="headerAppIcon" class="header-app-icon" src="" alt="nđa tool" />
+        <h1>nđa tool</h1>
+      </div>
+      <span id="serverBadge" class="badge" onclick="openDrawer('settings')">Chưa kết nối Colab</span>
+    </div>
+  </header>
+
   <div class="toast-banner" id="toastBanner">
     <div class="toast-text">
       <strong id="toastTitle">🎉 Video đã xử lý hoàn tất!</strong>
@@ -840,16 +887,28 @@
               <button type="button" class="btn-danger" style="flex:1; padding:6px 8px; font-size:0.75rem; border-radius:999px;" onclick="cleanupDriveStorage()">🧹 Dọn file tạm</button>
             </div>
           </div>
+
+          <div class="ai-models-box" id="aiModelsDetailBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🧠 Chi tiết tải & nạp mô hình AI</span>
+              <span id="aiModelsCountBadge" style="font-size:0.74rem; font-weight:800; color:#60a5fa;">Chưa nạp</span>
+            </div>
+            <div id="aiModelsCacheSub" style="font-size:0.72rem; color:var(--muted);">
+              Kết nối Token Colab để xem danh sách & dung lượng từng mô hình AI (Whisper, OCR, LaMa).
+            </div>
+            <div id="aiModelsListContainer" style="display:flex; flex-direction:column; gap:5px;"></div>
+            <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.75rem; border-radius:999px; margin-top:2px;" onclick="refreshAiModelsInfo(true)">🔄 Kiểm tra chi tiết tải AI</button>
+          </div>
         </div>
       </div>
 
       <div class="settings-box">
-        <h3>3. AI Dịch Ngữ Cảnh (Bắt buộc có Key)</h3>
+        <h3>3. Dàn API Key AI Dịch Ngữ Cảnh</h3>
         <div class="col">
-          <label>Chọn AI dịch hội thoại</label>
+          <label>Thứ tự ưu tiên gọi AI</label>
           <select id="aiProviderSelect" onchange="saveAiKeys()">
-            <option value="auto">Tự động (Dùng Gemini ----> Groq)</option>
-            <option value="groq_first">Ưu tiên Groq (Dùng Groq ----> Gemini)</option>
+            <option value="auto">Tự động (Ưu tiên Gemini → dự phòng Groq)</option>
+            <option value="groq_first">Ưu tiên Groq → dự phòng Gemini</option>
             <option value="gemini">Chỉ dùng dàn Key Gemini</option>
             <option value="groq">Chỉ dùng dàn Key Groq</option>
           </select>
@@ -857,85 +916,70 @@
 
         <div class="key-section-group">
           <div class="key-group-header">
-            <span style="font-size:0.8rem; font-weight:700; color:#93c5fd;">✨ Gemini API Keys (AIza... hoặc AQ...)</span>
-            <span id="geminiKeyCountBadge" class="key-count-badge">0 Key</span>
+            <span style="font-size:0.82rem; font-weight:700; color:#60a5fa;">✨ Google Gemini API Keys</span>
+            <span class="key-count-badge" id="geminiKeyCountBadge">0 Key</span>
           </div>
           <div class="key-add-row">
-            <input type="text" id="newGeminiKeyInput" placeholder="Dán 1 hoặc nhiều Key Gemini..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('gemini');}" />
-            <button type="button" class="btn-primary" style="padding:8px 12px; font-size:0.78rem; white-space:nowrap;" onclick="addAiKeysFromInput('gemini')">+ Thêm</button>
+            <input type="text" id="newGeminiKeyInput" placeholder="Dán 1 hoặc nhiều Key AIzaSy..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('gemini');}" />
+            <button type="button" class="btn-primary" style="padding:8px 12px; font-size:0.8rem;" onclick="addAiKeysFromInput('gemini')">+ Thêm</button>
           </div>
-          <div id="geminiKeyList" class="key-list-container"></div>
+          <div class="key-list-container" id="geminiKeyList"></div>
         </div>
 
         <div class="key-section-group">
           <div class="key-group-header">
-            <span style="font-size:0.8rem; font-weight:700; color:#6ee7b7;">⚡ Groq API Keys (gsk_...)</span>
-            <span id="groqKeyCountBadge" class="key-count-badge" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(16,185,129,0.4);">0 Key</span>
+            <span style="font-size:0.82rem; font-weight:700; color:#34d399;">⚡ Groq API Keys (Llama 3.3 70B)</span>
+            <span class="key-count-badge" id="groqKeyCountBadge">0 Key</span>
           </div>
           <div class="key-add-row">
-            <input type="text" id="newGroqKeyInput" placeholder="Dán 1 hoặc nhiều Key Groq..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('groq');}" />
-            <button type="button" class="btn-success" style="padding:8px 12px; font-size:0.78rem; white-space:nowrap;" onclick="addAiKeysFromInput('groq')">+ Thêm</button>
+            <input type="text" id="newGroqKeyInput" placeholder="Dán 1 hoặc nhiều Key gsk_..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('groq');}" />
+            <button type="button" class="btn-success" style="padding:8px 12px; font-size:0.8rem;" onclick="addAiKeysFromInput('groq')">+ Thêm</button>
           </div>
-          <div id="groqKeyList" class="key-list-container"></div>
+          <div class="key-list-container" id="groqKeyList"></div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:0.78rem;">
-            <input type="checkbox" onchange="toggleShowAiKeys(this.checked)" /> Hiện đầy đủ mã Key
-          </label>
-          <span style="font-size:0.76rem; color:#34d399;">✓ Tự động lưu vĩnh viễn</span>
-        </div>
-        <button type="button" id="btnTestAiKey" class="btn-primary" style="border-radius:999px; padding:10px; font-size:0.84rem;" onclick="testAiKeys()">🧪 Kiểm tra toàn bộ dàn API Key</button>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.8rem; color:#cbd5e1;">
+          <input type="checkbox" onchange="toggleShowAiKeys(this.checked)" />
+          <span>Hiện đầy đủ ký tự mã API Key</span>
+        </label>
+
+        <button type="button" id="btnTestAiKey" class="btn-outline" style="border-radius:999px; padding:9px; font-size:0.82rem;" onclick="testAiKeys()">🧪 Kiểm tra toàn bộ dàn API Key</button>
         <div id="aiKeyStatusBox" class="token-status-box">
-          ⚪ Chỉ sử dụng dàn Key Gemini & Groq (không dùng dự phòng ngoài). Hệ thống tự xoay vòng sang Key kế tiếp khi hết lượt.
-        </div>
-      </div>
-
-      <div class="settings-box" style="border-color: rgba(16, 185, 129, 0.35);">
-        <h3>4. Chống ngủ đông (Colab & Máy)</h3>
-        <div class="toggle-item" style="background:#0b0f19;">
-          <div>
-            <span>Giữ Colab & Tab luôn thức</span>
-            <small>Tự động gửi nhịp tim /ping mỗi 25s sang Colab & giữ màn hình không tắt khi đang chạy</small>
-          </div>
-          <input type="checkbox" id="optAntiSleep" checked onchange="toggleAntiSleep(this.checked)" />
-        </div>
-        <button type="button" class="btn-outline" style="border-radius:999px; padding:9px; font-size:0.82rem;" onclick="sendAntiSleepPing(true)">⚡ Gửi tín hiệu đánh thức Colab ngay</button>
-        <div id="antiSleepStatusBox" class="token-status-box ok">
-          🛡️ Chống ngủ đông đang BẬT — Tự động giữ kết nối Colab & trình duyệt.
+          ⚪ Thêm nhiều API Key để tự động xoay vòng khi hết hạn mức miễn phí.
         </div>
       </div>
 
       <div class="settings-box">
-        <h3>5. Ảnh của ứng dụng (App Icon)</h3>
-        <input type="file" id="appIconInput" accept="image/*" hidden onchange="handleAppIconUpload(event)" />
-        <div class="app-icon-editor">
-          <img id="settingsAppIconPreview" class="app-icon-preview" alt="Icon ứng dụng" />
-          <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
-            <strong style="font-size:0.86rem; color:#f8fafc;">nđa tool</strong>
-            <span style="font-size:0.75rem; color:var(--muted); line-height:1.35;">Hiển thị làm logo góc trên & icon khi lưu ứng dụng ra màn hình chính điện thoại.</span>
+        <h3>4. Chống ngủ đông & Giữ màn hình</h3>
+        <div class="toggle-item">
+          <div>
+            <span>Tự động giữ Colab thức (25s/lần)</span>
+            <small>Chống ngắt kết nối khi khóa màn hình hoặc chuyển tab</small>
           </div>
+          <input type="checkbox" id="optAntiSleep" checked onchange="toggleAntiSleep(this.checked)" />
         </div>
-        <div class="row">
-          <button type="button" class="btn-primary" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="document.getElementById('appIconInput').click()">🖼 Đổi ảnh ứng dụng</button>
-          <button type="button" class="btn-outline" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="resetAppIcon()">↺ Mặc định</button>
+        <div id="antiSleepStatusBox" class="token-status-box ok">
+          🛡️ Chống ngủ đông đang BẬT — Tự động giữ kết nối Colab (25s/lần) & giữ màn hình không tắt.
+        </div>
+        <button type="button" class="btn-outline" style="border-radius:999px; padding:9px; font-size:0.82rem;" onclick="sendAntiSleepPing(true)">⚡ Gửi tín hiệu đánh thức Colab ngay</button>
+      </div>
+
+      <div class="settings-box">
+        <h3>5. Biểu tượng ứng dụng (App Icon)</h3>
+        <div class="app-icon-editor">
+          <img id="settingsAppIconPreview" class="app-icon-preview" src="" alt="App Icon" />
+          <div style="display:flex; flex-direction:column; gap:7px; flex:1;">
+            <span style="font-size:0.8rem; color:#cbd5e1;">Đổi ảnh đại diện khi thêm ra Màn hình chính iPhone / Android</span>
+            <div class="row">
+              <input type="file" id="appIconInput" accept="image/*" style="display:none;" onchange="handleAppIconUpload(event)" />
+              <button type="button" class="btn-primary" style="flex:1; padding:7px 10px; font-size:0.78rem; border-radius:999px;" onclick="document.getElementById('appIconInput').click()">🖼 Chọn ảnh</button>
+              <button type="button" class="btn-outline" style="padding:7px 10px; font-size:0.78rem; border-radius:999px;" onclick="resetAppIcon()">Mặc định</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </aside>
-
-  <header>
-    <div class="header-inner">
-      <div class="header-left">
-        <button type="button" class="menu-btn" onclick="openDrawer('history')" title="Lịch sử & Cài đặt">
-          ☰ <span id="menuBadge" class="menu-badge">0</span>
-        </button>
-        <img id="headerAppIcon" class="header-app-icon" alt="nđa tool" />
-        <h1>nđa tool</h1>
-      </div>
-      <span id="serverBadge" class="badge" onclick="openDrawer('settings')" title="Bấm để mở Cài đặt Token">Chưa kết nối Colab</span>
-    </div>
-  </header>
 
   <div class="container">
     <div class="quick-status-bar">
@@ -945,6 +989,9 @@
       <span id="driveQuickChip" class="status-chip" onclick="openDrawer('settings')" title="Dung lượng Google Drive 15GB">
         ☁️ Drive: -- / 15 GB
       </span>
+      <span id="aiModelsQuickChip" class="status-chip" onclick="openAiModelsDetail()" title="Bấm để xem chi tiết tải mô hình AI trên Colab">
+        🧠 Mô hình AI: Chờ kết nối
+      </span>
       <span id="activeAiChip" class="status-chip ai-chip" onclick="openDrawer('settings')">
         🤖 AI: Chưa có Key
       </span>
@@ -952,221 +999,239 @@
 
     <div class="card">
       <div class="card-title">
-        <span>1. Chọn video gốc</span>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn-outline" id="btnToggleDraw" style="display:none; padding: 4px 10px; font-size: 0.78rem;" onclick="toggleDrawMode()">Khoanh logo: Tắt</button>
-          <button type="button" class="btn-danger" id="btnClearBoxes" style="display:none; padding: 4px 10px; font-size: 0.78rem;" onclick="clearBoxes()">Xóa vùng chọn</button>
-        </div>
+        <span>1. Chọn Video & Khoanh Logo cần xóa</span>
       </div>
-      <div class="upload-box" id="dropZone" onclick="document.getElementById('videoInput').click()">
-        <strong>Bấm để chọn video từ thiết bị</strong>
-        <p id="fileName">Hỗ trợ MP4, MOV, MKV (Tự động lưu video thành phẩm vào máy)</p>
-        <input type="file" id="videoInput" accept="video/*" hidden onchange="handleFileSelect(event)" />
+
+      <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="handleFileSelect(event)" />
+      <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 1.7rem;">🎬</div>
+        <p id="fileName">Bấm vào đây để chọn video từ Thư viện / Tệp (.MP4, .MOV...)</p>
       </div>
 
       <div class="video-stage" id="videoStage">
-        <video id="previewVideo" controls playsinline></video>
+        <video id="previewVideo" controls playsinline preload="metadata"></video>
         <canvas id="overlayCanvas"></canvas>
       </div>
-      <small id="drawHint" style="display:none; color: var(--muted); font-size: 0.78rem;">
-        Mẹo: Bấm nút <strong>Khoanh logo</strong> ở trên để bật chế độ vẽ ô vuông che logo cần xóa (tắt đi để bấm xem video bình thường).
-      </small>
+
+      <div id="drawHint" style="display:none; font-size:0.78rem; color:var(--muted);">
+        💡 Bật nút <strong>Khoanh logo</strong> rồi kéo ngón tay/chuột tạo khung đỏ đè lên góc có logo hoặc chữ cứng cần xóa.
+      </div>
+
+      <div class="row">
+        <button type="button" id="btnToggleDraw" class="btn-outline" style="display:none; flex:1;" onclick="toggleDrawMode()">Khoanh logo: Tắt</button>
+        <button type="button" id="btnClearBoxes" class="btn-danger" style="display:none;" onclick="clearBoxes()">Xóa khung logo</button>
+      </div>
     </div>
 
     <div class="card">
-      <div class="card-title">2. Ngôn ngữ & Tính năng AI</div>
+      <div class="card-title">
+        <span>2. Ngôn ngữ & Chế độ xóa chữ / Phụ đề</span>
+      </div>
+
       <div class="row">
         <div class="col">
           <label>Ngôn ngữ gốc trong video</label>
           <select id="srcLang">
             <option value="auto">Tự động nhận diện (Auto)</option>
-            <option value="zh">Tiếng Trung (Chinese)</option>
+            <option value="zh-cn">Tiếng Trung (Phồn/Giản thể)</option>
             <option value="en">Tiếng Anh (English)</option>
             <option value="ja">Tiếng Nhật (Japanese)</option>
             <option value="ko">Tiếng Hàn (Korean)</option>
-            <option value="vi">Tiếng Việt (Vietnamese)</option>
-            <option value="th">Tiếng Thái (Thai)</option>
-            <option value="ru">Tiếng Nga (Russian)</option>
-            <option value="fr">Tiếng Pháp (French)</option>
-            <option value="es">Tiếng Tây Ban Nha (Spanish)</option>
+            <option value="vi">Tiếng Việt</option>
           </select>
         </div>
         <div class="col">
-          <label>Dịch & Lồng tiếng sang</label>
+          <label>Dịch sang ngôn ngữ</label>
           <select id="tgtLang">
-            <option value="vi">Tiếng Việt (Vietnamese)</option>
+            <option value="vi">Tiếng Việt</option>
             <option value="en">Tiếng Anh (English)</option>
-            <option value="zh-cn">Tiếng Trung (Chinese)</option>
-            <option value="ja">Tiếng Nhật (Japanese)</option>
-            <option value="ko">Tiếng Hàn (Korean)</option>
+            <option value="zh-cn">Tiếng Trung</option>
+            <option value="ja">Tiếng Nhật</option>
+            <option value="ko">Tiếng Hàn</option>
           </select>
         </div>
+      </div>
+
+      <div class="col">
+        <label>Chế độ xử lý chữ phụ đề gốc trên video</label>
+        <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
+          <option value="xoa_ai_lama">✨ AI tự động quét & tẩy sạch chữ gốc (LaMa Inpainting)</option>
+          <option value="tat">🚫 Giữ nguyên video gốc (Không tẩy chữ)</option>
+        </select>
       </div>
 
       <div class="toggle-list">
         <div class="toggle-item-col">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
             <div>
-              <span>Lồng tiếng AI & Chế độ giọng đọc</span>
-              <small>Khóa 1 giọng kể xuyên suốt (tránh nhảy giọng Nam/Nữ) hoặc phân vai nhiều nhân vật</small>
+              <span>Gắn phụ đề dịch cứng lên video (Hardsub)</span>
+              <small>Tự động căn giữa đẹp mắt, đồng thời xuất kèm file .SRT rời</small>
             </div>
-            <input type="checkbox" id="optDubbing" checked onchange="toggleVoiceModeArea()" />
+            <input type="checkbox" id="optBurnSub" checked onchange="toggleSubStyleArea(); saveDisplayPrefs();" />
           </div>
-          <div id="voiceModeBox" style="padding-top:6px; border-top:1px solid #1e293b; display:flex; flex-direction:column; gap:8px;">
-            <select id="voiceModeSelect" onchange="onMainVoiceCategoryChange()">
-              <option value="single_auto" selected>🤖 Tự động khóa 1 giọng chủ đạo (Chuẩn Review / Hoạt hình)</option>
-              <option value="mimic_orig">🎭 Nhại y hệt giọng gốc trong video (Tự khớp cao độ & âm sắc)</option>
-              <option value="single_female">👩 Khóa 1 giọng Nữ xuyên suốt</option>
-              <option value="single_male">👨 Khóa 1 giọng Nam xuyên suốt</option>
-              <option value="multi">🎬 Phân vai nhiều nhân vật Nam / Nữ (Phim hội thoại)</option>
-            </select>
 
-            <div id="subVoiceDrawerWrap" style="display:flex; flex-direction:column; gap:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span id="subVoiceGroupTitle" style="font-size:0.76rem; font-weight:700; color:#93c5fd;">Chọn chất giọng chi tiết & Nghe thử:</span>
-                <button type="button" class="btn-primary" style="padding:4px 10px; font-size:0.73rem; border-radius:999px;" onclick="toggleCustomVoiceCreator()">➕ Tự tạo / Nhân bản giọng</button>
+          <div id="subStyleBox" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+            <label>Kiểu hiển thị phụ đề</label>
+            <select id="subStyleSelect" onchange="updateSubStylePreview()">
+              <option value="mac_dinh">Mặc định (Chữ trắng nền đen mờ)</option>
+              <option value="vang_dien_anh">Vàng điện ảnh (Viền đen sắc nét)</option>
+              <option value="trang_khong_nen">Trắng không nền (Viền đen đậm)</option>
+              <option value="nen_trang_chu_den">Nền trắng chữ đen hiện đại</option>
+              <option value="chu_lon_tiktok">Chữ lớn TikTok / Shorts nổi bật</option>
+            </select>
+            <div class="sub-preview-stage">
+              <span id="subPreviewText" class="sub-preview-text sub-style-mac_dinh">Mẫu phụ đề hiển thị trên video</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. Lồng tiếng AI, Giọng đọc & Âm lượng</span>
+      </div>
+
+      <div class="toggle-list">
+        <div class="toggle-item-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span>Bật lồng tiếng AI tự khớp nhịp miệng</span>
+              <small>Tự động co giãn tốc độ đọc vừa khít từng câu thoại</small>
+            </div>
+            <input type="checkbox" id="optDubbing" checked onchange="toggleVoiceModeArea(); saveDisplayPrefs();" />
+          </div>
+
+          <div id="voiceModeBox" style="display:flex; flex-direction:column; gap:11px; margin-top:4px;">
+            <div class="col">
+              <label>Chế độ phân vai & Giọng lồng tiếng</label>
+              <select id="voiceModeSelect" onchange="onMainVoiceCategoryChange()">
+                <option value="single_auto">🎙️ Khóa 1 giọng kể chuyện / Review (Chọn mẫu bên dưới)</option>
+                <option value="single_female">👩 Khóa 1 giọng Nữ xuyên suốt</option>
+                <option value="single_male">👨 Khóa 1 giọng Nam xuyên suốt</option>
+                <option value="mimic_orig">🎭 Bắt chước tông giọng gốc từng nhân vật</option>
+                <option value="multi">👥 Tự động phân vai nhiều nhân vật Nam / Nữ</option>
+              </select>
+            </div>
+
+            <div id="subVoiceDrawerWrap" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label style="font-weight:600; color:#cbd5e1;">Chọn mẫu giọng đọc & nghe thử:</label>
+                <button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.76rem; border-radius:999px;" onclick="toggleCustomVoiceCreator()">+ Tạo / Nhân bản giọng riêng</button>
               </div>
 
-              <div id="customVoiceCreatorBox" style="display:none; flex-direction:column; gap:8px; background:#0b0f19; border:1px solid rgba(59,130,246,0.45); border-radius:11px; padding:10px;">
+              <div id="customVoiceCreatorBox" style="display:none; flex-direction:column; gap:9px; background:#131a2a; border:1px solid #2b3954; border-radius:11px; padding:11px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong style="font-size:0.8rem; color:#60a5fa;">🎙️ Tạo giọng đọc riêng (Lưu dùng thật)</strong>
-                  <button type="button" class="btn-outline" style="padding:2px 8px; font-size:0.72rem;" onclick="toggleCustomVoiceCreator(false)">✕</button>
+                  <strong style="font-size:0.83rem; color:#60a5fa;">🎛️ Phòng tạo & nhân bản chất giọng</strong>
+                  <button type="button" class="btn-outline" style="padding:3px 8px; font-size:0.74rem;" onclick="toggleCustomVoiceCreator(false)">✕</button>
                 </div>
+
+                <div>
+                  <input type="file" id="voiceSampleFileInput" accept="audio/*,video/*" style="display:none;" onchange="analyzeUploadedVoiceSample(event)" />
+                  <button type="button" id="btnAnalyzeVoiceSample" class="btn-warning" style="width:100%; border-radius:999px; padding:8px 12px; font-size:0.79rem;" onclick="document.getElementById('voiceSampleFileInput').click()">
+                    🎤 Tải file giọng mẫu lên để AI bắt tông tự động
+                  </button>
+                </div>
+
                 <div class="row">
-                  <div class="col" style="min-width:130px;">
-                    <label style="font-size:0.74rem;">Tên giọng mới</label>
-                    <input type="text" id="cvNameInput" placeholder="VD: Giọng Review Đêm..." style="padding:7px 10px; font-size:0.82rem;" />
+                  <div class="col">
+                    <label>Tên giọng lưu</label>
+                    <input type="text" id="cvNameInput" placeholder="VD: Giọng Review của tôi" />
                   </div>
-                  <div class="col" style="min-width:110px;">
-                    <label style="font-size:0.74rem;">Nền giọng</label>
-                    <select id="cvGenderSelect" style="padding:7px 10px; font-size:0.82rem;">
-                      <option value="female">👩 Giọng Nữ</option>
-                      <option value="male">👨 Giọng Nam</option>
+                  <div class="col" style="max-width:135px;">
+                    <label>Giới tính gốc</label>
+                    <select id="cvGenderSelect">
+                      <option value="female">Nữ</option>
+                      <option value="male">Nam</option>
                     </select>
                   </div>
                 </div>
-                <div style="display:flex; flex-direction:column; gap:6px; background:#131a2a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
-                  <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
-                    <span>Cao độ (Trầm ↔ Bổng):</span>
-                    <strong id="cvPitchVal" style="color:#34d399;">0 Hz</strong>
-                  </div>
-                  <input type="range" id="cvPitchRange" min="-35" max="35" value="0" oninput="document.getElementById('cvPitchVal').textContent=(this.value>0?'+':'')+this.value+' Hz'" />
 
-                  <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
-                    <span>Tốc độ đọc:</span>
-                    <strong id="cvRateVal" style="color:#34d399;">0%</strong>
+                <div class="col">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                    <label>Cao độ (Pitch)</label>
+                    <span id="cvPitchVal" style="color:#60a5fa; font-weight:700;">0 Hz</span>
                   </div>
-                  <input type="range" id="cvRateRange" min="-20" max="35" value="0" oninput="document.getElementById('cvRateVal').textContent=(this.value>0?'+':'')+this.value+'%'" />
-
-                  <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
-                    <span>Độ ấm / Sáng giọng:</span>
-                    <strong id="cvEqVal" style="color:#34d399;">0.0 dB</strong>
-                  </div>
-                  <input type="range" id="cvEqRange" min="-5" max="5" step="0.5" value="0" oninput="document.getElementById('cvEqVal').textContent=(this.value>0?'+':'')+Number(this.value).toFixed(1)+' dB'" />
+                  <input type="range" id="cvPitchRange" class="vol-slider" min="-35" max="35" step="1" value="0" oninput="document.getElementById('cvPitchVal').textContent=(this.value>0?'+':'')+this.value+' Hz'" />
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:5px; background:#131a2a; padding:8px; border-radius:8px; border:1px dashed #334155;">
-                  <span style="font-size:0.73rem; color:#cbd5e1;">Hoặc tải file giọng mẫu (.mp3 / .wav) để AI bắt chước tông:</span>
-                  <input type="file" id="cvSampleFileInput" accept="audio/*" hidden onchange="analyzeUploadedVoiceSample(event)" />
-                  <button type="button" id="btnAnalyzeVoiceSample" class="btn-outline" style="padding:6px 10px; font-size:0.75rem;" onclick="document.getElementById('cvSampleFileInput').click()">📂 Chọn file giọng mẫu để nhân bản</button>
+                <div class="col">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                    <label>Tốc độ đọc (Rate)</label>
+                    <span id="cvRateVal" style="color:#60a5fa; font-weight:700;">0%</span>
+                  </div>
+                  <input type="range" id="cvRateRange" class="vol-slider" min="-25" max="40" step="1" value="0" oninput="document.getElementById('cvRateVal').textContent=(this.value>0?'+':'')+this.value+'%'" />
+                </div>
+
+                <div class="col">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                    <label>Độ sáng / Ấm âm sắc (EQ)</label>
+                    <span id="cvEqVal" style="color:#60a5fa; font-weight:700;">0.0 dB</span>
+                  </div>
+                  <input type="range" id="cvEqRange" class="vol-slider" min="-5" max="5" step="0.5" value="0" oninput="document.getElementById('cvEqVal').textContent=(this.value>0?'+':'')+Number(this.value).toFixed(1)+' dB'" />
                 </div>
 
                 <div class="row">
-                  <button type="button" class="btn-outline" style="flex:1; padding:7px; font-size:0.78rem; border-radius:999px;" onclick="previewDraftCustomVoice()">▶ Nghe thử giọng này</button>
-                  <button type="button" class="btn-success" style="flex:1; padding:7px; font-size:0.78rem; border-radius:999px;" onclick="saveNewCustomVoice()">💾 Lưu & Chọn dùng</button>
+                  <button type="button" class="btn-outline" style="flex:1; border-radius:999px; padding:8px; font-size:0.8rem;" onclick="previewDraftCustomVoice()">▶ Nghe thử giọng này</button>
+                  <button type="button" class="btn-success" style="flex:1; border-radius:999px; padding:8px; font-size:0.8rem;" onclick="saveNewCustomVoice()">💾 Lưu giọng mới</button>
                 </div>
               </div>
 
-              <div id="voiceDrawerList" class="voice-drawer-list open" style="max-height:260px;"></div>
+              <div class="voice-drawer-list open" id="voiceDrawerList"></div>
             </div>
-          </div>
-        </div>
 
-        <div class="toggle-item-col">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-            <div>
-              <span>Kích âm lượng & Chống rè AI (Lên tới 1000%)</span>
-              <small>Dùng nén dải động + khóa đỉnh sóng -1dB giúp kéo 1000% vẫn trong trẻo</small>
+            <div class="vol-control-group">
+              <div class="vol-header">
+                <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🔊 Âm lượng giọng lồng tiếng AI</span>
+                <span class="vol-val-badge" id="dubVolBadge">150%</span>
+              </div>
+              <input type="range" id="dubVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="150" oninput="updateVolumeUI(); saveDisplayPrefs();" />
+              <div class="vol-presets">
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(100)">100%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(150)">150%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(220)">220%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(350)">350%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(500)">500%</button>
+              </div>
+              <div class="vol-stepper-row">
+                <button type="button" class="vol-step-btn" onclick="stepDubVol(-10)">− Giảm 10%</button>
+                <button type="button" class="vol-step-btn" onclick="stepDubVol(10)">+ Tăng 10%</button>
+              </div>
             </div>
-            <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
-          </div>
 
-          <div class="vol-control-group">
-            <div class="vol-header">
-              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🎙️ Âm lượng giọng lồng tiếng</span>
-              <span id="dubVolBadge" class="vol-val-badge">150%</span>
+            <div class="vol-control-group">
+              <div class="vol-header">
+                <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🎵 Âm lượng nền / Tiếng gốc video</span>
+                <span class="vol-val-badge" id="origVolBadge">20%</span>
+              </div>
+              <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="20" oninput="updateVolumeUI(); saveDisplayPrefs();" />
+              <div class="vol-presets">
+                <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% Tắt</button>
+                <button type="button" class="vol-preset-btn" onclick="setOrigVol(15)">15%</button>
+                <button type="button" class="vol-preset-btn" onclick="setOrigVol(30)">30%</button>
+                <button type="button" class="vol-preset-btn" onclick="setOrigVol(60)">60%</button>
+                <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
+              </div>
+              <div class="vol-stepper-row">
+                <button type="button" class="vol-step-btn" onclick="stepOrigVol(-10)">− Giảm 10%</button>
+                <button type="button" class="vol-step-btn" onclick="stepOrigVol(10)">+ Tăng 10%</button>
+              </div>
             </div>
-            <input type="range" id="dubVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="150" oninput="updateVolumeUI(); saveDisplayPrefs();" />
-            <div class="vol-presets">
-              <button type="button" class="vol-preset-btn" onclick="setDubVol(100)">100%</button>
-              <button type="button" class="vol-preset-btn" onclick="setDubVol(250)">250%</button>
-              <button type="button" class="vol-preset-btn" onclick="setDubVol(500)">500%</button>
-              <button type="button" class="vol-preset-btn" onclick="setDubVol(800)">800%</button>
-              <button type="button" class="vol-preset-btn" onclick="setDubVol(1000)">1000%</button>
-            </div>
-            <div class="vol-stepper-row">
-              <button type="button" class="vol-step-btn" onclick="stepDubVol(-5)">− 5%</button>
-              <button type="button" class="vol-step-btn" onclick="stepDubVol(5)">+ 5%</button>
-            </div>
-          </div>
 
-          <div class="vol-control-group">
-            <div class="vol-header">
-              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🎵 Âm lượng âm thanh gốc (nền video)</span>
-              <span id="origVolBadge" class="vol-val-badge">20%</span>
-            </div>
-            <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="20" oninput="updateVolumeUI(); saveDisplayPrefs();" />
-            <div class="vol-presets">
-              <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% (Tắt)</button>
-              <button type="button" class="vol-preset-btn" onclick="setOrigVol(20)">20%</button>
-              <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
-              <button type="button" class="vol-preset-btn" onclick="setOrigVol(500)">500%</button>
-              <button type="button" class="vol-preset-btn" onclick="setOrigVol(1000)">1000%</button>
-            </div>
-            <div class="vol-stepper-row">
-              <button type="button" class="vol-step-btn" onclick="stepOrigVol(-5)">− 5%</button>
-              <button type="button" class="vol-step-btn" onclick="stepOrigVol(5)">+ 5%</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="toggle-item-col">
-          <div>
-            <span>Xử lý chữ gốc trên video</span>
-            <small>Tự động lấy mẫu nền gốc từ khung hình sạch + tách đúng nét chữ để khôi phục như bản gốc</small>
-          </div>
-          <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
-            <option value="xoa_ai_lama" selected>Khôi phục nền gốc + AI LaMa (Sạch nét tự nhiên)</option>
-            <option value="tat">Tắt (Giữ nguyên chữ gốc trên video)</option>
-          </select>
-        </div>
-
-        <div class="toggle-item-col">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-            <div>
-              <span>Gắn cứng phụ đề mới vào video</span>
-              <small>Hiển thị phụ đề ngôn ngữ đích bên dưới khung hình + xuất file .SRT</small>
-            </div>
-            <input type="checkbox" id="optBurnSub" checked onchange="toggleSubStyleArea()" />
-          </div>
-
-          <div id="subStyleBox" style="display:flex; flex-direction:column; gap:8px; padding-top:4px; border-top:1px solid #1e293b;">
-            <label style="font-size:0.78rem;">Chọn mẫu chữ phụ đề</label>
-            <select id="subStyleSelect" onchange="updateSubStylePreview()">
-              <option value="mac_dinh">Mặc định (Chữ trắng • Nền đen mờ)</option>
-              <option value="vang_dien_anh">Vàng điện ảnh (Chữ vàng nổi • Viền đen)</option>
-              <option value="trang_khong_nen">Trắng viền đen (Trong suốt • Không khung nền)</option>
-              <option value="nen_trang_chu_den">Nền trắng chữ đen (Kiểu thẻ hiện đại)</option>
-              <option value="chu_lon_tiktok">Chữ lớn TikTok / Shorts (To rõ • Viền đậm)</option>
-            </select>
-            <div class="sub-preview-stage">
-              <span id="subPreviewText" class="sub-preview-text sub-style-mac_dinh">Mẫu phụ đề tiếng Việt hiển thị trên video</span>
+            <div class="toggle-item" style="background:#131a2a;">
+              <div>
+                <span>Bộ nén giới hạn chống rè (Anti-Clipping)</span>
+                <small>Giữ âm thanh trong trẻo khi đẩy âm lượng trên 200%</small>
+              </div>
+              <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
             </div>
           </div>
         </div>
       </div>
 
-      <button type="button" class="btn-primary" id="btnStart" style="border-radius: 9999px; padding: 13px;" onclick="startProcessing()">Bắt đầu xử lý video</button>
+      <div class="action-pills">
+        <button type="button" class="btn-primary btn-pill" onclick="startProcessing()">🚀 Bắt đầu Dịch & Lồng tiếng</button>
+      </div>
     </div>
 
     <div class="card section4-card" id="section4Card">
@@ -2047,6 +2112,75 @@
       }
     }
 
+    function openAiModelsDetail() {
+      openDrawer("settings");
+      setTimeout(() => {
+        const box = document.getElementById("aiModelsDetailBox");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 180);
+    }
+
+    function updateAiModelsUI(info) {
+      if (!info) return;
+      const readyCnt = Number(info.ready_count || 0);
+      const totalCnt = Number(info.total_count || 4);
+      const cacheMb = Number(info.cache_size_mb || 0).toFixed(1);
+      const cacheLoc = info.cache_location || "Colab";
+
+      const badge = document.getElementById("aiModelsCountBadge");
+      const sub = document.getElementById("aiModelsCacheSub");
+      const listEl = document.getElementById("aiModelsListContainer");
+      const quickChip = document.getElementById("aiModelsQuickChip");
+
+      if (badge) {
+        badge.textContent = `${readyCnt}/${totalCnt} Sẵn sàng (${cacheMb} MB)`;
+        badge.style.color = readyCnt >= totalCnt ? "#34d399" : "#fbbf24";
+      }
+      if (sub) {
+        sub.textContent = `Kho lưu đệm: ${cacheLoc} • Đã tải ${cacheMb} MB trên ổ đĩa.`;
+      }
+      if (quickChip) {
+        quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt} Sẵn sàng`;
+        quickChip.className = readyCnt >= totalCnt ? "status-chip active-guard" : "status-chip";
+      }
+      if (listEl && Array.isArray(info.models)) {
+        listEl.innerHTML = info.models.map(m => {
+          const isOk = m.status === "ready";
+          const isWarn = m.status === "fallback";
+          const pillCls = isOk ? "amp-ready" : (isWarn ? "amp-warn" : "amp-err");
+          const pillTxt = isOk ? `✓ Xong (${m.size})` : (isWarn ? "⚡ Dự phòng" : "🔴 Lỗi");
+          return `
+            <div class="ai-model-row">
+              <div class="ai-model-info">
+                <div class="ai-model-name">${escapeHtml(m.name)}</div>
+                <div class="ai-model-meta">${escapeHtml(m.role)} • ${escapeHtml(m.device)} • ${escapeHtml(m.source)} (${m.load_sec}s)</div>
+              </div>
+              <span class="ai-model-pill ${pillCls}">${escapeHtml(pillTxt)}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function refreshAiModelsInfo(showAlert = false) {
+      const url = getBaseUrl();
+      if (!url) {
+        if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy dán Token Colab trước để xem chi tiết tải AI.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/api/ai_models?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const info = await res.json();
+        updateAiModelsUI(info);
+        if (showAlert) {
+          showNoticeToast("🧠 Chi tiết tải AI", `Đã nạp ${info.ready_count}/${info.total_count} mô hình AI (${info.cache_size_mb} MB).`, "ok");
+        }
+      } catch (e) {
+        if (showAlert) showNoticeToast("🔴 Chưa lấy được chi tiết AI", "Hãy cập nhật lại code Server Colab mới nhất rồi chạy lại.", "err");
+      }
+    }
+
     async function refreshDriveStorage(showAlert = false) {
       const url = getBaseUrl();
       if (!url) {
@@ -2443,6 +2577,7 @@
       if (antiSleepTimer) { clearInterval(antiSleepTimer); antiSleepTimer = null; }
       disableBackgroundKeepAliveIfIdle(true);
     }
+
     function setTokenStatusUI(state, text, isHtml = false) {
       const box = document.getElementById("tokenStatusBox");
       if (!box) return;
@@ -2576,6 +2711,8 @@
             const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
             setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).${extraResume}`);
             if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
+            if (data.ai_models) updateAiModelsUI(data.ai_models);
+            else refreshAiModelsInfo(false);
             if (antiSleepEnabled) sendAntiSleepPing(false);
             await syncJobsFromServer(false);
             if (isManual && pausedCnt > 0) {
