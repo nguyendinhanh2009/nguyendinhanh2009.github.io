@@ -3197,10 +3197,76 @@
           }
         };
         xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText || "" });
-        xhr.onerror = () => reject(new Error("Mất kết nối mạng hoặc Cloudflare đang chặn gói tin"));
+        xhr.onerror = () => reject(new Error("Mất kết nối mạng hoặc đường hầm tạm ngắt"));
         xhr.ontimeout = () => reject(new Error("Quá thời gian phản hồi từ Colab"));
         xhr.send(formData);
       });
+    }
+
+    async function postSimpleJsonWithRetry(endpointUrl, payloadObj, retries = 3) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(endpointUrl, {
+            method: "POST",
+            mode: "cors",
+            cache: "no-store",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(payloadObj)
+          });
+          const text = await res.text().catch(() => "");
+          return { status: res.status, text };
+        } catch (err) {
+          lastErr = err;
+          if (attempt < retries) {
+            await new Promise(r => setTimeout(r, 1200 * attempt));
+          }
+        }
+      }
+      throw new Error(lastErr ? lastErr.message : "Không thể gửi lệnh tới Colab");
+    }
+
+    async function uploadBlobInChunks(baseUrl, jobId, fileBlob, targetName, onProgress = null) {
+      const CHUNK_SIZE = 4 * 1024 * 1024;
+      const totalSize = fileBlob.size;
+      const totalChunks = Math.max(1, Math.ceil(totalSize / CHUNK_SIZE));
+
+      for (let i = 0; i < totalChunks; i++) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(totalSize, start + CHUNK_SIZE);
+        const sliceBlob = fileBlob.slice(start, end);
+
+        let uploadedOk = false;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const fd = new FormData();
+            fd.append("job_id", jobId);
+            fd.append("target_name", targetName);
+            fd.append("chunk_index", String(i));
+            fd.append("total_chunks", String(totalChunks));
+            fd.append("chunk", sliceBlob, `${targetName}.part${i}`);
+
+            const resp = await sendFormWithXHR(`${baseUrl}/api/upload_chunk`, fd, (chunkPct) => {
+              if (onProgress) {
+                const overall = Math.min(100, Math.round(((i + chunkPct / 100) / totalChunks) * 100));
+                onProgress(overall);
+              }
+            });
+            if (resp.status >= 200 && resp.status < 300) {
+              uploadedOk = true;
+              break;
+            }
+            lastErr = new Error(`Mã lỗi ${resp.status}`);
+          } catch (e) {
+            lastErr = e;
+          }
+          if (attempt < 3) await new Promise(r => setTimeout(r, 1200 * attempt));
+        }
+        if (!uploadedOk) {
+          throw lastErr || new Error(`Lỗi tải mảnh ${i + 1}/${totalChunks}`);
+        }
+      }
     }
 
     async function resumeJobById(jobId) {
@@ -3247,35 +3313,29 @@
       });
       showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title);
 
-      const buildForm = (fileToAttach = null, cpZipToAttach = null) => {
-        const fd = new FormData();
-        fd.append("job_id", jobId);
-        fd.append("orig_filename", job.file_name || `${jobId}.mp4`);
-        fd.append("src_lang", srcLang);
-        fd.append("tgt_lang", tgtLang);
-        fd.append("dubbing", String(dubbing));
-        fd.append("voice_mode", voiceMode);
-        if (customVoiceObj) fd.append("custom_voice", JSON.stringify(customVoiceObj));
-        fd.append("dub_volume", String(dubVolume));
-        fd.append("orig_volume", String(origVolume));
-        fd.append("anti_clipping", String(antiClip));
-        fd.append("erase_mode", eraseMode);
-        fd.append("erase_text", String(eraseMode !== "tat"));
-        fd.append("burn_sub", String(burnSub));
-        fd.append("sub_style", subStyle);
-        fd.append("logo_boxes", JSON.stringify(boxes));
-        fd.append("ai_provider", aiProvider);
-        fd.append("gemini_keys_csv", geminiKeysList.join(","));
-        fd.append("groq_keys_csv", groqKeysList.join(","));
-        fd.append("gemini_api_key", geminiKeysList[0] || "");
-        fd.append("groq_api_key", groqKeysList[0] || "");
-        if (fileToAttach) fd.append("file", fileToAttach);
-        if (cpZipToAttach) fd.append("checkpoint_zip", cpZipToAttach, `cp_${jobId}.zip`);
-        return fd;
+      const jsonPayload = {
+        job_id: jobId,
+        orig_filename: job.file_name || `${jobId}.mp4`,
+        src_lang: srcLang,
+        tgt_lang: tgtLang,
+        dubbing: Boolean(dubbing),
+        voice_mode: voiceMode,
+        custom_voice: customVoiceObj,
+        dub_volume: Number(dubVolume),
+        orig_volume: Number(origVolume),
+        anti_clipping: Boolean(antiClip),
+        erase_mode: eraseMode,
+        erase_text: eraseMode !== "tat",
+        burn_sub: Boolean(burnSub),
+        sub_style: subStyle,
+        logo_boxes: boxes,
+        ai_provider: aiProvider,
+        gemini_keys_csv: geminiKeysList.join(","),
+        groq_keys_csv: groqKeysList.join(",")
       };
 
       try {
-        const resp = await sendFormWithXHR(`${url}/api/resume`, buildForm(null, null));
+        const resp = await postSimpleJsonWithRetry(`${url}/api/resume`, jsonPayload, 3);
         if (resp.status >= 200 && resp.status < 300) {
           const data = JSON.parse(resp.text || "{}");
           const newPct = data.resumed_from || resumeStartPct;
@@ -3309,25 +3369,26 @@
             return;
           }
 
-          const transferLabel = localCpZip
-            ? "Đang chuyển video gốc + gói điểm dừng sang tài khoản mới..."
-            : "Đang chuyển video gốc sang tài khoản mới để chạy tiếp...";
-          showCircularProgress(5, job.file_name, transferLabel, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
-
-          const upResp = await sendFormWithXHR(`${url}/api/resume`, buildForm(localSrc, localCpZip), (upPct) => {
-            const msg = `Đang nạp dữ liệu sang tài khoản mới (${upPct}%)...`;
-            const barPct = Math.max(1, Math.min(15, Math.round(upPct * 0.15)));
+          showCircularProgress(5, job.file_name, "Đang chia mảnh chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
+          await uploadBlobInChunks(url, jobId, localSrc, "orig.mp4", (upPct) => {
+            const msg = `Đang nạp video sang tài khoản mới (${upPct}%)...`;
+            const barPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
             upsertJob({ job_id: jobId, status: "uploading", progress: barPct, message: msg });
             if (focusedJobId === jobId) showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
           });
 
-          if (upResp.status >= 200 && upResp.status < 300) {
+          if (localCpZip) {
+            await uploadBlobInChunks(url, jobId, localCpZip, "uploaded_cp.zip");
+          }
+
+          const finalResp = await postSimpleJsonWithRetry(`${url}/api/resume`, jsonPayload, 3);
+          if (finalResp.status >= 200 && finalResp.status < 300) {
             upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong điểm dừng! Đang chạy tiếp từ ${resumeStartPct}%...` });
             ensureBackgroundPoller();
             showNoticeToast("▶ Đã chuyển tài khoản thành công!", "Đang chạy tiếp từ nấc đang dở.", "ok");
             return;
           }
-          throw new Error(`Server trả về mã ${upResp.status}`);
+          throw new Error(`Server trả về mã ${finalResp.status}`);
         }
 
         let serverErr = `Mã lỗi ${resp.status}`;
@@ -3763,6 +3824,47 @@
 
       showCircularProgress(1, origFileName, "Đang tải video lên máy chủ (0%)...", 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
+
+      if (selectedFile.size > 12 * 1024 * 1024) {
+        try {
+          await uploadBlobInChunks(url, clientJobId, selectedFile, "orig.mp4", (uploadPct) => {
+            const barPct = Math.max(1, Math.min(15, Math.round(uploadPct * 0.15)));
+            const msg = uploadPct < 100 ? `Đang tải video lên Colab (${uploadPct}%)...` : "Đã tải xong 100%, Colab bắt đầu tách tiếng...";
+            upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, message: msg });
+            if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
+          });
+          const startResp = await postSimpleJsonWithRetry(`${url}/api/process`, {
+            client_job_id: clientJobId,
+            orig_filename: origFileName,
+            src_lang: srcLang,
+            tgt_lang: tgtLang,
+            dubbing: Boolean(dubbing),
+            voice_mode: voiceMode,
+            custom_voice: customVoiceObj,
+            dub_volume: Number(dubVolume),
+            orig_volume: Number(origVolume),
+            anti_clipping: Boolean(antiClip),
+            erase_mode: eraseMode,
+            erase_text: eraseMode !== "tat",
+            burn_sub: Boolean(burnSub),
+            sub_style: subStyle,
+            logo_boxes: logoBoxes,
+            ai_provider: aiProvider,
+            gemini_keys_csv: geminiKeysList.join(","),
+            groq_keys_csv: groqKeysList.join(",")
+          }, 3);
+          if (startResp.status >= 200 && startResp.status < 300) {
+            upsertJob({ job_id: clientJobId, status: "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
+            ensureBackgroundPoller();
+          } else {
+            throw new Error(`Mã lỗi ${startResp.status}`);
+          }
+        } catch (upErr) {
+          upsertJob({ job_id: clientJobId, status: "paused", message: `Lỗi tải lên (${upErr.message}) — Bấm Tiếp tục để thử lại!` });
+          if (focusedJobId === clientJobId) showCircularProgress(1, origFileName, `Lỗi tải lên (${upErr.message}) — Bấm Tiếp tục để thử lại!`, 1, "Nấc 1/7 • Tạm dừng");
+        }
+        return;
+      }
 
       const formData = new FormData();
       formData.append("file", selectedFile);
