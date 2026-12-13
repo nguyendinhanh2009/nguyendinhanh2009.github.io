@@ -3235,7 +3235,7 @@
 
       if (focusedJobId === jobId) {
         const updatedJob = jobHistory.find(j => j.job_id === jobId);
-        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title);
+        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title, job.step_percent);
         updateRingControlButtons(updatedJob);
       }
       showNoticeToast("⏸ Đã tạm dừng video", "Các nấc xong trước đó được giữ nguyên. Bấm Tiếp tục sẽ chạy lại từ đầu nấc đang dở.", "warn");
@@ -3260,19 +3260,6 @@
         xhr.ontimeout = () => reject(new Error("Quá thời gian phản hồi từ Colab"));
         xhr.send(formData);
       });
-    }
-
-    function buildFormDataFromPayload(payloadObj) {
-      const fd = new FormData();
-      Object.entries(payloadObj || {}).forEach(([k, v]) => {
-        if (v === undefined || v === null) return;
-        if (typeof v === "object") {
-          fd.append(k, JSON.stringify(v));
-        } else {
-          fd.append(k, String(v));
-        }
-      });
-      return fd;
     }
 
     function encodeUtf8ToBase64Url(str) {
@@ -3369,7 +3356,9 @@
             if (res.ok) {
               completedSlices++;
               if (onProgress) {
-                onProgress(Math.min(100, Math.round((completedSlices / totalSlices) * 100)));
+                const pct = Math.min(100, Math.round((completedSlices / totalSlices) * 100));
+                const sentBytes = Math.min(totalSize, completedSlices * SUB_SIZE);
+                onProgress(pct, sentBytes, totalSize);
               }
               return;
             }
@@ -3430,8 +3419,9 @@
 
             const resp = await sendFormWithXHR(`${baseUrl}/api/upload_chunk`, fd, (chunkPct) => {
               if (onProgress) {
-                const overall = Math.min(100, Math.round(((i + chunkPct / 100) / totalChunks) * 100));
-                onProgress(overall);
+                const loadedBytes = Math.min(totalSize, start + Math.round((end - start) * (chunkPct / 100)));
+                const overall = Math.min(100, Math.round((loadedBytes / Math.max(1, totalSize)) * 100));
+                onProgress(overall, loadedBytes, totalSize);
               }
             });
             if (resp.status >= 200 && resp.status < 300) {
@@ -3496,7 +3486,7 @@
         progress: resumeStartPct,
         message: "Đang kết nối lại Token Colab..."
       });
-      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title);
+      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title, job.step_percent);
 
       const jsonPayload = {
         job_id: jobId,
@@ -3554,12 +3544,15 @@
             return;
           }
 
-          showCircularProgress(5, job.file_name, "Đang chia mảnh chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
-          await uploadBlobInChunks(url, jobId, localSrc, "orig.mp4", (upPct) => {
-            const msg = `Đang nạp video sang tài khoản mới (${upPct}%)...`;
+          showCircularProgress(5, job.file_name, "Đang chia mảnh chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", 5);
+          await uploadBlobInChunks(url, jobId, localSrc, "orig.mp4", (upPct, sentB, totB) => {
+            const sentMb = (sentB / (1024 * 1024)).toFixed(1);
+            const totMb = (totB / (1024 * 1024)).toFixed(1);
+            const msg = `Đang nạp video sang tài khoản mới: ${sentMb}/${totMb} MB (${upPct}%)...`;
             const barPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
-            upsertJob({ job_id: jobId, status: "uploading", progress: barPct, message: msg });
-            if (focusedJobId === jobId) showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới");
+            const st1Pct = Math.round(upPct * 0.72);
+            upsertJob({ job_id: jobId, status: "uploading", progress: barPct, step_percent: st1Pct, message: msg });
+            if (focusedJobId === jobId) showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", st1Pct);
           });
 
           if (localCpZip) {
@@ -3595,7 +3588,7 @@
           message: errMsg
         });
         if (focusedJobId === jobId) {
-          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title);
+          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title, job.step_percent);
           updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
         }
         showNoticeToast("🔴 Chưa tiếp tục được", err.message, "err", 6000);
@@ -3639,7 +3632,7 @@
 
     function ensureBackgroundPoller() {
       if (backgroundPoller) return;
-      backgroundPoller = setInterval(pollAllActiveJobs, 1000);
+      backgroundPoller = setInterval(pollAllActiveJobs, 900);
     }
 
     async function handlePollFailure(url, job, statusCode = 0) {
@@ -3660,7 +3653,7 @@
           const pMsg = `⚠️ Phiên Colab mới chưa có tác vụ này (${job.progress || 15}%) — Bấm Tiếp tục để chạy nốt!`;
           upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
           if (focusedJobId === job.job_id) {
-            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
+            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent);
           }
           showNoticeToast("⚠️ Cần đồng bộ tác vụ", "Colab vừa khởi động lại. Bấm 'Tiếp tục trên Token mới' để chạy nốt!", "warn", 6000);
         }
@@ -3675,7 +3668,7 @@
       const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
       upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
       if (focusedJobId === job.job_id) {
-        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title);
+        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent);
       }
       showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
     }
@@ -3734,7 +3727,7 @@
           } else if (data.status === "completed") {
             upsertJob({
               job_id: job.job_id, status: "completed", progress: 100,
-              step_index: 7, step_title: "Hoàn tất 7/7 nấc",
+              step_index: 7, step_percent: 100, step_title: "Hoàn tất 7/7 nấc",
               message: "Hoàn tất!", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || []
             });
@@ -3779,6 +3772,7 @@
             status: sj.status,
             progress: pct,
             step_index: sj.step_index || inferStepIndex(pct),
+            step_percent: sj.step_percent ?? (existing && existing.step_percent) ?? null,
             step_title: sj.step_title || "",
             message: sj.message || "",
             ai_engine: sj.ai_engine || (existing && existing.ai_engine) || "",
@@ -3790,7 +3784,7 @@
         const running = jobHistory.find(j => isActiveStatus(j.status) || j.status === "paused");
         if (running && !focusedJobId) {
           focusedJobId = running.job_id;
-          showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title);
+          showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title, running.step_percent);
         }
         ensureBackgroundPoller();
         if (showToast) showNoticeToast("✅ Đã đồng bộ", `Đã đồng bộ ${serverJobs.length} tác vụ từ Colab!`, "ok");
@@ -3997,6 +3991,7 @@
       const dubbing = document.getElementById("optDubbing").checked;
       const burnSub = document.getElementById("optBurnSub").checked;
       const origFileName = selectedFile.name;
+      const totalFileMb = (selectedFile.size / (1024 * 1024)).toFixed(1);
 
       saveSourceFileToDB(clientJobId, selectedFile);
 
@@ -4006,21 +4001,26 @@
         job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
         dubbing, voice_mode: voiceMode, custom_voice: customVoiceObj, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
         erase_mode: eraseMode, burn_sub: burnSub, sub_style: subStyle, logo_boxes: logoBoxes,
-        status: "uploading", progress: 1, step_index: 1,
+        status: "uploading", progress: 1, step_index: 1, step_percent: 2,
         step_title: "Nấc 1/7 • Tải lên & Tách âm thanh",
-        message: "Đang tải video lên máy chủ (0%)...",
+        message: `Đang tải video lên Colab: 0.0 / ${totalFileMb} MB (0%)...`,
         created_at: formatNow(), api_url: url, segments: []
       });
 
-      showCircularProgress(1, origFileName, "Đang tải video lên máy chủ (0%)...", 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
+      showCircularProgress(1, origFileName, `Đang tải video lên Colab: 0.0 / ${totalFileMb} MB (0%)...`, 1, "Nấc 1/7 • Tải lên & Tách âm thanh", 2);
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
 
       try {
-        await uploadBlobInChunks(url, clientJobId, selectedFile, "orig.mp4", (uploadPct) => {
+        await uploadBlobInChunks(url, clientJobId, selectedFile, "orig.mp4", (uploadPct, sentBytes, totBytes) => {
+          const sentMb = (sentBytes / (1024 * 1024)).toFixed(1);
+          const totMb = (totBytes / (1024 * 1024)).toFixed(1);
           const barPct = Math.max(1, Math.min(15, Math.round(uploadPct * 0.15)));
-          const msg = uploadPct < 100 ? `Đang tải video lên Colab (${uploadPct}%)...` : "Đã tải xong 100%, Colab bắt đầu tách tiếng...";
-          upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, message: msg });
-          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
+          const st1Pct = Math.max(2, Math.round(uploadPct * 0.74));
+          const msg = uploadPct < 100
+            ? `Đang tải video lên Colab: ${sentMb} / ${totMb} MB (${uploadPct}%)...`
+            : `Đã tải xong ${totMb} MB (100%), Colab bắt đầu tách âm thanh...`;
+          upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, step_percent: st1Pct, message: msg });
+          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh", st1Pct);
         });
         const startResp = await postSimpleJsonWithRetry(`${url}/api/process`, {
           client_job_id: clientJobId,
@@ -4043,7 +4043,7 @@
           groq_keys_csv: groqKeysList.join(",")
         }, 3);
         if (startResp.status >= 200 && startResp.status < 300) {
-          upsertJob({ job_id: clientJobId, status: "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
+          upsertJob({ job_id: clientJobId, status: "processing", progress: 15, step_index: 1, step_percent: 75, message: "Colab đã nhận video, đang tách âm thanh gốc..." });
           ensureBackgroundPoller();
         } else {
           throw new Error(`Mã lỗi ${startResp.status}`);
@@ -4119,7 +4119,7 @@
     }
 
     async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "") {
-      showCircularProgress(99, origName, "Đang tải video thành phẩm về máy...", 7, "Nấc 7/7 • Hoàn tất & Nạp video");
+      showCircularProgress(99, origName, "Đang xuất & tải video thành phẩm về máy (94%)...", 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", 94);
       cachedVideoBlob = null;
       cachedSrtBlob = null;
       activeVideoDirectUrl = "";
@@ -4138,18 +4138,20 @@
       if (localMedia && localMedia.videoBlob && localMedia.videoBlob.size > 1000) {
         cachedVideoBlob = localMedia.videoBlob;
         cachedSrtBlob = localMedia.srtBlob || null;
+        showCircularProgress(100, origName, "Đã nạp video từ bộ nhớ máy (100%)!", 7, "Nấc 7/7 • Hoàn tất 100%", 100);
       } else if (videoApiUrl) {
         cachedVideoBlob = await fetchVideoBlobWithRetry(videoApiUrl, 2, (loaded, total) => {
           const loadedMb = (loaded / (1024 * 1024)).toFixed(1);
           if (total > 0) {
             const totalMb = (total / (1024 * 1024)).toFixed(1);
             const dlPct = Math.min(100, Math.round((loaded / total) * 100));
-            const detailMsg = `Đang tải video thành phẩm về máy: ${loadedMb} / ${totalMb} MB (${dlPct}%)...`;
-            document.getElementById("ringStatusMsg").textContent = detailMsg;
+            const st7Pct = 94 + Math.round((dlPct / 100) * 6);
+            const detailMsg = `Đang tải video MP4 về máy: ${loadedMb} / ${totalMb} MB (${dlPct}%)...`;
+            showCircularProgress(99, origName, detailMsg, 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", st7Pct);
             saveBtn.textContent = `⏳ Đang tải ${dlPct}% (${loadedMb}MB)`;
           } else {
-            const detailMsg = `Đang tải video thành phẩm về máy: ${loadedMb} MB...`;
-            document.getElementById("ringStatusMsg").textContent = detailMsg;
+            const detailMsg = `Đang tải video MP4 về máy: ${loadedMb} MB...`;
+            showCircularProgress(99, origName, detailMsg, 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", 97);
             saveBtn.textContent = `⏳ Đang tải ${loadedMb} MB`;
           }
         });
