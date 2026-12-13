@@ -1906,12 +1906,17 @@
     async function saveSourceFileToDB(jobId, fileObj) {
       if (!fileObj) return;
       try {
+        let storableBlob = fileObj;
+        if (fileObj.size <= 160 * 1024 * 1024 && typeof fileObj.arrayBuffer === "function") {
+          const buf = await fileObj.arrayBuffer();
+          storableBlob = new Blob([buf], { type: fileObj.type || "video/mp4" });
+        }
         const db = await openMediaDB();
         await new Promise((resolve) => {
           const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
           tx.objectStore(MEDIA_STORE_NAME).put({
             job_id: "src_" + jobId,
-            sourceFile: fileObj,
+            sourceFile: storableBlob,
             fileName: fileObj.name || `${jobId}.mp4`,
             savedAt: Date.now()
           });
@@ -3264,24 +3269,34 @@
     }
 
     async function uploadBlobInChunks(baseUrl, jobId, fileBlob, targetName, onProgress = null) {
-      const CHUNK_SIZE = 4 * 1024 * 1024;
+      const CHUNK_SIZE = 1 * 1024 * 1024;
       const totalSize = fileBlob.size;
       const totalChunks = Math.max(1, Math.ceil(totalSize / CHUNK_SIZE));
 
       for (let i = 0; i < totalChunks; i++) {
+        const curJob = jobHistory.find(j => j.job_id === jobId);
+        if (curJob && curJob.status === "paused") {
+          throw new Error("PAUSED_BY_USER");
+        }
+
         const start = i * CHUNK_SIZE;
         const end = Math.min(totalSize, start + CHUNK_SIZE);
-        const sliceBlob = fileBlob.slice(start, end);
+        let sliceBlob = fileBlob.slice(start, end);
+        if (typeof sliceBlob.arrayBuffer === "function") {
+          const ab = await sliceBlob.arrayBuffer();
+          sliceBlob = new Blob([ab], { type: "application/octet-stream" });
+        }
 
         let uploadedOk = false;
         let lastErr = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
+        for (let attempt = 1; attempt <= 5; attempt++) {
           try {
             const fd = new FormData();
             fd.append("job_id", jobId);
             fd.append("target_name", targetName);
             fd.append("chunk_index", String(i));
             fd.append("total_chunks", String(totalChunks));
+            fd.append("offset", String(start));
             fd.append("chunk", sliceBlob, `${targetName}.part${i}`);
 
             const resp = await sendFormWithXHR(`${baseUrl}/api/upload_chunk`, fd, (chunkPct) => {
@@ -3298,7 +3313,7 @@
           } catch (e) {
             lastErr = e;
           }
-          if (attempt < 3) await new Promise(r => setTimeout(r, 1200 * attempt));
+          if (attempt < 5) await new Promise(r => setTimeout(r, 900 * attempt));
         }
         if (!uploadedOk) {
           throw lastErr || new Error(`Lỗi tải mảnh ${i + 1}/${totalChunks}`);
@@ -3867,181 +3882,108 @@
       showCircularProgress(1, origFileName, "Đang tải video lên máy chủ (0%)...", 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
 
-      if (selectedFile.size > 12 * 1024 * 1024) {
-        try {
-          await uploadBlobInChunks(url, clientJobId, selectedFile, "orig.mp4", (uploadPct) => {
-            const barPct = Math.max(1, Math.min(15, Math.round(uploadPct * 0.15)));
-            const msg = uploadPct < 100 ? `Đang tải video lên Colab (${uploadPct}%)...` : "Đã tải xong 100%, Colab bắt đầu tách tiếng...";
-            upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, message: msg });
-            if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
-          });
-          const startResp = await postSimpleJsonWithRetry(`${url}/api/process`, {
-            client_job_id: clientJobId,
-            orig_filename: origFileName,
-            src_lang: srcLang,
-            tgt_lang: tgtLang,
-            dubbing: Boolean(dubbing),
-            voice_mode: voiceMode,
-            custom_voice: customVoiceObj,
-            dub_volume: Number(dubVolume),
-            orig_volume: Number(origVolume),
-            anti_clipping: Boolean(antiClip),
-            erase_mode: eraseMode,
-            erase_text: eraseMode !== "tat",
-            burn_sub: Boolean(burnSub),
-            sub_style: subStyle,
-            logo_boxes: logoBoxes,
-            ai_provider: aiProvider,
-            gemini_keys_csv: geminiKeysList.join(","),
-            groq_keys_csv: groqKeysList.join(",")
-          }, 3);
-          if (startResp.status >= 200 && startResp.status < 300) {
-            upsertJob({ job_id: clientJobId, status: "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
-            ensureBackgroundPoller();
-          } else {
-            throw new Error(`Mã lỗi ${startResp.status}`);
-          }
-        } catch (upErr) {
-          upsertJob({ job_id: clientJobId, status: "paused", message: `Lỗi tải lên (${upErr.message}) — Bấm Tiếp tục để thử lại!` });
-          if (focusedJobId === clientJobId) showCircularProgress(1, origFileName, `Lỗi tải lên (${upErr.message}) — Bấm Tiếp tục để thử lại!`, 1, "Nấc 1/7 • Tạm dừng");
-        }
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("client_job_id", clientJobId);
-      formData.append("orig_filename", origFileName);
-      formData.append("src_lang", srcLang);
-      formData.append("tgt_lang", tgtLang);
-      formData.append("dubbing", String(dubbing));
-      formData.append("voice_mode", voiceMode);
-      if (customVoiceObj) formData.append("custom_voice", JSON.stringify(customVoiceObj));
-      formData.append("dub_volume", String(dubVolume));
-      formData.append("orig_volume", String(origVolume));
-      formData.append("anti_clipping", String(antiClip));
-      formData.append("erase_mode", eraseMode);
-      formData.append("erase_text", String(eraseMode !== "tat"));
-      formData.append("burn_sub", String(burnSub));
-      formData.append("sub_style", subStyle);
-      formData.append("logo_boxes", JSON.stringify(logoBoxes));
-      formData.append("ai_provider", aiProvider);
-      formData.append("gemini_keys_csv", geminiKeysList.join(","));
-      formData.append("groq_keys_csv", groqKeysList.join(","));
-      formData.append("gemini_api_key", geminiKeysList[0] || "");
-      formData.append("groq_api_key", groqKeysList[0] || "");
-
-      const xhr = new XMLHttpRequest();
-      activeUploadXhrs[clientJobId] = xhr;
-      xhr.open("POST", `${url}/api/process`, true);
-      xhr.timeout = 300000;
-
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) {
-          const uploadPct = Math.round((e.loaded / e.total) * 100);
+      try {
+        await uploadBlobInChunks(url, clientJobId, selectedFile, "orig.mp4", (uploadPct) => {
           const barPct = Math.max(1, Math.min(15, Math.round(uploadPct * 0.15)));
           const msg = uploadPct < 100 ? `Đang tải video lên Colab (${uploadPct}%)...` : "Đã tải xong 100%, Colab bắt đầu tách tiếng...";
           upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, message: msg });
           if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh");
-        }
-      };
-
-      xhr.onload = () => {
-        delete activeUploadXhrs[clientJobId];
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            const data = JSON.parse(xhr.responseText);
-            const serverJobId = data.job_id || clientJobId;
-            upsertJob({ job_id: serverJobId, status: data.status || "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
-            ensureBackgroundPoller();
-          } catch (err) {
-            upsertJob({ job_id: clientJobId, status: "paused", message: err.message });
-          }
+        });
+        const startResp = await postSimpleJsonWithRetry(`${url}/api/process`, {
+          client_job_id: clientJobId,
+          orig_filename: origFileName,
+          src_lang: srcLang,
+          tgt_lang: tgtLang,
+          dubbing: Boolean(dubbing),
+          voice_mode: voiceMode,
+          custom_voice: customVoiceObj,
+          dub_volume: Number(dubVolume),
+          orig_volume: Number(origVolume),
+          anti_clipping: Boolean(antiClip),
+          erase_mode: eraseMode,
+          erase_text: eraseMode !== "tat",
+          burn_sub: Boolean(burnSub),
+          sub_style: subStyle,
+          logo_boxes: logoBoxes,
+          ai_provider: aiProvider,
+          gemini_keys_csv: geminiKeysList.join(","),
+          groq_keys_csv: groqKeysList.join(",")
+        }, 3);
+        if (startResp.status >= 200 && startResp.status < 300) {
+          upsertJob({ job_id: clientJobId, status: "processing", progress: 15, step_index: 1, message: "Colab đã nhận video, đang tách âm thanh..." });
+          ensureBackgroundPoller();
         } else {
-          const pMsg = `Server báo lỗi mã ${xhr.status} — Kiểm tra Token Colab mới rồi bấm Tiếp tục!`;
-          upsertJob({ job_id: clientJobId, status: "paused", message: pMsg });
-          if (focusedJobId === clientJobId) {
-            showCircularProgress(1, origFileName, pMsg, 1, "Nấc 1/7 • Tạm dừng");
-            showNoticeToast("🔴 Lỗi Server Colab", `Server Colab không phản hồi (Mã ${xhr.status}).`, "err");
-          }
+          throw new Error(`Mã lỗi ${startResp.status}`);
         }
-      };
-
-      xhr.onerror = () => {
-        delete activeUploadXhrs[clientJobId];
-        const curJob = jobHistory.find(j => j.job_id === clientJobId);
-        if (curJob && curJob.status === "paused") return;
-        upsertJob({ job_id: clientJobId, status: "paused", message: "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!" });
-        if (focusedJobId === clientJobId) {
-          showCircularProgress(1, origFileName, "Mất kết nối khi tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!", 1, "Nấc 1/7 • Tạm dừng");
-        }
+      } catch (upErr) {
+        if (upErr && upErr.message === "PAUSED_BY_USER") return;
+        const pMsg = `Lỗi tải lên (${upErr.message}) — Bấm Tiếp tục để thử lại!`;
+        upsertJob({ job_id: clientJobId, status: "paused", message: pMsg });
+        if (focusedJobId === clientJobId) showCircularProgress(1, origFileName, pMsg, 1, "Nấc 1/7 • Tạm dừng");
         disableBackgroundKeepAliveIfIdle();
-      };
-
-      xhr.ontimeout = () => {
-        delete activeUploadXhrs[clientJobId];
-        upsertJob({ job_id: clientJobId, status: "paused", message: "Hết thời gian tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!" });
-        if (focusedJobId === clientJobId) {
-          showCircularProgress(1, origFileName, "Hết thời gian tải lên — Nhập Token Colab mới rồi bấm Tiếp tục!", 1, "Nấc 1/7 • Tạm dừng");
-        }
-        disableBackgroundKeepAliveIfIdle();
-      };
-
-      xhr.send(formData);
+      }
     }
+
+    const CHAR_COLORS = ["#34d399", "#f472b6", "#fbbf24", "#60a5fa", "#a78bfa", "#fb923c", "#2dd4bf"];
 
     function setResultActionButtonsDisabled(disabled) {
-      const saveBtn = document.getElementById("saveLibraryBtn");
-      const dlBtn = document.getElementById("downloadVideoBtn");
-      if (saveBtn) saveBtn.disabled = disabled;
-      if (dlBtn) dlBtn.disabled = disabled;
+      ["saveLibraryBtn", "downloadVideoBtn", "downloadSrtBtn"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = !!disabled;
+      });
     }
 
-    async function fetchVideoBlobWithRetry(videoApiUrl, retries = 2, onProgress = null) {
-      for (let attempt = 0; attempt < retries; attempt++) {
-        try {
-          const res = await fetch(videoApiUrl, { cache: "no-store" });
-          if (res.ok) {
-            const totalBytes = Number(res.headers.get("content-length") || 0);
-            if (res.body && typeof res.body.getReader === "function") {
-              const reader = res.body.getReader();
-              const chunks = [];
-              let loadedBytes = 0;
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                if (value) {
-                  chunks.push(value);
-                  loadedBytes += value.byteLength;
-                  if (onProgress) onProgress(loadedBytes, totalBytes);
-                }
-              }
-              const blob = new Blob(chunks, { type: "video/mp4" });
-              if (blob.size > 1000) return blob;
-            } else {
-              const blob = await res.blob();
-              if (blob && blob.size > 1000) {
-                return new Blob([blob], { type: "video/mp4" });
-              }
-            }
-          }
-        } catch (e) {}
-        await new Promise(r => setTimeout(r, 800));
-      }
-      return null;
-    }
-
-    async function checkRemoteVideoAvailable(videoApiUrl) {
-      if (!videoApiUrl) return false;
+    async function checkRemoteVideoAvailable(videoUrl) {
+      if (!videoUrl) return false;
       try {
-        const res = await fetch(videoApiUrl, { method: "HEAD", cache: "no-store" });
-        return res.ok;
+        const headRes = await fetch(videoUrl, { method: "HEAD", cache: "no-store" });
+        if (headRes.ok) return true;
+      } catch (e) {}
+      try {
+        const rangeRes = await fetch(videoUrl, {
+          method: "GET",
+          headers: { Range: "bytes=0-1" },
+          cache: "no-store"
+        });
+        return rangeRes.ok || rangeRes.status === 206;
       } catch (e) {
         return false;
       }
     }
 
-    const CHAR_COLORS = ["#34d399", "#f472b6", "#fbbf24", "#60a5fa", "#a78bfa", "#fb923c", "#2dd4bf"];
+    async function fetchVideoBlobWithRetry(videoUrl, retries = 2, onProgress = null) {
+      if (!videoUrl) return null;
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(videoUrl, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const total = parseInt(res.headers.get("content-length") || "0", 10);
+          if (res.body && typeof res.body.getReader === "function") {
+            const reader = res.body.getReader();
+            const chunks = [];
+            let loaded = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) {
+                chunks.push(value);
+                loaded += value.byteLength;
+                if (onProgress) onProgress(loaded, total);
+              }
+            }
+            const blob = new Blob(chunks, { type: "video/mp4" });
+            if (blob.size > 1000) return blob;
+          } else {
+            const rawBlob = await res.blob();
+            const blob = new Blob([rawBlob], { type: "video/mp4" });
+            if (blob.size > 1000) return blob;
+          }
+        } catch (e) {
+          if (attempt < retries) await new Promise((r) => setTimeout(r, 1200 * attempt));
+        }
+      }
+      return null;
+    }
 
     async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "") {
       showCircularProgress(99, origName, "Đang tải video thành phẩm về máy...", 7, "Nấc 7/7 • Hoàn tất & Nạp video");
