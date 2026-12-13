@@ -1020,6 +1020,7 @@
     <div class="card">
       <div class="card-title">
         <span>1. Chọn Video & Khoanh Logo cần xóa</span>
+        <span id="selectedVideoMetaBadge" class="badge" style="display:none;">⏱ --:--</span>
       </div>
 
       <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="handleFileSelect(event)" />
@@ -1356,6 +1357,8 @@
     let historyFilter = "all";
     let focusedJobId = null;
     let selectedFile = null;
+    let selectedFileDurationSec = 0;
+    let selectedFileDurationStr = "";
     let logoBoxes = [];
     let drawMode = false;
     let isDrawing = false;
@@ -1386,6 +1389,17 @@
     let playingVoiceId = null;
     let selectedSubVoiceId = "fem_panda_fast";
     let customVoicesList = [];
+
+    function formatDurationClock(sec) {
+      const total = Math.max(0, Math.round(Number(sec) || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
 
     const VOICE_SUB_CATALOG = {
       single_auto: [
@@ -2970,6 +2984,7 @@
         const stCls = isDone ? "st-completed" : (isPaused ? "st-paused" : (isErr ? "st-error" : "st-processing"));
         const stText = isDone ? "Đã xong 100%" : (isPaused ? `Tạm dừng ${j.progress || 15}%` : (isErr ? "Lỗi / Ngắt" : `Đang chạy ${j.progress || 15}%`));
         const activeCls = j.job_id === focusedJobId ? "active-job" : "";
+        const durBadge = j.duration_str ? ` • ⏱ ${escapeHtml(j.duration_str)}` : "";
 
         let actionBtns = "";
         if (isDone) {
@@ -2997,7 +3012,7 @@
               <div class="hist-name">${escapeHtml(j.file_name || "Video")}</div>
               <span class="hist-status ${stCls}">${stText}</span>
             </div>
-            <div class="hist-meta">${escapeHtml(j.created_at || "")} • ${(j.src_lang || "AUTO").toUpperCase()} → ${(j.tgt_lang || "VI").toUpperCase()}${j.ai_engine ? " • " + escapeHtml(j.ai_engine) : ""}</div>
+            <div class="hist-meta">${escapeHtml(j.created_at || "")}${durBadge} • ${(j.src_lang || "AUTO").toUpperCase()} → ${(j.tgt_lang || "VI").toUpperCase()}${j.ai_engine ? " • " + escapeHtml(j.ai_engine) : ""}</div>
             ${!isDone ? `<div class="mini-bar"><div class="mini-fill" style="width:${j.progress || 10}%"></div></div>` : ""}
             <div style="font-size:0.75rem; color:${isErr ? "#f87171" : "#94a3b8"};">${escapeHtml(j.message || "")}</div>
             <div class="hist-actions">${actionBtns}</div>
@@ -3186,7 +3201,7 @@
         pauseBtn.style.display = "inline-flex";
         resumeBtn.style.display = "none";
         if (badgeEl) {
-          badgeEl.textContent = "Đang xử lý";
+          badgeEl.textContent = job.duration_str ? `Đang xử lý • ⏱ ${job.duration_str}` : "Đang xử lý";
           badgeEl.className = "badge";
         }
       }
@@ -3196,7 +3211,7 @@
       const job = jobHistory.find(j => j.job_id === jobId);
       if (!job) return;
       focusedJobId = jobId;
-      showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...", job.step_index, job.step_title, job.step_percent);
+      showCircularProgress(job.progress || 15, job.file_name, job.message || "Đang xử lý...", job.step_index, job.step_title, job.step_percent, job.duration_str);
       updateRingControlButtons(job);
       renderHistoryDrawer();
       closeDrawer();
@@ -3235,7 +3250,7 @@
 
       if (focusedJobId === jobId) {
         const updatedJob = jobHistory.find(j => j.job_id === jobId);
-        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title, job.step_percent);
+        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
         updateRingControlButtons(updatedJob);
       }
       showNoticeToast("⏸ Đã tạm dừng video", "Các nấc xong trước đó được giữ nguyên. Bấm Tiếp tục sẽ chạy lại từ đầu nấc đang dở.", "warn");
@@ -3486,7 +3501,7 @@
         progress: resumeStartPct,
         message: "Đang kết nối lại Token Colab..."
       });
-      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title, job.step_percent);
+      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title, job.step_percent, job.duration_str);
 
       const jsonPayload = {
         job_id: jobId,
@@ -3515,15 +3530,18 @@
           const data = JSON.parse(resp.text || "{}");
           const newPct = data.resumed_from || resumeStartPct;
           const nextSt = data.next_step || inferStepIndex(newPct);
+          const durStr = data.duration_str || job.duration_str || "";
           upsertJob({
             job_id: jobId,
             status: "processing",
             progress: newPct,
             step_index: nextSt,
+            duration_sec: data.duration_sec || job.duration_sec || 0,
+            duration_str: durStr,
             message: `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 từ đầu (${newPct}%)...`
           });
           if (focusedJobId === jobId) {
-            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 từ đầu (${newPct}%)...`, nextSt);
+            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 từ đầu (${newPct}%)...`, nextSt, "", null, durStr);
           }
           ensureBackgroundPoller();
           showNoticeToast("▶ Đang chạy tiếp!", `Bỏ qua các nấc đã xong, chạy lại Nấc ${nextSt}/7 từ đầu.`, "ok");
@@ -3544,7 +3562,7 @@
             return;
           }
 
-          showCircularProgress(5, job.file_name, "Đang chia mảnh chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", 5);
+          showCircularProgress(5, job.file_name, "Đang chia mảnh chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", 5, job.duration_str);
           await uploadBlobInChunks(url, jobId, localSrc, "orig.mp4", (upPct, sentB, totB) => {
             const sentMb = (sentB / (1024 * 1024)).toFixed(1);
             const totMb = (totB / (1024 * 1024)).toFixed(1);
@@ -3552,7 +3570,7 @@
             const barPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
             const st1Pct = Math.round(upPct * 0.72);
             upsertJob({ job_id: jobId, status: "uploading", progress: barPct, step_percent: st1Pct, message: msg });
-            if (focusedJobId === jobId) showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", st1Pct);
+            if (focusedJobId === jobId) showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", st1Pct, job.duration_str);
           });
 
           if (localCpZip) {
@@ -3588,7 +3606,7 @@
           message: errMsg
         });
         if (focusedJobId === jobId) {
-          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title, job.step_percent);
+          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
           updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
         }
         showNoticeToast("🔴 Chưa tiếp tục được", err.message, "err", 6000);
@@ -3605,10 +3623,10 @@
       closeDrawer();
       const url = getBaseUrl() || job.api_url || "";
       focusedJobId = jobId;
-      await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", true, job.ai_engine || "");
+      await finalizeResult(url, jobId, job.segments || [], job.file_name || "video_da_dich.mp4", true, job.ai_engine || "", job.duration_str || "");
     }
 
-    function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "", stepPercent = null) {
+    function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "", stepPercent = null, durationStr = "") {
       const sec4 = document.getElementById("section4Card");
       sec4.style.display = "flex";
       document.getElementById("circularProgressBox").style.display = "flex";
@@ -3618,7 +3636,9 @@
       const offset = RING_CIRCUMFERENCE - (clamped / 100) * RING_CIRCUMFERENCE;
       document.getElementById("ringFg").style.strokeDashoffset = offset;
       document.getElementById("ringPct").textContent = `${clamped}%`;
-      if (fileName) document.getElementById("ringFileName").textContent = fileName;
+      if (fileName) {
+        document.getElementById("ringFileName").textContent = durationStr ? `${fileName} (⏱ ${durationStr})` : fileName;
+      }
       const activeIdx = stepIndex || inferStepIndex(clamped);
       const stepObj = PIPELINE_STEPS.find(x => x.idx === activeIdx);
       const localPct = calcStepLocalPct(clamped, activeIdx, stepPercent);
@@ -3653,7 +3673,7 @@
           const pMsg = `⚠️ Phiên Colab mới chưa có tác vụ này (${job.progress || 15}%) — Bấm Tiếp tục để chạy nốt!`;
           upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
           if (focusedJobId === job.job_id) {
-            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent);
+            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
           }
           showNoticeToast("⚠️ Cần đồng bộ tác vụ", "Colab vừa khởi động lại. Bấm 'Tiếp tục trên Token mới' để chạy nốt!", "warn", 6000);
         }
@@ -3668,7 +3688,7 @@
       const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
       upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
       if (focusedJobId === job.job_id) {
-        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent);
+        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
       }
       showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token Colab mới rồi bấm Tiếp tục!", "err", 7000);
     }
@@ -3689,6 +3709,8 @@
           }
           pollFailCounters[job.job_id] = 0;
           const data = await res.json();
+          const durStr = data.duration_str || job.duration_str || "";
+          const durSec = data.duration_sec || job.duration_sec || 0;
 
           if (data.status === "processing" || data.status === "queued") {
             const rawPct = data.status === "queued" ? 15 : Math.min(99, Math.max(15, Math.round(data.progress || 15)));
@@ -3700,11 +3722,13 @@
               step_index: curStepIdx,
               step_percent: curStepPct,
               step_title: data.step_title || "",
+              duration_sec: durSec,
+              duration_str: durStr,
               message: data.message || "Đang xử lý...", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || job.segments || []
             });
             if (focusedJobId === job.job_id) {
-              showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", curStepIdx, data.step_title, curStepPct);
+              showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", curStepIdx, data.step_title, curStepPct, durStr);
             }
             if (exactPct >= 21) {
               syncCheckpointFromServer(url, job.job_id, false);
@@ -3717,30 +3741,34 @@
             upsertJob({
               job_id: job.job_id, status: "paused", progress: pPct,
               step_index: pStep,
+              duration_sec: durSec,
+              duration_str: durStr,
               step_title: data.step_title || `Nấc ${pStep}/7 • Đã tạm dừng`,
               message: pMsg,
               segments: data.segments || job.segments || []
             });
             if (focusedJobId === job.job_id) {
-              showCircularProgress(pPct, job.file_name, pMsg, pStep, data.step_title || `Nấc ${pStep}/7 • Đã tạm dừng`);
+              showCircularProgress(pPct, job.file_name, pMsg, pStep, data.step_title || `Nấc ${pStep}/7 • Đã tạm dừng`, null, durStr);
             }
           } else if (data.status === "completed") {
             upsertJob({
               job_id: job.job_id, status: "completed", progress: 100,
               step_index: 7, step_percent: 100, step_title: "Hoàn tất 7/7 nấc",
+              duration_sec: durSec,
+              duration_str: durStr,
               message: "Hoàn tất!", ai_engine: data.ai_engine || job.ai_engine || "",
               segments: data.segments || []
             });
             triggerCompletionNotification(job.file_name || "Video");
             focusedJobId = job.job_id;
-            await finalizeResult(url, job.job_id, data.segments || [], job.file_name || "video_da_dich.mp4", true, data.ai_engine || "");
+            await finalizeResult(url, job.job_id, data.segments || [], job.file_name || "video_da_dich.mp4", true, data.ai_engine || "", durStr);
             refreshDriveStorage(false);
             disableBackgroundKeepAliveIfIdle();
           } else if (data.status === "error") {
             hideToast();
             upsertJob({ job_id: job.job_id, status: "error", message: data.message || "Lỗi xử lý" });
             if (focusedJobId === job.job_id) {
-              showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message, job.step_index, "Gặp lỗi xử lý");
+              showCircularProgress(job.progress || 0, job.file_name, "Lỗi: " + data.message, job.step_index, "Gặp lỗi xử lý", null, durStr);
             }
             disableBackgroundKeepAliveIfIdle();
           }
@@ -3767,6 +3795,8 @@
           upsertJob({
             job_id: sj.job_id,
             file_name: (existing && existing.file_name) || sj.file_name || `Video_${sj.job_id}.mp4`,
+            duration_sec: sj.duration_sec || (existing && existing.duration_sec) || 0,
+            duration_str: sj.duration_str || (existing && existing.duration_str) || "",
             src_lang: (existing && existing.src_lang) || sj.src_lang || "auto",
             tgt_lang: (existing && existing.tgt_lang) || sj.tgt_lang || "vi",
             status: sj.status,
@@ -3784,7 +3814,7 @@
         const running = jobHistory.find(j => isActiveStatus(j.status) || j.status === "paused");
         if (running && !focusedJobId) {
           focusedJobId = running.job_id;
-          showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title, running.step_percent);
+          showCircularProgress(running.progress, running.file_name, running.message, running.step_index, running.step_title, running.step_percent, running.duration_str);
         }
         ensureBackgroundPoller();
         if (showToast) showNoticeToast("✅ Đã đồng bộ", `Đã đồng bộ ${serverJobs.length} tác vụ từ Colab!`, "ok");
@@ -3804,7 +3834,16 @@
       const file = e.target.files[0];
       if (!file) return;
       selectedFile = file;
-      document.getElementById("fileName").textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+      selectedFileDurationSec = 0;
+      selectedFileDurationStr = "";
+      const sizeMbStr = (file.size / 1024 / 1024).toFixed(1);
+      document.getElementById("fileName").textContent = `${file.name} (${sizeMbStr} MB)`;
+      const metaBadge = document.getElementById("selectedVideoMetaBadge");
+      if (metaBadge) {
+        metaBadge.style.display = "inline-block";
+        metaBadge.textContent = "⏱ Đang đo thời lượng...";
+      }
+
       const video = document.getElementById("previewVideo");
       video.src = URL.createObjectURL(file);
       document.getElementById("videoStage").style.display = "block";
@@ -3813,7 +3852,18 @@
       logoBoxes = [];
       drawMode = false;
       updateDrawButton();
-      video.onloadedmetadata = () => resizeCanvas();
+      video.onloadedmetadata = () => {
+        resizeCanvas();
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          selectedFileDurationSec = Number(video.duration.toFixed(2));
+          selectedFileDurationStr = formatDurationClock(video.duration);
+          document.getElementById("fileName").textContent = `${file.name} (${sizeMbStr} MB • ⏱ ${selectedFileDurationStr})`;
+          if (metaBadge) {
+            metaBadge.textContent = `⏱ ${selectedFileDurationStr} (${video.videoWidth}x${video.videoHeight})`;
+            metaBadge.className = "badge online";
+          }
+        }
+      };
     }
 
     const canvas = document.getElementById("overlayCanvas");
@@ -3992,6 +4042,7 @@
       const burnSub = document.getElementById("optBurnSub").checked;
       const origFileName = selectedFile.name;
       const totalFileMb = (selectedFile.size / (1024 * 1024)).toFixed(1);
+      const knownDurStr = selectedFileDurationStr;
 
       saveSourceFileToDB(clientJobId, selectedFile);
 
@@ -3999,6 +4050,7 @@
       pollFailCounters[clientJobId] = 0;
       upsertJob({
         job_id: clientJobId, file_name: origFileName, src_lang: srcLang, tgt_lang: tgtLang,
+        duration_sec: selectedFileDurationSec, duration_str: knownDurStr,
         dubbing, voice_mode: voiceMode, custom_voice: customVoiceObj, dub_volume: dubVolume, orig_volume: origVolume, anti_clipping: antiClip,
         erase_mode: eraseMode, burn_sub: burnSub, sub_style: subStyle, logo_boxes: logoBoxes,
         status: "uploading", progress: 1, step_index: 1, step_percent: 2,
@@ -4007,7 +4059,7 @@
         created_at: formatNow(), api_url: url, segments: []
       });
 
-      showCircularProgress(1, origFileName, `Đang tải video lên Colab: 0.0 / ${totalFileMb} MB (0%)...`, 1, "Nấc 1/7 • Tải lên & Tách âm thanh", 2);
+      showCircularProgress(1, origFileName, `Đang tải video lên Colab: 0.0 / ${totalFileMb} MB (0%)...`, 1, "Nấc 1/7 • Tải lên & Tách âm thanh", 2, knownDurStr);
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
 
       try {
@@ -4018,9 +4070,9 @@
           const st1Pct = Math.max(2, Math.round(uploadPct * 0.74));
           const msg = uploadPct < 100
             ? `Đang tải video lên Colab: ${sentMb} / ${totMb} MB (${uploadPct}%)...`
-            : `Đã tải xong ${totMb} MB (100%), Colab bắt đầu tách âm thanh...`;
+            : `Đã tải xong ${totMb} MB (100%), Colab đang đo thời lượng & tách âm thanh...`;
           upsertJob({ job_id: clientJobId, status: uploadPct < 100 ? "uploading" : "processing", progress: barPct, step_index: 1, step_percent: st1Pct, message: msg });
-          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh", st1Pct);
+          if (focusedJobId === clientJobId) showCircularProgress(barPct, origFileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh", st1Pct, knownDurStr);
         });
         const startResp = await postSimpleJsonWithRetry(`${url}/api/process`, {
           client_job_id: clientJobId,
@@ -4043,7 +4095,20 @@
           groq_keys_csv: groqKeysList.join(",")
         }, 3);
         if (startResp.status >= 200 && startResp.status < 300) {
-          upsertJob({ job_id: clientJobId, status: "processing", progress: 15, step_index: 1, step_percent: 75, message: "Colab đã nhận video, đang tách âm thanh gốc..." });
+          let startData = {};
+          try { startData = JSON.parse(startResp.text || "{}"); } catch (e) {}
+          const exactDurStr = startData.duration_str || knownDurStr;
+          const exactDurSec = startData.duration_sec || selectedFileDurationSec;
+          upsertJob({
+            job_id: clientJobId,
+            status: "processing",
+            progress: 15,
+            step_index: 1,
+            step_percent: 75,
+            duration_sec: exactDurSec,
+            duration_str: exactDurStr,
+            message: exactDurStr ? `Video dài ${exactDurStr} • Đang tách âm thanh gốc...` : "Colab đã nhận video, đang tách âm thanh gốc..."
+          });
           ensureBackgroundPoller();
         } else {
           throw new Error(`Mã lỗi ${startResp.status}`);
@@ -4052,7 +4117,7 @@
         if (upErr && upErr.message === "PAUSED_BY_USER") return;
         const pMsg = `Lỗi tải lên (${upErr.message}) — Bấm Tiếp tục để thử lại!`;
         upsertJob({ job_id: clientJobId, status: "paused", message: pMsg });
-        if (focusedJobId === clientJobId) showCircularProgress(1, origFileName, pMsg, 1, "Nấc 1/7 • Tạm dừng");
+        if (focusedJobId === clientJobId) showCircularProgress(1, origFileName, pMsg, 1, "Nấc 1/7 • Tạm dừng", null, knownDurStr);
         disableBackgroundKeepAliveIfIdle();
       }
     }
@@ -4118,8 +4183,8 @@
       return null;
     }
 
-    async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "") {
-      showCircularProgress(99, origName, "Đang xuất & tải video thành phẩm về máy (94%)...", 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", 94);
+    async function finalizeResult(url, jobId, segments, origName = "video_da_dich.mp4", shouldScroll = true, aiEngine = "", durationStr = "") {
+      showCircularProgress(99, origName, "Đang xuất & tải video thành phẩm về máy (94%)...", 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", 94, durationStr);
       cachedVideoBlob = null;
       cachedSrtBlob = null;
       activeVideoDirectUrl = "";
@@ -4138,7 +4203,7 @@
       if (localMedia && localMedia.videoBlob && localMedia.videoBlob.size > 1000) {
         cachedVideoBlob = localMedia.videoBlob;
         cachedSrtBlob = localMedia.srtBlob || null;
-        showCircularProgress(100, origName, "Đã nạp video từ bộ nhớ máy (100%)!", 7, "Nấc 7/7 • Hoàn tất 100%", 100);
+        showCircularProgress(100, origName, "Đã nạp video từ bộ nhớ máy (100%)!", 7, "Nấc 7/7 • Hoàn tất 100%", 100, durationStr);
       } else if (videoApiUrl) {
         cachedVideoBlob = await fetchVideoBlobWithRetry(videoApiUrl, 2, (loaded, total) => {
           const loadedMb = (loaded / (1024 * 1024)).toFixed(1);
@@ -4147,11 +4212,11 @@
             const dlPct = Math.min(100, Math.round((loaded / total) * 100));
             const st7Pct = 94 + Math.round((dlPct / 100) * 6);
             const detailMsg = `Đang tải video MP4 về máy: ${loadedMb} / ${totalMb} MB (${dlPct}%)...`;
-            showCircularProgress(99, origName, detailMsg, 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", st7Pct);
+            showCircularProgress(99, origName, detailMsg, 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", st7Pct, durationStr);
             saveBtn.textContent = `⏳ Đang tải ${dlPct}% (${loadedMb}MB)`;
           } else {
             const detailMsg = `Đang tải video MP4 về máy: ${loadedMb} MB...`;
-            showCircularProgress(99, origName, detailMsg, 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", 97);
+            showCircularProgress(99, origName, detailMsg, 7, "Nấc 7/7 • Gắn phụ đề & Xuất file MP4", 97, durationStr);
             saveBtn.textContent = `⏳ Đang tải ${loadedMb} MB`;
           }
         });
@@ -4189,13 +4254,13 @@
 
       const sec4 = document.getElementById("section4Card");
       sec4.style.display = "flex";
-      document.getElementById("sec4Badge").textContent = "Đã xong 100%";
+      document.getElementById("sec4Badge").textContent = durationStr ? `Đã xong 100% • ⏱ ${durationStr}` : "Đã xong 100%";
       document.getElementById("sec4Badge").className = "badge online";
 
       document.getElementById("circularProgressBox").style.display = "none";
       const showcase = document.getElementById("completedShowcase");
       showcase.style.display = "flex";
-      document.getElementById("resultTitle").textContent = origName;
+      document.getElementById("resultTitle").textContent = durationStr ? `${origName} (⏱ ${durationStr})` : origName;
       document.getElementById("resultAiEngineTag").textContent = aiEngine ? `✨ Dịch ngữ cảnh bởi: ${aiEngine}` : "";
 
       const resultVideo = document.getElementById("resultVideo");
@@ -4272,7 +4337,7 @@
         await deleteMediaFromDB(focusedJobId);
         upsertJob({ job_id: focusedJobId, segments: currentEditingSegments });
         const job = jobHistory.find(j => j.job_id === focusedJobId);
-        await finalizeResult(url, focusedJobId, currentEditingSegments, job?.file_name || "video_da_dich.mp4", false, job?.ai_engine || "");
+        await finalizeResult(url, focusedJobId, currentEditingSegments, job?.file_name || "video_da_dich.mp4", false, job?.ai_engine || "", job?.duration_str || "");
         showNoticeToast("✅ Đã cập nhật phụ đề!", "Video đã được gắn lại lời thoại mới cực nét.", "ok");
       } catch (e) {
         showNoticeToast("🔴 Lỗi cập nhật", e.message, "err");
@@ -4416,7 +4481,8 @@
             : "Đang khôi phục tiến trình ngầm...",
           runningOrPaused.step_index,
           runningOrPaused.step_title,
-          runningOrPaused.step_percent
+          runningOrPaused.step_percent,
+          runningOrPaused.duration_str
         );
         if (isActiveStatus(runningOrPaused.status)) ensureBackgroundPoller();
       } else {
@@ -4425,7 +4491,7 @@
           const rec = await getMediaFromDB(latestDone.job_id);
           if (rec && rec.videoBlob) {
             focusedJobId = latestDone.job_id;
-            await finalizeResult(getBaseUrl(), latestDone.job_id, latestDone.segments || [], latestDone.file_name || "video_da_dich.mp4", false, latestDone.ai_engine || "");
+            await finalizeResult(getBaseUrl(), latestDone.job_id, latestDone.segments || [], latestDone.file_name || "video_da_dich.mp4", false, latestDone.ai_engine || "", latestDone.duration_str || "");
           }
         }
       }
