@@ -483,6 +483,17 @@
     .toggle-item small, .toggle-item-col small { display: block; font-size: 0.76rem; color: var(--muted); }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
 
+    .mimic-info-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.16));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      line-height: 1.48;
+    }
+
     .vol-control-group {
       display: flex;
       flex-direction: column;
@@ -775,7 +786,16 @@
       border-radius: 12px; padding: 12px; font-size: 0.84rem; display: flex; flex-direction: column; gap: 8px;
     }
     .seg-item { padding-bottom: 6px; border-bottom: 1px solid #1e293b; }
-    .seg-time { color: var(--primary); font-size: 0.76rem; font-weight: 600; }
+    .seg-time { color: var(--primary); font-size: 0.76rem; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .mimic-tag-pill {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
@@ -1109,9 +1129,13 @@
                 <option value="single_auto">🎙️ Khóa 1 giọng kể chuyện / Review (Chọn mẫu bên dưới)</option>
                 <option value="single_female">👩 Khóa 1 giọng Nữ xuyên suốt</option>
                 <option value="single_male">👨 Khóa 1 giọng Nam xuyên suốt</option>
-                <option value="mimic_orig">🎭 Bắt chước tông giọng gốc từng nhân vật</option>
+                <option value="mimic_orig">🎭 Nhại giọng gốc giống 100%</option>
                 <option value="multi">👥 Tự động phân vai nhiều nhân vật Nam / Nữ</option>
               </select>
+            </div>
+
+            <div id="mimicOrigInfoBanner" class="mimic-info-banner">
+              🎭 <strong>Chế độ Nhại giọng gốc giống 100% đang bật:</strong> AI tách giọng sạch khỏi nhạc nền, phân tách từng nhân vật Nam/Nữ/Trẻ em, sao chép nguyên bản đường cong cao độ (F0 Contour), nhịp cảm xúc (Energy), kích thước thanh quản (Formant) và dấu vân tay âm sắc 64-band Cepstral của diễn viên gốc.
             </div>
 
             <div id="subVoiceDrawerWrap" style="display:flex; flex-direction:column; gap:8px;">
@@ -2947,7 +2971,12 @@
       const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
       const wrapEl = document.getElementById("subVoiceDrawerWrap");
       const listEl = document.getElementById("voiceDrawerList");
+      const mimicBanner = document.getElementById("mimicOrigInfoBanner");
       const builtInList = VOICE_SUB_CATALOG[cat];
+
+      if (mimicBanner) {
+        mimicBanner.style.display = cat === "mimic_orig" ? "block" : "none";
+      }
 
       if (!wrapEl || !listEl) return;
       if (!builtInList || builtInList.length === 0) {
@@ -3975,9 +4004,13 @@
       tBox.innerHTML = currentEditingSegments.map((s, idx) => {
         const cIdx = typeof s.char_id === "number" ? s.char_id : 0;
         const cColor = CHAR_COLORS[cIdx % CHAR_COLORS.length];
+        const mimicTag = s.mimic_badge ? `<span class="mimic-tag-pill">🎭 ${escapeHtml(s.mimic_badge)}</span>` : "";
         return `
           <div class="seg-item">
-            <div class="seg-time">[${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s] • <span style="color:${cColor};">${escapeHtml(s.role || "Nhân vật 1")}</span></div>
+            <div class="seg-time">
+              <span>[${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s] • <span style="color:${cColor};">${escapeHtml(s.role || "Nhân vật 1")}</span></span>
+              ${mimicTag}
+            </div>
             <div><strong>Gốc:</strong> ${escapeHtml(s.orig)}</div>
             <div style="color:#38bdf8; margin-top:4px; display:flex; align-items:center; gap:6px;">
               <strong>Dịch:</strong>
