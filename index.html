@@ -3203,11 +3203,31 @@
       });
     }
 
+    function buildFormDataFromPayload(payloadObj) {
+      const fd = new FormData();
+      Object.entries(payloadObj || {}).forEach(([k, v]) => {
+        if (v === undefined || v === null) return;
+        if (typeof v === "object") {
+          fd.append(k, JSON.stringify(v));
+        } else {
+          fd.append(k, String(v));
+        }
+      });
+      return fd;
+    }
+
     async function postSimpleJsonWithRetry(endpointUrl, payloadObj, retries = 3) {
+      const jid = payloadObj.job_id || payloadObj.client_job_id || "";
+      const targetUrl = jid
+        ? `${endpointUrl}${endpointUrl.includes("?") ? "&" : "?"}job_id=${encodeURIComponent(jid)}&client_job_id=${encodeURIComponent(jid)}`
+        : endpointUrl;
+
       let lastErr = null;
+      let lastResp = null;
+
       for (let attempt = 1; attempt <= retries; attempt++) {
         try {
-          const res = await fetch(endpointUrl, {
+          const res = await fetch(targetUrl, {
             method: "POST",
             mode: "cors",
             cache: "no-store",
@@ -3215,14 +3235,31 @@
             body: JSON.stringify(payloadObj)
           });
           const text = await res.text().catch(() => "");
-          return { status: res.status, text };
+          lastResp = { status: res.status, text };
+          if (res.status !== 400 && res.status < 500) {
+            return lastResp;
+          }
         } catch (err) {
           lastErr = err;
-          if (attempt < retries) {
-            await new Promise(r => setTimeout(r, 1200 * attempt));
+        }
+
+        try {
+          const fd = buildFormDataFromPayload(payloadObj);
+          const xhrResp = await sendFormWithXHR(targetUrl, fd);
+          lastResp = xhrResp;
+          if (xhrResp.status !== 400 && xhrResp.status < 500) {
+            return lastResp;
           }
+        } catch (xhrErr) {
+          lastErr = xhrErr;
+        }
+
+        if (attempt < retries) {
+          await new Promise(r => setTimeout(r, 1000 * attempt));
         }
       }
+
+      if (lastResp) return lastResp;
       throw new Error(lastErr ? lastErr.message : "Không thể gửi lệnh tới Colab");
     }
 
@@ -3388,7 +3425,12 @@
             showNoticeToast("▶ Đã chuyển tài khoản thành công!", "Đang chạy tiếp từ nấc đang dở.", "ok");
             return;
           }
-          throw new Error(`Server trả về mã ${finalResp.status}`);
+          let finalErrDetail = `Server trả về mã ${finalResp.status}`;
+          try {
+            const jFinal = JSON.parse(finalResp.text || "{}");
+            if (jFinal.error || jFinal.message) finalErrDetail = jFinal.error || jFinal.message;
+          } catch (e) {}
+          throw new Error(finalErrDetail);
         }
 
         let serverErr = `Mã lỗi ${resp.status}`;
