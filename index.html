@@ -948,7 +948,7 @@
 
         <div class="key-section-group">
           <div class="key-group-header">
-            <span style="font-size:0.82rem; font-weight:700; color:#34d399;">⚡ Groq API Keys (Llama 3.3 70B)</span>
+            <span style="font-size:0.82rem; font-weight:700; color:#34d399;">⚡ Groq API Keys (GPT-OSS 120B / Qwen3.8)</span>
             <span class="key-count-badge" id="groqKeyCountBadge">0 Key</span>
           </div>
           <div class="key-add-row">
@@ -2432,16 +2432,30 @@
     }
 
     async function testSingleGemini(key) {
-      const models = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
+      let models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const active = (listData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+            .map(m => (m.name || "").replace("models/", ""))
+            .filter(n => n && !/(image|tts|live|transcribe|omni|embedding|vision|2\.0|2\.5)/i.test(n) && /(flash|hydrogen)/i.test(n));
+          if (active.length > 0) {
+            models = [...new Set([...active, ...models])];
+          }
+        }
+      } catch (e) {}
+
       let lastErr = "Lỗi không xác định";
-      for (const m of models) {
+      for (const m of models.slice(0, 4)) {
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               contents: [{ parts: [{ text: "Translate 'Hello' to Vietnamese. Reply only 2 words." }] }],
-              generationConfig: { maxOutputTokens: 16, temperature: 0.1 }
+              generationConfig: { maxOutputTokens: 256, temperature: 0.1 }
             })
           });
           if (r.status === 200) {
@@ -2459,30 +2473,50 @@
     }
 
     async function testSingleGroq(key) {
+      let models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
       try {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${key}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: [{ role: "user", content: "Translate 'Hello' to Vietnamese. Reply only 2 words." }],
-            max_tokens: 16,
-            temperature: 0.1
-          })
+        const listRes = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { "Authorization": `Bearer ${key}` }
         });
-        if (res.status === 200) {
-          const d = await res.json();
-          const reply = d?.choices?.[0]?.message?.content || "";
-          if (reply.trim()) return { ok: true };
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const active = (listData.data || [])
+            .map(m => m.id || "")
+            .filter(id => id && !/(whisper|guard|orpheus|tts|audio|embed)/i.test(id));
+          if (active.length > 0) {
+            models = [...new Set([...models.filter(x => active.includes(x)), ...active])];
+          }
         }
-        const errData = await res.json().catch(() => ({}));
-        return { ok: false, error: errData?.error?.message || `HTTP ${res.status}` };
-      } catch (e) {
-        return { ok: false, error: e.message };
+      } catch (e) {}
+
+      let lastErr = "Lỗi không xác định";
+      for (const m of models.slice(0, 4)) {
+        try {
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${key}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: m,
+              messages: [{ role: "user", content: "Translate 'Hello' to Vietnamese. Reply only 2 words." }],
+              max_tokens: 256,
+              temperature: 0.1
+            })
+          });
+          if (res.status === 200) {
+            const d = await res.json();
+            const reply = d?.choices?.[0]?.message?.content || "";
+            if (reply.trim()) return { ok: true, model: m };
+          }
+          const errData = await res.json().catch(() => ({}));
+          lastErr = errData?.error?.message || `HTTP ${res.status}`;
+        } catch (e) {
+          lastErr = e.message;
+        }
       }
+      return { ok: false, error: lastErr };
     }
 
     async function testAiKeys() {
