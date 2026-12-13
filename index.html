@@ -2700,7 +2700,7 @@
       if (!url) {
         badge.textContent = "Chưa kết nối Colab";
         badge.className = "badge";
-        setTokenStatusUI("err", "🔴 Chưa có Token. Hãy dán link https://...pinggy.link vào ô trên.");
+        setTokenStatusUI("err", "🔴 Chưa có Token. Hãy dán link https://...trycloudflare.com vào ô trên.");
         return;
       }
       if (!/^https?:\/\/.+/i.test(url)) {
@@ -2709,10 +2709,10 @@
         setTokenStatusUI("err", "🔴 Sai định dạng link! Link phải bắt đầu bằng https://...");
         return;
       }
-      if (/^https?:\/\/(dashboard|www|docs)\.pinggy\.io/i.test(url)) {
-        badge.textContent = "Sai link Pinggy";
+      if (/^https?:\/\/(www|dash|developers)\.cloudflare\.com/i.test(url)) {
+        badge.textContent = "Sai link Cloudflare";
         badge.className = "badge offline";
-        setTokenStatusUI("err", "🔴 Đây là trang chủ Pinggy, không phải link Server Colab! Hãy chạy lại ô Colab để lấy link dạng *.pinggy.link.");
+        setTokenStatusUI("err", "🔴 Đây là trang chủ Cloudflare, không phải link Server Colab! Hãy copy link dạng *.trycloudflare.com trên Colab.");
         return;
       }
 
@@ -2726,7 +2726,7 @@
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         if (attempt > 1) {
-          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Pinggy cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
+          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Cloudflare cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
           await new Promise(r => setTimeout(r, 2500));
         }
 
