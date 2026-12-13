@@ -1559,11 +1559,22 @@
       btn.disabled = true;
       btn.textContent = "⏳ Đang phân tích chất giọng...";
       try {
+        let data = null;
         const fd = new FormData();
         fd.append("sample_audio", file);
-        const res = await fetch(`${url}/api/analyze_voice_sample`, { method: "POST", body: fd });
-        const data = await res.json();
-        if (!res.ok || !data.profile) throw new Error(data.error || "Lỗi phân tích file");
+        const res = await fetch(`${url}/api/analyze_voice_sample`, { method: "POST", body: fd }).catch(() => null);
+        if (res && res.ok) {
+          data = await res.json();
+        } else {
+          const sampleJobId = "smp_" + Math.random().toString(36).substring(2, 9);
+          const maxSampleBytes = Math.min(file.size, 6 * 1024 * 1024);
+          const slicedBlob = file.slice(0, maxSampleBytes);
+          await uploadBlobViaGetB64(url, sampleJobId, slicedBlob, "orig.mp4");
+          const getRes = await fetch(`${url}/api/analyze_voice_sample?sample_job_id=${encodeURIComponent(sampleJobId)}&_t=${Date.now()}`, { cache: "no-store" });
+          data = await getRes.json();
+          if (!getRes.ok) throw new Error(data.error || `Mã lỗi ${getRes.status}`);
+        }
+        if (!data || !data.profile) throw new Error((data && data.error) || "Lỗi phân tích file");
         const p = data.profile;
         document.getElementById("cvGenderSelect").value = p.gender === "male" ? "male" : "female";
         document.getElementById("cvPitchRange").value = p.pitch_hz || 0;
@@ -2689,7 +2700,7 @@
       if (!url) {
         badge.textContent = "Chưa kết nối Colab";
         badge.className = "badge";
-        setTokenStatusUI("err", "🔴 Chưa có Token. Hãy dán link https://...trycloudflare.com vào ô trên.");
+        setTokenStatusUI("err", "🔴 Chưa có Token. Hãy dán link https://...pinggy.link vào ô trên.");
         return;
       }
       if (!/^https?:\/\/.+/i.test(url)) {
@@ -2701,7 +2712,7 @@
       if (/^https?:\/\/(dashboard|www|docs)\.pinggy\.io/i.test(url)) {
         badge.textContent = "Sai link Pinggy";
         badge.className = "badge offline";
-        setTokenStatusUI("err", "🔴 Đây là trang chủ Pinggy, không phải link Server Colab! Hãy chạy lại ô Colab để lấy link dạng *.pinggy.link hoặc *.trycloudflare.com.");
+        setTokenStatusUI("err", "🔴 Đây là trang chủ Pinggy, không phải link Server Colab! Hãy chạy lại ô Colab để lấy link dạng *.pinggy.link.");
         return;
       }
 
@@ -2715,7 +2726,7 @@
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         if (attempt > 1) {
-          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Cloudflare cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
+          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Pinggy cập nhật tên miền (thử lại lần ${attempt}/${maxAttempts})...`);
           await new Promise(r => setTimeout(r, 2500));
         }
 
@@ -3035,12 +3046,18 @@
           if (vObj.custom_cfg) payload.custom_voice = vObj.custom_cfg;
           else if (vObj.gender) payload.custom_voice = vObj;
 
-          const res = await fetch(`${url}/api/preview_voice`, {
+          let res = await fetch(`${url}/api/preview_voice`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
             body: JSON.stringify(payload)
-          });
-          if (res.ok) {
+          }).catch(() => null);
+
+          if (!res || !res.ok) {
+            const b64 = encodeUtf8ToBase64Url(JSON.stringify(payload));
+            res = await fetch(`${url}/api/preview_voice?payload_b64=${encodeURIComponent(b64)}&_t=${Date.now()}`, { cache: "no-store" }).catch(() => null);
+          }
+
+          if (res && res.ok) {
             const blob = await res.blob();
             const audioUrl = URL.createObjectURL(blob);
             const audio = new Audio(audioUrl);
@@ -3164,7 +3181,10 @@
       const url = getBaseUrl() || job.api_url;
       if (url) {
         try {
-          await fetch(`${url}/api/pause/${jobId}`, { method: "POST" });
+          let pRes = await fetch(`${url}/api/pause/${jobId}`, { method: "POST" });
+          if (pRes.status === 400) {
+            pRes = await fetch(`${url}/api/pause/${jobId}?_t=${Date.now()}`, { method: "GET", cache: "no-store" });
+          }
           await new Promise(r => setTimeout(r, 900));
           await syncCheckpointFromServer(url, jobId, true);
         } catch (e) {}
@@ -3221,11 +3241,29 @@
       return fd;
     }
 
+    function encodeUtf8ToBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function encodeBytesToBase64Url(uint8Arr) {
+      let bin = "";
+      for (let i = 0; i < uint8Arr.length; i++) {
+        bin += String.fromCharCode(uint8Arr[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
     async function postSimpleJsonWithRetry(endpointUrl, payloadObj, retries = 3) {
       const jid = payloadObj.job_id || payloadObj.client_job_id || "";
       const targetUrl = jid
         ? `${endpointUrl}${endpointUrl.includes("?") ? "&" : "?"}job_id=${encodeURIComponent(jid)}&client_job_id=${encodeURIComponent(jid)}`
         : endpointUrl;
+      const b64Payload = encodeUtf8ToBase64Url(JSON.stringify(payloadObj || {}));
 
       let lastErr = null;
       let lastResp = null;
@@ -3249,23 +3287,80 @@
         }
 
         try {
-          const fd = buildFormDataFromPayload(payloadObj);
-          const xhrResp = await sendFormWithXHR(targetUrl, fd);
-          lastResp = xhrResp;
-          if (xhrResp.status !== 400 && xhrResp.status < 500) {
+          const sep = targetUrl.includes("?") ? "&" : "?";
+          const getUrl = `${targetUrl}${sep}payload_b64=${encodeURIComponent(b64Payload)}&_t=${Date.now()}`;
+          const getRes = await fetch(getUrl, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store"
+          });
+          const getText = await getRes.text().catch(() => "");
+          lastResp = { status: getRes.status, text: getText };
+          if (getRes.status !== 400 && getRes.status < 500) {
             return lastResp;
           }
-        } catch (xhrErr) {
-          lastErr = xhrErr;
+        } catch (getErr) {
+          lastErr = getErr;
         }
 
         if (attempt < retries) {
-          await new Promise(r => setTimeout(r, 1000 * attempt));
+          await new Promise(r => setTimeout(r, 900 * attempt));
         }
       }
 
       if (lastResp) return lastResp;
       throw new Error(lastErr ? lastErr.message : "Không thể gửi lệnh tới Colab");
+    }
+
+    async function uploadBlobViaGetB64(baseUrl, jobId, fileBlob, targetName, onProgress = null) {
+      const ab = await fileBlob.arrayBuffer();
+      const fullBytes = new Uint8Array(ab);
+      const totalSize = fullBytes.length;
+      const SUB_SIZE = 4096;
+      const totalSlices = Math.max(1, Math.ceil(totalSize / SUB_SIZE));
+      let completedSlices = 0;
+
+      const sendOneSlice = async (idx) => {
+        const curJob = jobHistory.find(j => j.job_id === jobId);
+        if (curJob && curJob.status === "paused") throw new Error("PAUSED_BY_USER");
+
+        const start = idx * SUB_SIZE;
+        const end = Math.min(totalSize, start + SUB_SIZE);
+        const sliceB64 = encodeBytesToBase64Url(fullBytes.subarray(start, end));
+
+        for (let attempt = 1; attempt <= 5; attempt++) {
+          try {
+            const qUrl = `${baseUrl}/api/upload_chunk_b64?job_id=${encodeURIComponent(jobId)}&target_name=${encodeURIComponent(targetName)}&chunk_index=${idx}&total_chunks=${totalSlices}&offset=${start}&data_b64=${encodeURIComponent(sliceB64)}`;
+            const res = await fetch(qUrl, { method: "GET", mode: "cors", cache: "no-store" });
+            if (res.ok) {
+              completedSlices++;
+              if (onProgress) {
+                onProgress(Math.min(100, Math.round((completedSlices / totalSlices) * 100)));
+              }
+              return;
+            }
+          } catch (e) {}
+          if (attempt < 5) await new Promise(r => setTimeout(r, 700 * attempt));
+        }
+        throw new Error(`Lỗi gửi gói dữ liệu ${idx + 1}/${totalSlices}`);
+      };
+
+      await sendOneSlice(0);
+      if (totalSlices > 2) {
+        let cursor = 1;
+        const limit = totalSlices - 1;
+        const workers = Array.from({ length: Math.min(4, limit - 1) }, async () => {
+          while (true) {
+            const myIdx = cursor++;
+            if (myIdx >= limit) break;
+            await sendOneSlice(myIdx);
+          }
+        });
+        await Promise.all(workers);
+      }
+      if (totalSlices > 1) {
+        await sendOneSlice(totalSlices - 1);
+      }
     }
 
     async function uploadBlobInChunks(baseUrl, jobId, fileBlob, targetName, onProgress = null) {
@@ -3289,7 +3384,7 @@
 
         let uploadedOk = false;
         let lastErr = null;
-        for (let attempt = 1; attempt <= 5; attempt++) {
+        for (let attempt = 1; attempt <= 3; attempt++) {
           try {
             const fd = new FormData();
             fd.append("job_id", jobId);
@@ -3309,11 +3404,15 @@
               uploadedOk = true;
               break;
             }
+            if (resp.status === 400 && i === 0) {
+              await uploadBlobViaGetB64(baseUrl, jobId, fileBlob, targetName, onProgress);
+              return;
+            }
             lastErr = new Error(`Mã lỗi ${resp.status}`);
           } catch (e) {
             lastErr = e;
           }
-          if (attempt < 5) await new Promise(r => setTimeout(r, 900 * attempt));
+          if (attempt < 3) await new Promise(r => setTimeout(r, 800 * attempt));
         }
         if (!uploadedOk) {
           throw lastErr || new Error(`Lỗi tải mảnh ${i + 1}/${totalChunks}`);
@@ -4128,16 +4227,12 @@
       btn.disabled = true;
       btn.textContent = "⏳ Đang gắn chữ mới...";
       try {
-        const res = await fetch(`${url}/api/re_render/${focusedJobId}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            segments: currentEditingSegments,
-            sub_style: document.getElementById("subStyleSelect")?.value || "mac_dinh",
-            burn_sub: document.getElementById("optBurnSub")?.checked !== false
-          })
-        });
-        if (!res.ok) throw new Error(`Mã lỗi ${res.status}`);
+        const resp = await postSimpleJsonWithRetry(`${url}/api/re_render/${focusedJobId}`, {
+          segments: currentEditingSegments,
+          sub_style: document.getElementById("subStyleSelect")?.value || "mac_dinh",
+          burn_sub: document.getElementById("optBurnSub")?.checked !== false
+        }, 3);
+        if (resp.status < 200 || resp.status >= 300) throw new Error(`Mã lỗi ${resp.status}`);
         await deleteMediaFromDB(focusedJobId);
         upsertJob({ job_id: focusedJobId, segments: currentEditingSegments });
         const job = jobHistory.find(j => j.job_id === focusedJobId);
