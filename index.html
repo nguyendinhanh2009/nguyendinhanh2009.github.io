@@ -1650,7 +1650,7 @@
               <span id="aiModelsCountBadge" style="font-size:0.74rem; font-weight:800; color:#60a5fa;">Chưa nạp</span>
             </div>
             <div id="aiModelsCacheSub" style="font-size:0.72rem; color:var(--muted);">
-              Kết nối Token Colab để xem danh sách & dung lượng từng mô hình AI (Whisper, OCR, LaMa).
+              Kết nối Token Colab để xem danh sách & dung lượng từng mô hình AI (Whisper, OCR, LaMa, HTDemucs).
             </div>
             <div id="aiModelsListContainer" style="display:flex; flex-direction:column; gap:5px;"></div>
             <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.75rem; border-radius:999px; margin-top:2px;" onclick="refreshAiModelsInfo(true)">🔄 Kiểm tra chi tiết tải AI</button>
@@ -1955,33 +1955,41 @@
                 <button type="button" class="vol-step-btn" onclick="stepDubVol(10)">+ Tăng 10%</button>
               </div>
             </div>
+          </div>
 
-            <div class="vol-control-group">
-              <div class="vol-header">
-                <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🎵 Âm lượng nền / Tiếng gốc video</span>
-                <span class="vol-val-badge" id="origVolBadge">20%</span>
-              </div>
-              <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="20" oninput="updateVolumeUI(); saveDisplayPrefs();" />
-              <div class="vol-presets">
-                <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% Tắt</button>
-                <button type="button" class="vol-preset-btn" onclick="setOrigVol(15)">15%</button>
-                <button type="button" class="vol-preset-btn" onclick="setOrigVol(30)">30%</button>
-                <button type="button" class="vol-preset-btn" onclick="setOrigVol(60)">60%</button>
-                <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
-              </div>
-              <div class="vol-stepper-row">
-                <button type="button" class="vol-step-btn" onclick="stepOrigVol(-10)">− Giảm 10%</button>
-                <button type="button" class="vol-step-btn" onclick="stepOrigVol(10)">+ Tăng 10%</button>
-              </div>
+          <div class="toggle-item" style="background:#131a2a;">
+            <div>
+              <span>🎙️ Xóa giọng nói gốc — Chỉ giữ nhạc nền & hiệu ứng</span>
+              <small>AI tách bỏ 100% tiếng người nói gốc, giữ lại trọn vẹn nhạc nền & tiếng động (SFX)</small>
             </div>
+            <input type="checkbox" id="optRemoveOrigVoice" checked onchange="updateOrigVoiceModeUI(); saveDisplayPrefs();" />
+          </div>
 
-            <div class="toggle-item" style="background:#131a2a;">
-              <div>
-                <span>Bộ nén giới hạn chống rè (Anti-Clipping)</span>
-                <small>Giữ âm thanh trong trẻo khi đẩy âm lượng trên 200%</small>
-              </div>
-              <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
+          <div class="vol-control-group">
+            <div class="vol-header">
+              <span id="origVolLabel" style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🎵 Âm lượng nhạc nền & hiệu ứng (Đã xóa giọng gốc)</span>
+              <span class="vol-val-badge" id="origVolBadge">70%</span>
             </div>
+            <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="70" oninput="updateVolumeUI(); saveDisplayPrefs();" />
+            <div class="vol-presets">
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% Tắt</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(30)">30%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(70)">70%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(150)">150%</button>
+            </div>
+            <div class="vol-stepper-row">
+              <button type="button" class="vol-step-btn" onclick="stepOrigVol(-10)">− Giảm 10%</button>
+              <button type="button" class="vol-step-btn" onclick="stepOrigVol(10)">+ Tăng 10%</button>
+            </div>
+          </div>
+
+          <div class="toggle-item" style="background:#131a2a;">
+            <div>
+              <span>Bộ nén giới hạn chống rè (Anti-Clipping)</span>
+              <small>Giữ âm thanh trong trẻo khi đẩy âm lượng trên 200%</small>
+            </div>
+            <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
           </div>
         </div>
       </div>
@@ -2076,7 +2084,8 @@
     const CUSTOM_VOICES_KEY = "ai_dub_custom_voices_v1";
     const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
     const DUB_VOL_KEY = "ai_dub_vol_pct_v1";
-    const ORIG_VOL_KEY = "ai_orig_vol_pct_v1";
+    const ORIG_VOL_KEY = "ai_orig_vol_pct_v2";
+    const REMOVE_ORIG_VOICE_KEY = "ai_remove_orig_voice_v1";
     const ANTI_CLIP_KEY = "ai_anti_clip_v1";
     const MEDIA_DB_NAME = "ai_dub_media_db_v1";
     const MEDIA_STORE_NAME = "completed_media";
@@ -2167,7 +2176,7 @@
       { idx: 3, name: "AI hiệu đính & Dịch ngữ cảnh", range: "41% – 52%" },
       { idx: 4, name: "Quét vùng chữ gốc trên video (OCR)", range: "53% – 62%" },
       { idx: 5, name: "Xóa chữ gốc & Logo (HD 1:1)", range: "63% – 76%" },
-      { idx: 6, name: "Tổng hợp giọng lồng tiếng", range: "77% – 90%" },
+      { idx: 6, name: "Lọc nhạc nền & Lồng tiếng AI", range: "77% – 90%" },
       { idx: 7, name: "Gắn phụ đề & Xuất file MP4", range: "91% – 100%" }
     ];
 
@@ -2387,9 +2396,19 @@
       document.getElementById("toastBanner").classList.remove("show");
     }
 
+    function updateOrigVoiceModeUI() {
+      const removeVoice = document.getElementById("optRemoveOrigVoice")?.checked !== false;
+      const lbl = document.getElementById("origVolLabel");
+      if (lbl) {
+        lbl.textContent = removeVoice
+          ? "🎵 Âm lượng nhạc nền & hiệu ứng (Đã xóa giọng gốc)"
+          : "🎵 Âm lượng tiếng gốc video (Gồm cả giọng gốc + nền)";
+      }
+    }
+
     function updateVolumeUI() {
       const dubVal = parseInt(document.getElementById("dubVolumeSlider")?.value || "150", 10);
-      const origVal = parseInt(document.getElementById("origVolumeSlider")?.value || "20", 10);
+      const origVal = parseInt(document.getElementById("origVolumeSlider")?.value || "70", 10);
       const dubBadge = document.getElementById("dubVolBadge");
       const origBadge = document.getElementById("origVolBadge");
       if (dubBadge) {
@@ -2436,7 +2455,8 @@
       localStorage.setItem(VOICE_SUB_ID_KEY, selectedSubVoiceId);
       localStorage.setItem(SUB_STYLE_KEY, document.getElementById("subStyleSelect")?.value || "mac_dinh");
       localStorage.setItem(DUB_VOL_KEY, document.getElementById("dubVolumeSlider")?.value || "150");
-      localStorage.setItem(ORIG_VOL_KEY, document.getElementById("origVolumeSlider")?.value || "20");
+      localStorage.setItem(ORIG_VOL_KEY, document.getElementById("origVolumeSlider")?.value || "70");
+      localStorage.setItem(REMOVE_ORIG_VOICE_KEY, String(document.getElementById("optRemoveOrigVoice")?.checked !== false));
       localStorage.setItem(ANTI_CLIP_KEY, String(document.getElementById("optAntiClip")?.checked !== false));
     }
 
@@ -2468,6 +2488,7 @@
     function loadDisplayPrefs() {
       const rawErase = localStorage.getItem(ERASE_MODE_KEY);
       selectedSubVoiceId = localStorage.getItem(VOICE_SUB_ID_KEY) || "fem_panda_fast";
+      const savedRemoveVoice = localStorage.getItem(REMOVE_ORIG_VOICE_KEY);
       const savedAntiClip = localStorage.getItem(ANTI_CLIP_KEY);
       if (document.getElementById("eraseModeSelect")) {
         document.getElementById("eraseModeSelect").value = rawErase === "tat" ? "tat" : "xoa_ai_lama";
@@ -2482,11 +2503,15 @@
         document.getElementById("dubVolumeSlider").value = localStorage.getItem(DUB_VOL_KEY) || "150";
       }
       if (document.getElementById("origVolumeSlider")) {
-        document.getElementById("origVolumeSlider").value = localStorage.getItem(ORIG_VOL_KEY) || "20";
+        document.getElementById("origVolumeSlider").value = localStorage.getItem(ORIG_VOL_KEY) || "70";
+      }
+      if (document.getElementById("optRemoveOrigVoice")) {
+        document.getElementById("optRemoveOrigVoice").checked = savedRemoveVoice === null ? true : savedRemoveVoice === "true";
       }
       if (document.getElementById("optAntiClip")) {
         document.getElementById("optAntiClip").checked = savedAntiClip === null ? true : savedAntiClip === "true";
       }
+      updateOrigVoiceModeUI();
       updateVolumeUI();
       updateSubStylePreview();
       toggleSubStyleArea();
@@ -2771,7 +2796,7 @@
     function updateAiModelsUI(info) {
       if (!info) return;
       const readyCnt = Number(info.ready_count || 0);
-      const totalCnt = Number(info.total_count || 4);
+      const totalCnt = Number(info.total_count || 5);
       const cacheMb = Number(info.cache_size_mb || 0).toFixed(1);
       const badge = document.getElementById("aiModelsCountBadge");
       const sub = document.getElementById("aiModelsCacheSub");
@@ -4076,6 +4101,7 @@
         custom_voice: customVoiceObj,
         dub_volume: Number(job.dub_volume ?? document.getElementById("dubVolumeSlider").value),
         orig_volume: Number(job.orig_volume ?? document.getElementById("origVolumeSlider").value),
+        remove_orig_voice: Boolean(job.remove_orig_voice ?? document.getElementById("optRemoveOrigVoice").checked),
         anti_clipping: Boolean(job.anti_clipping ?? document.getElementById("optAntiClip").checked),
         erase_mode: eraseMode,
         erase_text: eraseMode !== "tat",
@@ -4557,7 +4583,8 @@
       const customVoiceObj = getCustomVoiceById(voiceMode)?.custom_cfg || null;
       const subStyle = document.getElementById("subStyleSelect").value;
       const dubVolume = Number(document.getElementById("dubVolumeSlider").value || 150);
-      const origVolume = Number(document.getElementById("origVolumeSlider").value || 20);
+      const origVolume = Number(document.getElementById("origVolumeSlider").value || 70);
+      const removeOrigVoice = Boolean(document.getElementById("optRemoveOrigVoice").checked);
       const antiClip = Boolean(document.getElementById("optAntiClip").checked);
       const dubbing = Boolean(document.getElementById("optDubbing").checked);
       const burnSub = Boolean(document.getElementById("optBurnSub").checked);
@@ -4584,6 +4611,7 @@
         custom_voice: customVoiceObj,
         dub_volume: dubVolume,
         orig_volume: origVolume,
+        remove_orig_voice: removeOrigVoice,
         anti_clipping: antiClip,
         erase_mode: eraseMode,
         burn_sub: burnSub,
@@ -4624,6 +4652,7 @@
           custom_voice: customVoiceObj,
           dub_volume: dubVolume,
           orig_volume: origVolume,
+          remove_orig_voice: removeOrigVoice,
           anti_clipping: antiClip,
           erase_mode: eraseMode,
           erase_text: eraseMode !== "tat",
@@ -4682,15 +4711,6 @@
       });
     }
 
-    async function checkRemoteVideoAvailable(videoUrl) {
-      try {
-        const res = await fetch(videoUrl, { method: "HEAD", cache: "no-store" });
-        return res.ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
     const MAX_JS_BLOB_BYTES = 180 * 1024 * 1024;
 
     async function fetchVideoBlobWithRetry(videoUrl, onProgress = null, abortSignal = null, maxRetries = 2) {
@@ -4746,6 +4766,75 @@
       return null;
     }
 
+    function renderEditableTranscript() {
+      const box = document.getElementById("transcriptBox");
+      if (!box) return;
+      if (!currentEditingSegments || currentEditingSegments.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">Không có phụ đề hội thoại.</div>`;
+        return;
+      }
+      box.innerHTML = currentEditingSegments.map((s, idx) => {
+        const tStart = formatDurationClock(s.start || 0);
+        const tEnd = formatDurationClock(s.end || 0);
+        const roleTag = s.role ? `<span>• ${escapeHtml(s.role)}</span>` : "";
+        const mimicTag = s.mimic_badge ? `<span class="mimic-tag-pill">${escapeHtml(s.mimic_badge)}</span>` : "";
+        return `
+          <div class="seg-item">
+            <div class="seg-time">
+              <span>#${idx + 1} (${tStart} → ${tEnd})</span>
+              ${roleTag}
+              ${mimicTag}
+            </div>
+            <div class="seg-orig">${escapeHtml(s.orig || "")}</div>
+            <input type="text" class="seg-edit-input" value="${escapeHtml(s.trans || s.orig || "")}" oninput="onSegmentTextEdit(${idx}, this.value)" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onSegmentTextEdit(idx, newVal) {
+      if (currentEditingSegments[idx]) {
+        currentEditingSegments[idx].trans = newVal;
+        markSubtitleNeedsReRender();
+      }
+    }
+
+    async function applyEditedSubtitles() {
+      if (!focusedJobId) return;
+      const url = getBaseUrl();
+      if (!url) {
+        openDrawer("settings");
+        return showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy kết nối Token Colab để cập nhật phụ đề lên video.", "warn");
+      }
+      const btn = document.getElementById("reRenderSubBtn");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang gắn lại phụ đề...";
+      try {
+        const subStyle = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+        const burnSub = Boolean(document.getElementById("optBurnSub")?.checked);
+        const resp = await postSimpleJsonWithRetry(`${url}/api/re_render/${focusedJobId}`, {
+          segments: currentEditingSegments,
+          sub_style: subStyle,
+          burn_sub: burnSub
+        }, 2);
+        if (resp.status < 200 || resp.status >= 300) {
+          throw new Error(`Mã lỗi ${resp.status}`);
+        }
+        cachedVideoBlob = null;
+        await deleteMediaFromDB(focusedJobId);
+        upsertJob({ job_id: focusedJobId, segments: currentEditingSegments });
+        const job = jobHistory.find(j => j.job_id === focusedJobId);
+        await finalizeResult(url, focusedJobId, currentEditingSegments, job?.file_name || cachedFileName, false, job?.ai_engine || "", job?.duration_str || "");
+        showNoticeToast("✅ Đã cập nhật phụ đề!", "Video đã được gắn lại phụ đề mới sắc nét.", "ok");
+      } catch (e) {
+        showNoticeToast("🔴 Lỗi cập nhật phụ đề", e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    }
+
     async function finalizeResult(baseUrl, jobId, segments, origFileName, fromHistory = false, aiEngine = "", durationStr = "") {
       if (activeFinalizeAbort) {
         try { activeFinalizeAbort.abort(); } catch (e) {}
@@ -4772,7 +4861,6 @@
       cachedVideoBlob = vBlob;
       cachedSrtBlob = sBlob;
 
-      // Mở ngay màn hình kết quả để người dùng xem & tải lập tức, không bắt chờ tải full Blob vào RAM
       document.getElementById("section4Card").style.display = "flex";
       document.getElementById("circularProgressBox").style.display = "none";
       document.getElementById("completedShowcase").style.display = "flex";
@@ -4792,7 +4880,7 @@
         activeVideoObjectUrl = URL.createObjectURL(cachedVideoBlob);
         resVideo.src = activeVideoObjectUrl;
       } else if (activeVideoDirectUrl) {
-        resVideo.src = `${activeVideoDirectUrl}?inline=1`;
+        resVideo.src = `${activeVideoDirectUrl}?inline=1&_t=${Date.now()}`;
       }
 
       setResultActionButtonsDisabled(false);
@@ -4800,7 +4888,6 @@
       renderEditableTranscript();
       document.getElementById("completedShowcase").scrollIntoView({ behavior: "smooth" });
 
-      // Tải ngầm file .SRT nhỏ (vài KB) nếu chưa có sẵn trong IndexedDB
       if (!sBlob && remoteSrtUrl) {
         fetch(remoteSrtUrl, { cache: "no-store", signal: myAbort.signal })
           .then(r => (r.ok ? r.blob() : null))
@@ -4810,6 +4897,20 @@
           .catch(() => {});
       }
     }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+    }
+
     function triggerDirectUrlDownload(directUrl, filename) {
       const a = document.createElement("a");
       a.href = directUrl;
@@ -4851,7 +4952,6 @@
           return;
         }
       } catch (e) {
-        // Với file lớn (>180MB) hoặc khi Safari giới hạn RAM JS, chuyển sang trình tải gốc của trình duyệt
         triggerDirectUrlDownload(activeVideoDirectUrl, cachedFileName);
         showNoticeToast("⬇️ Đang tải qua trình duyệt", "Video dung lượng lớn đang được tải trực tiếp về mục Tệp (Downloads) của máy.", "ok", 6000);
       } finally {
