@@ -2240,10 +2240,10 @@
         status: "pending",
         percent: 0,
         downloaded_mb: 0,
-        size_mb: 1530,
-        size: "1.53 GB",
+        size_mb: 1528.1,
+        size: "1528.1 MB",
         load_sec: 0,
-        detail: "Dung lượng chuẩn 1.53 GB (Tự lưu Google Drive Cache sau lần đầu)"
+        detail: "Dung lượng chuẩn 1528.1 MB (Tự lưu Google Drive Cache sau lần đầu)"
       },
       {
         id: "simple_lama",
@@ -2254,10 +2254,10 @@
         status: "pending",
         percent: 0,
         downloaded_mb: 0,
-        size_mb: 196,
-        size: "196 MB",
+        size_mb: 196.3,
+        size: "196.3 MB",
         load_sec: 0,
-        detail: "Dung lượng chuẩn 196 MB (Tẩy nền sắc nét 1:1)"
+        detail: "Dung lượng chuẩn 196.3 MB (Tẩy nền sắc nét 1:1)"
       },
       {
         id: "htdemucs",
@@ -2268,10 +2268,10 @@
         status: "pending",
         percent: 0,
         downloaded_mb: 0,
-        size_mb: 84,
-        size: "84 MB",
+        size_mb: 80.2,
+        size: "80.2 MB",
         load_sec: 0,
-        detail: "Dung lượng chuẩn 84 MB (Giữ nguyên nhạc nền & SFX)"
+        detail: "Dung lượng chuẩn 80.2 MB (Giữ nguyên nhạc nền & SFX)"
       },
       {
         id: "rapidocr",
@@ -2282,10 +2282,10 @@
         status: "pending",
         percent: 0,
         downloaded_mb: 0,
-        size_mb: 15,
-        size: "15 MB",
+        size_mb: 14.8,
+        size: "14.8 MB",
         load_sec: 0,
-        detail: "Dung lượng chuẩn 15 MB (Bắt vùng chữ siêu tốc)"
+        detail: "Dung lượng chuẩn 14.8 MB (Bắt vùng chữ siêu tốc)"
       },
       {
         id: "edge_tts",
@@ -2296,8 +2296,8 @@
         status: "pending",
         percent: 0,
         downloaded_mb: 0,
-        size_mb: 12,
-        size: "12 MB",
+        size_mb: 12.0,
+        size: "12.0 MB",
         load_sec: 0,
         detail: "Xử lý âm thanh phòng thu 48kHz"
       }
@@ -3045,6 +3045,8 @@
       const totalCnt = Number(data.total_count || 5);
       const isLoading = Boolean(data.is_loading);
       const overallPct = Math.max(0, Math.min(100, Number(data.overall_percent || (readyCnt >= totalCnt ? 100 : 0))));
+      const totalDlMb = Number(data.total_downloaded_mb || 0).toFixed(1);
+      const totalSzMb = Number(data.total_size_mb || 1831.4).toFixed(1);
       const cacheMb = Number(data.cache_size_mb || 0).toFixed(1);
 
       const badge = document.getElementById("aiModelsCountBadge");
@@ -3056,13 +3058,13 @@
 
       if (badge) {
         if (isLoading) {
-          badge.textContent = `⏳ Đang tải ${readyCnt}/${totalCnt} (${overallPct}%)`;
+          badge.textContent = `⬇ ${totalDlMb} / ${totalSzMb} MB (${overallPct}%)`;
           badge.style.color = "#fbbf24";
         } else if (readyCnt > 0) {
-          badge.textContent = `✓ ${readyCnt}/${totalCnt} Sẵn sàng (${cacheMb} MB)`;
+          badge.textContent = `✓ ${totalSzMb} / ${totalSzMb} MB (${readyCnt}/${totalCnt})`;
           badge.style.color = "#34d399";
         } else {
-          badge.textContent = `0/${totalCnt} Chờ kết nối`;
+          badge.textContent = `0.0 / ${totalSzMb} MB`;
           badge.style.color = "#60a5fa";
         }
       }
@@ -3076,7 +3078,7 @@
         if (isLoading) {
           sub.textContent = `⚡ ${data.current_action || "Đang tải mô hình AI..."} • Kho lưu: ${data.cache_location || "Colab"}`;
         } else if (readyCnt > 0) {
-          sub.textContent = `Kho lưu đệm: ${data.cache_location || "Colab"} • Đã nạp ${cacheMb} MB vào bộ nhớ.`;
+          sub.textContent = `Kho lưu đệm: ${data.cache_location || "Colab"} • Đã nạp ${totalSzMb} MB vào bộ nhớ.`;
         } else {
           sub.textContent = data.current_action;
         }
@@ -3084,10 +3086,10 @@
 
       if (quickChip) {
         if (isLoading) {
-          quickChip.textContent = `⏳ Tải AI: ${readyCnt}/${totalCnt} (${overallPct}%)`;
+          quickChip.textContent = `⬇ Tải AI: ${totalDlMb}/${totalSzMb} MB (${overallPct}%)`;
           quickChip.className = "status-chip warn-chip";
         } else if (readyCnt >= totalCnt) {
-          quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt} Sẵn sàng`;
+          quickChip.textContent = `🧠 AI Sẵn sàng: ${totalSzMb} MB (${readyCnt}/${totalCnt})`;
           quickChip.className = "status-chip active-guard";
         } else if (readyCnt > 0) {
           quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt}`;
@@ -3114,18 +3116,18 @@
           const st = m.status || "pending";
           const pct = Math.max(0, Math.min(100, Number(m.percent ?? (st === "ready" ? 100 : 0))));
           const dlMb = Number(m.downloaded_mb || 0).toFixed(1);
-          const szMb = Number(m.size_mb || 0).toFixed(0);
+          const szMb = Number(m.size_mb || 0).toFixed(1);
           let pillCls = "amp-idle";
-          let pillTxt = `Chờ (${m.size || ""})`;
+          let pillTxt = `0.0 / ${szMb} MB`;
           if (st === "ready") {
             pillCls = "amp-ready";
-            pillTxt = `✓ Xong (${m.size || ""})`;
+            pillTxt = `✓ ${szMb} / ${szMb} MB`;
           } else if (st === "downloading") {
             pillCls = "amp-warn";
-            pillTxt = `⬇ Tải ${pct}% (${dlMb}/${szMb}MB)`;
+            pillTxt = `⬇ ${dlMb} / ${szMb} MB (${pct}%)`;
           } else if (st === "loading") {
             pillCls = "amp-warn";
-            pillTxt = `⚡ Nạp ${pct}%`;
+            pillTxt = `⚡ Nạp ${dlMb} / ${szMb} MB`;
           } else if (st === "error") {
             pillCls = "amp-err";
             pillTxt = "🔴 Lỗi";
