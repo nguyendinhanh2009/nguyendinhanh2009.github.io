@@ -3018,7 +3018,7 @@
           stopAiModelsLivePolling();
           showNoticeToast("🧠 Đã nạp xong 5/5 mô hình AI!", `Toàn bộ AI (${info.cache_size_mb} MB) đã sẵn sàng xử lý video!`, "ok");
         }
-      }, 1500);
+      }, 1000);
     }
 
     function stopAiModelsLivePolling() {
@@ -3579,6 +3579,8 @@
       else box.textContent = text;
     }
 
+    let tokenAutoCheckTimer = null;
+
     function getBaseUrl() {
       const inputEl = document.getElementById("apiUrl");
       const active = (inputEl ? normalizeColabToken(inputEl.value) : "") || normalizeColabToken(localStorage.getItem(TOKEN_KEY) || "");
@@ -3589,13 +3591,24 @@
       return active;
     }
 
-    function saveTokenDirect(val) {
+    function saveTokenDirect(val, autoConnect = true) {
       const clean = normalizeColabToken(val);
       const inputEl = document.getElementById("apiUrl");
+      if (tokenAutoCheckTimer) {
+        clearTimeout(tokenAutoCheckTimer);
+        tokenAutoCheckTimer = null;
+      }
       if (clean) {
         if (inputEl && inputEl.value !== clean) inputEl.value = clean;
         localStorage.setItem(TOKEN_KEY, clean);
-        setTokenStatusUI("", "⚪ Đã lưu link mới. Bấm 'Kiểm tra kết nối máy chủ' để xác nhận.");
+        if (autoConnect && /^https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i.test(clean)) {
+          setTokenStatusUI("checking", "⏳ Đã nhận link Token, đang tự động kết nối tới Colab...");
+          tokenAutoCheckTimer = setTimeout(() => {
+            checkServer(true);
+          }, 450);
+        } else {
+          setTokenStatusUI("", "⚪ Đã lưu link mới. Bấm 'Kiểm tra kết nối máy chủ' để xác nhận.");
+        }
       } else {
         localStorage.removeItem(TOKEN_KEY);
         setTokenStatusUI("", "⚪ Chưa có Token.");
@@ -3606,7 +3619,7 @@
       e.preventDefault();
       const clean = normalizeColabToken((e.clipboardData || window.clipboardData).getData("text"));
       document.getElementById("apiUrl").value = clean;
-      saveTokenDirect(clean);
+      saveTokenDirect(clean, false);
       if (clean) checkServer(true);
     }
 
@@ -3620,7 +3633,7 @@
           const clean = normalizeColabToken(await navigator.clipboard.readText());
           if (clean) {
             input.value = clean;
-            saveTokenDirect(clean);
+            saveTokenDirect(clean, false);
             await checkServer(true);
             return;
           }
@@ -3631,6 +3644,10 @@
     }
 
     function deleteToken() {
+      if (tokenAutoCheckTimer) {
+        clearTimeout(tokenAutoCheckTimer);
+        tokenAutoCheckTimer = null;
+      }
       document.getElementById("apiUrl").value = "";
       localStorage.removeItem(TOKEN_KEY);
       stopAiModelsLivePolling();
@@ -3673,19 +3690,18 @@
       setTokenStatusUI("checking", "⏳ Đang gửi tín hiệu tới Google Colab...");
 
       let lastErr = null;
-      const maxAttempts = isManual ? 4 : 2;
+      const maxAttempts = isManual ? 6 : 3;
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         if (attempt > 1) {
-          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Cloudflare cập nhật (lần ${attempt}/${maxAttempts})...`);
-          await new Promise(r => setTimeout(r, 2500));
+          setTokenStatusUI("checking", `⏳ Đang chờ đường hầm Cloudflare & DNS cập nhật (lần ${attempt}/${maxAttempts})...`);
+          await new Promise(r => setTimeout(r, 2000));
         }
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const timeoutId = setTimeout(() => controller.abort(), 9000);
         try {
           const res = await fetch(`${url}/health?_t=${Date.now()}`, {
             method: "GET",
             mode: "cors",
-            cache: "no-store",
             signal: controller.signal
           });
           clearTimeout(timeoutId);
@@ -3694,9 +3710,14 @@
           if (data.status === "ok") {
             const gpuInfo = data.gpu || "GPU Ready";
             const isCpuMode = /cpu/i.test(gpuInfo);
+            const aiMod = data.ai_models || null;
             const pausedCnt = jobHistory.filter(j => j.status === "paused").length;
             const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
-            if (isCpuMode && !/kiểm tra/i.test(gpuInfo)) {
+            if (aiMod && aiMod.is_loading) {
+              badge.textContent = `Online • Tải AI ${aiMod.ready_count}/${aiMod.total_count} (${aiMod.overall_percent}%)`;
+              badge.className = "badge online";
+              setTokenStatusUI("ok", `🟢 Đã kết nối Colab thành công! Máy chủ đang nạp AI (${aiMod.ready_count}/${aiMod.total_count} • ${aiMod.overall_percent}%).${extraResume}`);
+            } else if (isCpuMode && !/kiểm tra/i.test(gpuInfo)) {
               badge.textContent = "Online (CPU • Chậm)";
               badge.className = "badge warn";
               setTokenStatusUI("warn", `🟡 Đã nối Colab nhưng đang chạy CPU Mode (chậm hơn T4 GPU ~15 lần).${extraResume}`);
@@ -3706,7 +3727,7 @@
               setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).${extraResume}`);
             }
             if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-            if (data.ai_models) updateAiModelsUI(data.ai_models);
+            if (aiMod) updateAiModelsUI(aiMod);
             else refreshAiModelsInfo(false);
             if (antiSleepEnabled) sendAntiSleepPing(false);
             await syncJobsFromServer(false);
@@ -3730,7 +3751,7 @@
       badge.className = "badge offline";
       const reason = lastErr && lastErr.name === "AbortError"
         ? "Quá thời gian chờ — Colab đã tắt hoặc mạng yếu."
-        : "DNS 5G chưa cập nhật tên miền mới hoặc ô Colab đã dừng.";
+        : "Đường hầm Cloudflare chưa sẵn sàng hoặc ô Colab đã dừng.";
       setTokenStatusUI(
         "err",
         `🔴 Token KHÔNG chạy! ${escapeHtml(reason)} <a href="${escapeHtml(url)}/health" target="_blank" rel="noopener" style="color:#60a5fa; text-decoration:underline; display:inline-block; margin-top:4px;">Mở thử link trên Safari ↗</a>`,
