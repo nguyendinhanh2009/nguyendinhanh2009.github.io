@@ -1861,12 +1861,12 @@
         </div>
         <div class="col">
           <label>Dịch sang ngôn ngữ</label>
-          <select id="tgtLang">
+          <select id="tgtLang" onchange="preloadVoiceCatalogSamples()">
             <option value="vi">Tiếng Việt</option>
             <option value="en">Tiếng Anh (English)</option>
             <option value="zh-cn">Tiếng Trung</option>
-            <option value="ja">Tiếng Nhật</option>
-            <option value="ko">Tiếng Hàn</option>
+            <option value="ja">Tiếng Nhật (Japanese)</option>
+            <option value="ko">Tiếng Hàn (Korean)</option>
           </select>
         </div>
       </div>
@@ -2089,7 +2089,7 @@
 
     <div class="card section4-card" id="section4Card">
       <div class="card-title">
-        <span>4. Tiến trình & Thành phẩm</span>
+        <span>4. Tiến trình 8 Nấc & Thành phẩm</span>
         <span id="sec4Badge" class="badge">Đang xử lý</span>
       </div>
 
@@ -2107,11 +2107,11 @@
           </svg>
           <div class="ring-center">
             <span class="ring-pct" id="ringPct">0%</span>
-            <span class="ring-sub">Chi tiết</span>
+            <span class="ring-sub">8 Nấc AI</span>
           </div>
         </div>
         <div class="ring-filename" id="ringFileName">Đang chuẩn bị...</div>
-        <div class="ring-step-pill" id="ringStepPill">Nấc 1/7 • Tải lên & Tách âm thanh</div>
+        <div class="ring-step-pill" id="ringStepPill">Nấc 1/8 • Tải video lên & Khởi tạo tác vụ</div>
         <div class="ring-status-msg" id="ringStatusMsg">Đang tải video lên máy chủ...</div>
 
         <div class="ring-control-bar" id="ringControlBar">
@@ -2129,7 +2129,7 @@
             <div class="done-title" id="resultTitle">Video thành phẩm</div>
             <div id="resultAiEngineTag" style="font-size:0.75rem; color:#60a5fa; margin-top:2px;"></div>
           </div>
-          <span class="done-pill">✓ Hoàn thành</span>
+          <span class="done-pill">✓ Hoàn thành 8/8 Nấc</span>
         </div>
 
         <div class="done-video-frame" id="doneVideoFrame">
@@ -2227,8 +2227,12 @@
     let currentEditingSegments = [];
     let currentPreviewAudio = null;
     let playingVoiceId = null;
+    let previewVoiceState = "idle";
     let selectedSubVoiceId = "fem_panda_fast";
     let customVoicesList = [];
+    const voicePreviewMemCache = new Map();
+    const voicePreviewInflight = new Map();
+    const SILENT_UNLOCK_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
     const DEFAULT_AI_MODELS_PREVIEW = [
       {
@@ -2337,23 +2341,25 @@
     };
 
     const PIPELINE_STEPS = [
-      { idx: 1, name: "Tải lên & Tách giọng sạch khỏi nhạc nền", range: "0% – 21%" },
-      { idx: 2, name: "Nghe thoại, Quét chữ gốc & Khóa giọng nhân vật", range: "22% – 40%" },
-      { idx: 3, name: "AI hiệu đính ngữ cảnh & Dịch chuẩn 100%", range: "41% – 52%" },
-      { idx: 4, name: "Khóa tọa độ vùng chữ gốc trên video (OCR)", range: "53% – 62%" },
-      { idx: 5, name: "Xóa chữ gốc & Logo (HD 1:1)", range: "63% – 76%" },
-      { idx: 6, name: "Nhại giọng gốc 100% & Lồng tiếng AI", range: "77% – 90%" },
-      { idx: 7, name: "Gắn phụ đề & Xuất file MP4", range: "91% – 100%" }
+      { idx: 1, name: "Tải video lên & Khởi tạo tác vụ", range: "0% – 14%" },
+      { idx: 2, name: "Trích xuất & Tách giọng sạch khỏi nhạc nền", range: "15% – 25%" },
+      { idx: 3, name: "Nghe & bóc tách lời thoại (Whisper AI)", range: "26% – 40%" },
+      { idx: 4, name: "Quét & khóa tọa độ chữ gốc (OCR)", range: "41% – 53%" },
+      { idx: 5, name: "Phân vai nhân vật & Dịch ngữ cảnh AI", range: "54% – 66%" },
+      { idx: 6, name: "Xóa chữ gốc & Logo (SimpleLama HD)", range: "67% – 79%" },
+      { idx: 7, name: "Nhại giọng gốc 100% & Lồng tiếng AI", range: "80% – 91%" },
+      { idx: 8, name: "Gắn phụ đề & Xuất file MP4", range: "92% – 100%" }
     ];
 
     const STEP_PCT_RANGES = {
-      1: [0, 21],
-      2: [22, 40],
-      3: [41, 52],
-      4: [53, 62],
-      5: [63, 76],
-      6: [77, 90],
-      7: [91, 100]
+      1: [0, 14],
+      2: [15, 25],
+      3: [26, 40],
+      4: [41, 53],
+      5: [54, 66],
+      6: [67, 79],
+      7: [80, 91],
+      8: [92, 100]
     };
 
     function escapeHtml(str) {
@@ -2511,22 +2517,6 @@
     function selectVoiceOption(voiceId) {
       selectedSubVoiceId = voiceId;
       saveDisplayPrefs();
-      renderVoiceCatalog();
-    }
-
-    function stopVoicePreview() {
-      if (currentPreviewAudio) {
-        try {
-          currentPreviewAudio.pause();
-        } catch (e) {}
-        currentPreviewAudio = null;
-      }
-      if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (e) {}
-      }
-      playingVoiceId = null;
       renderVoiceCatalog();
     }
 
@@ -3047,7 +3037,6 @@
       const overallPct = Math.max(0, Math.min(100, Number(data.overall_percent || (readyCnt >= totalCnt ? 100 : 0))));
       const totalDlMb = Number(data.total_downloaded_mb || 0).toFixed(1);
       const totalSzMb = Number(data.total_size_mb || 1831.4).toFixed(1);
-      const cacheMb = Number(data.cache_size_mb || 0).toFixed(1);
 
       const badge = document.getElementById("aiModelsCountBadge");
       const overallBar = document.getElementById("aiModelsOverallBar");
@@ -3202,7 +3191,7 @@
           localPctVal = 100;
           rightTag = "Xong 100%";
           if (!detailText) {
-            detailText = `Đã hoàn thành nấc ${st.idx}/7 (${st.name})`;
+            detailText = `Đã hoàn thành nấc ${st.idx}/8 (${st.name})`;
           }
         } else if (st.idx === activeIdx) {
           cls = "active";
@@ -3217,7 +3206,7 @@
           }
         } else {
           if (!detailText) {
-            detailText = `Chờ hoàn tất nấc ${activeIdx}/7 để bắt đầu...`;
+            detailText = `Chờ hoàn tất nấc ${activeIdx}/8 để bắt đầu...`;
           }
         }
 
@@ -3731,37 +3720,151 @@
             if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
             if (aiMod) updateAiModelsUI(aiMod);
             else refreshAiModelsInfo(false);
+            preloadVoiceCatalogSamples();
             if (antiSleepEnabled) sendAntiSleepPing(false);
             await syncJobsFromServer(false);
-            if (isManual && pausedCnt > 0) {
-              showNoticeToast("▶ Sẵn sàng chạy tiếp!", `Có ${pausedCnt} video đang dừng có thể tiếp tục ngay!`, "ok");
-            }
             if (checkBtn) {
               checkBtn.disabled = false;
               checkBtn.textContent = "Kiểm tra kết nối máy chủ";
             }
             return;
           }
-          throw new Error("Phản hồi không hợp lệ");
-        } catch (e) {
+        } catch (err) {
           clearTimeout(timeoutId);
-          lastErr = e;
+          lastErr = err;
         }
       }
 
-      badge.textContent = "Token ngắt / Hết hạn";
+      badge.textContent = "Mất kết nối Colab";
       badge.className = "badge offline";
-      const reason = lastErr && lastErr.name === "AbortError"
-        ? "Quá thời gian chờ — Colab đã tắt hoặc mạng yếu."
-        : "Đường hầm Cloudflare chưa sẵn sàng hoặc ô Colab đã dừng.";
-      setTokenStatusUI(
-        "err",
-        `🔴 Token KHÔNG chạy! ${escapeHtml(reason)} <a href="${escapeHtml(url)}/health" target="_blank" rel="noopener" style="color:#60a5fa; text-decoration:underline; display:inline-block; margin-top:4px;">Mở thử link trên Safari ↗</a>`,
-        true
-      );
+      setTokenStatusUI("err", `🔴 Không kết nối được tới Colab (${lastErr ? lastErr.message : "Timeout"}). Hãy kiểm tra lại link Token!`);
       if (checkBtn) {
         checkBtn.disabled = false;
         checkBtn.textContent = "Kiểm tra kết nối máy chủ";
+      }
+    }
+
+    function stopVoicePreview() {
+      if (currentPreviewAudio) {
+        try {
+          currentPreviewAudio.onplaying = null;
+          currentPreviewAudio.onended = null;
+          currentPreviewAudio.onerror = null;
+          currentPreviewAudio.pause();
+          currentPreviewAudio.currentTime = 0;
+        } catch (e) {}
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      playingVoiceId = null;
+      previewVoiceState = "idle";
+      renderVoiceCatalog();
+    }
+
+    function getSharedPreviewAudioElement() {
+      if (!currentPreviewAudio) {
+        currentPreviewAudio = new Audio();
+        currentPreviewAudio.setAttribute("playsinline", "");
+        currentPreviewAudio.preload = "auto";
+      }
+      return currentPreviewAudio;
+    }
+
+    function getVoicePreviewCacheKey(voiceId, vObj, tgtLang) {
+      const customSig = vObj.custom_cfg
+        ? `${vObj.custom_cfg.gender}_${vObj.custom_cfg.pitch_hz}_${vObj.custom_cfg.rate_pct}_${vObj.custom_cfg.eq_gain}`
+        : (vObj.gender ? `${vObj.gender}_${vObj.pitch_hz}_${vObj.rate_pct}_${vObj.eq_gain}` : "std");
+      return `${tgtLang}_${voiceId}_${customSig}`;
+    }
+
+    async function fetchOrGetVoicePreviewUrl(voiceId, vObj, tgtLang) {
+      const url = getBaseUrl();
+      if (!url) return null;
+      const cKey = getVoicePreviewCacheKey(voiceId, vObj, tgtLang);
+      if (voicePreviewMemCache.has(cKey)) {
+        return voicePreviewMemCache.get(cKey);
+      }
+      if (voicePreviewInflight.has(cKey)) {
+        return await voicePreviewInflight.get(cKey);
+      }
+
+      const task = (async () => {
+        try {
+          const dbRec = await dbGet("vp_" + cKey);
+          if (dbRec && dbRec.audioBlob && dbRec.audioBlob.size > 100) {
+            const objUrl = URL.createObjectURL(dbRec.audioBlob);
+            voicePreviewMemCache.set(cKey, objUrl);
+            return objUrl;
+          }
+        } catch (e) {}
+
+        const payload = { voice_mode: voiceId, tgt_lang: tgtLang, text: vObj.sample };
+        if (vObj.custom_cfg) payload.custom_voice = vObj.custom_cfg;
+        else if (vObj.gender) payload.custom_voice = vObj;
+
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 9000);
+        try {
+          const b64 = encodeUtf8ToBase64Url(JSON.stringify(payload));
+          const res = await fetch(`${url}/api/preview_voice?payload_b64=${encodeURIComponent(b64)}`, {
+            method: "GET",
+            cache: "force-cache",
+            signal: ctrl.signal
+          });
+          clearTimeout(tid);
+          if (res && res.ok) {
+            const blob = await res.blob();
+            if (blob && blob.size > 100) {
+              const mp3Blob = new Blob([blob], { type: "audio/mpeg" });
+              const objUrl = URL.createObjectURL(mp3Blob);
+              voicePreviewMemCache.set(cKey, objUrl);
+              dbPut({ job_id: "vp_" + cKey, audioBlob: mp3Blob, savedAt: Date.now() });
+              return objUrl;
+            }
+          }
+        } catch (e) {
+          clearTimeout(tid);
+        }
+        return null;
+      })();
+
+      voicePreviewInflight.set(cKey, task);
+      try {
+        return await task;
+      } finally {
+        voicePreviewInflight.delete(cKey);
+      }
+    }
+
+    let preloadQueueRunning = false;
+    async function preloadVoiceCatalogSamples() {
+      const url = getBaseUrl();
+      if (!url || preloadQueueRunning) return;
+      preloadQueueRunning = true;
+      try {
+        const tgtLang = document.getElementById("tgtLang")?.value || "vi";
+        const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+        const allVoices = [...customVoicesList, ...(VOICE_SUB_CATALOG[cat] || []), ...Object.values(VOICE_SUB_CATALOG).flat()];
+        const uniqueMap = new Map();
+        for (const v of allVoices) {
+          if (v && v.id && !uniqueMap.has(v.id)) uniqueMap.set(v.id, v);
+        }
+        const list = Array.from(uniqueMap.values());
+        let cursor = 0;
+        await Promise.all(Array.from({ length: 2 }, async () => {
+          while (cursor < list.length) {
+            const item = list[cursor++];
+            const cKey = getVoicePreviewCacheKey(item.id, item, tgtLang);
+            if (!voicePreviewMemCache.has(cKey)) {
+              await fetchOrGetVoicePreviewUrl(item.id, item, tgtLang);
+            }
+          }
+        }));
+      } finally {
+        preloadQueueRunning = false;
       }
     }
 
@@ -4022,6 +4125,9 @@
       listEl.innerHTML = [...filteredCustom, ...builtInList].map(v => {
         const isSel = v.id === selectedSubVoiceId;
         const isPlay = playingVoiceId === v.id;
+        const btnLabel = isPlay
+          ? (previewVoiceState === "loading" ? "⏳ Đang tải..." : "⏹ Dừng")
+          : "▶ Nghe thử";
         return `
           <div class="voice-option-card ${isSel ? "selected" : ""}" onclick="selectVoiceOption('${v.id}')">
             <div class="voice-opt-info">
@@ -4029,69 +4135,97 @@
               <div class="voice-opt-desc">${escapeHtml(v.desc)}</div>
             </div>
             <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-              <button type="button" class="voice-preview-btn ${isPlay ? "playing" : ""}" onclick="event.stopPropagation(); previewVoiceSample('${v.id}')">${isPlay ? "⏹ Dừng" : "▶ Nghe thử"}</button>
+              <button type="button" class="voice-preview-btn ${isPlay ? "playing" : ""}" onclick="event.stopPropagation(); previewVoiceSample('${v.id}')">${btnLabel}</button>
               ${v.isCustom ? `<button type="button" class="btn-danger" style="padding:5px 8px; font-size:0.72rem; border-radius:999px;" onclick="event.stopPropagation(); deleteCustomVoice('${v.id}')">✕</button>` : ""}
             </div>
           </div>
         `;
       }).join("");
+      preloadVoiceCatalogSamples();
     }
 
     async function playVoiceWithConfig(voiceId, vObj) {
-      if (playingVoiceId === voiceId) {
+      if (playingVoiceId === voiceId && previewVoiceState !== "idle") {
         stopVoicePreview();
         return;
       }
       stopVoicePreview();
-      playingVoiceId = voiceId;
-      renderVoiceCatalog();
 
-      const url = getBaseUrl();
       const tgtLang = document.getElementById("tgtLang")?.value || "vi";
+      const cKey = getVoicePreviewCacheKey(voiceId, vObj, tgtLang);
+      const audioEl = getSharedPreviewAudioElement();
 
-      if (url) {
+      const cachedReadyUrl = voicePreviewMemCache.get(cKey);
+      if (cachedReadyUrl) {
+        playingVoiceId = voiceId;
+        previewVoiceState = "playing";
+        renderVoiceCatalog();
+        audioEl.src = cachedReadyUrl;
+        audioEl.currentTime = 0;
+        audioEl.onended = () => {
+          if (playingVoiceId === voiceId) {
+            playingVoiceId = null;
+            previewVoiceState = "idle";
+            renderVoiceCatalog();
+          }
+        };
+        audioEl.onerror = () => {
+          voicePreviewMemCache.delete(cKey);
+          if (playingVoiceId === voiceId) {
+            playingVoiceId = null;
+            previewVoiceState = "idle";
+            renderVoiceCatalog();
+          }
+        };
         try {
-          const payload = { voice_mode: voiceId, tgt_lang: tgtLang, text: vObj.sample };
-          if (vObj.custom_cfg) payload.custom_voice = vObj.custom_cfg;
-          else if (vObj.gender) payload.custom_voice = vObj;
-
-          let res = await fetch(`${url}/api/preview_voice`, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=UTF-8" },
-            body: JSON.stringify(payload)
-          }).catch(() => null);
-
-          if (!res || !res.ok) {
-            res = await fetch(
-              `${url}/api/preview_voice?payload_b64=${encodeURIComponent(encodeUtf8ToBase64Url(JSON.stringify(payload)))}&_t=${Date.now()}`,
-              { cache: "no-store" }
-            ).catch(() => null);
-          }
-
-          if (res && res.ok) {
-            const audioUrl = URL.createObjectURL(await res.blob());
-            const audio = new Audio(audioUrl);
-            currentPreviewAudio = audio;
-            audio.onended = () => {
-              URL.revokeObjectURL(audioUrl);
-              if (playingVoiceId === voiceId) {
-                playingVoiceId = null;
-                renderVoiceCatalog();
-              }
-            };
-            audio.onerror = () => {
-              if (playingVoiceId === voiceId) {
-                playingVoiceId = null;
-                renderVoiceCatalog();
-              }
-            };
-            await audio.play();
-            return;
-          }
+          await audioEl.play();
+          return;
+        } catch (e) {}
+      } else {
+        try {
+          audioEl.src = SILENT_UNLOCK_WAV;
+          audioEl.play().catch(() => {});
         } catch (e) {}
       }
 
+      playingVoiceId = voiceId;
+      previewVoiceState = "loading";
+      renderVoiceCatalog();
+
+      const url = getBaseUrl();
+      if (url) {
+        const fetchedUrl = await fetchOrGetVoicePreviewUrl(voiceId, vObj, tgtLang);
+        if (playingVoiceId !== voiceId) return;
+
+        if (fetchedUrl) {
+          previewVoiceState = "playing";
+          renderVoiceCatalog();
+          audioEl.src = fetchedUrl;
+          audioEl.currentTime = 0;
+          audioEl.onended = () => {
+            if (playingVoiceId === voiceId) {
+              playingVoiceId = null;
+              previewVoiceState = "idle";
+              renderVoiceCatalog();
+            }
+          };
+          audioEl.onerror = () => {
+            if (playingVoiceId === voiceId) {
+              playingVoiceId = null;
+              previewVoiceState = "idle";
+              renderVoiceCatalog();
+            }
+          };
+          try {
+            await audioEl.play();
+            return;
+          } catch (e) {}
+        }
+      }
+
       if ("speechSynthesis" in window) {
+        previewVoiceState = "playing";
+        renderVoiceCatalog();
         const utter = new SpeechSynthesisUtterance(vObj.sample);
         utter.lang = tgtLang === "vi" ? "vi-VN" : "en-US";
         utter.pitch = vObj.pitch || 1.0;
@@ -4099,18 +4233,21 @@
         utter.onend = () => {
           if (playingVoiceId === voiceId) {
             playingVoiceId = null;
+            previewVoiceState = "idle";
             renderVoiceCatalog();
           }
         };
         utter.onerror = () => {
           if (playingVoiceId === voiceId) {
             playingVoiceId = null;
+            previewVoiceState = "idle";
             renderVoiceCatalog();
           }
         };
         window.speechSynthesis.speak(utter);
       } else {
         playingVoiceId = null;
+        previewVoiceState = "idle";
         renderVoiceCatalog();
         showNoticeToast("⚠️ Cần nối Colab", "Hãy kết nối Colab để nghe thử giọng AI thực tế.", "warn");
       }
@@ -4147,13 +4284,14 @@
     }
 
     function inferStepIndex(pct) {
-      if (pct <= 21) return 1;
-      if (pct <= 40) return 2;
-      if (pct <= 52) return 3;
-      if (pct <= 62) return 4;
-      if (pct <= 76) return 5;
-      if (pct <= 90) return 6;
-      return 7;
+      if (pct <= 14) return 1;
+      if (pct <= 25) return 2;
+      if (pct <= 40) return 3;
+      if (pct <= 53) return 4;
+      if (pct <= 66) return 5;
+      if (pct <= 79) return 6;
+      if (pct <= 91) return 7;
+      return 8;
     }
 
     function updateRingControlButtons(job) {
@@ -4179,7 +4317,7 @@
         pauseBtn.style.display = "inline-flex";
         resumeBtn.style.display = "none";
         if (badgeEl) {
-          badgeEl.textContent = job.duration_str ? `Đang xử lý • ⏱ ${job.duration_str}` : "Đang xử lý";
+          badgeEl.textContent = job.duration_str ? `Đang xử lý 8 Nấc • ⏱ ${job.duration_str}` : "Đang xử lý 8 Nấc";
           badgeEl.className = "badge";
         }
       }
@@ -4461,6 +4599,8 @@
         erase_text: eraseMode !== "tat",
         burn_sub: Boolean(job.burn_sub ?? document.getElementById("optBurnSub").checked),
         sub_style: job.sub_style || document.getElementById("subStyleSelect").value,
+        sub_position: job.sub_position || document.getElementById("subPositionSelect").value,
+        sub_scale: Number(job.sub_scale ?? document.getElementById("subScaleSelect").value),
         logo_boxes: job.logo_boxes || logoBoxes || [],
         ai_provider: document.getElementById("aiProviderSelect").value,
         gemini_keys_csv: geminiKeysList.join(","),
@@ -4481,13 +4621,13 @@
             step_index: nextSt,
             duration_sec: data.duration_sec || job.duration_sec || 0,
             duration_str: durStr,
-            message: `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`
+            message: `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/8 (${newPct}%)...`
           });
           if (focusedJobId === jobId) {
-            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`, nextSt, "", null, durStr, job.step_details, job.step_percents);
+            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/8 (${newPct}%)...`, nextSt, "", null, durStr, job.step_details, job.step_percents);
           }
           ensureBackgroundPoller();
-          showNoticeToast("▶ Đang chạy tiếp!", `Bỏ qua các nấc đã xong, chạy tiếp Nấc ${nextSt}/7.`, "ok");
+          showNoticeToast("▶ Đang chạy tiếp!", `Bỏ qua các nấc đã xong, chạy tiếp Nấc ${nextSt}/8.`, "ok");
           return;
         }
 
@@ -4500,14 +4640,13 @@
             showNoticeToast("⚠️ Cần file video gốc", "Hãy chọn lại video ở Mục 1 rồi bấm Tiếp tục.", "warn");
             return;
           }
-          showCircularProgress(5, job.file_name, "Đang chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", 5, job.duration_str);
+          showCircularProgress(5, job.file_name, "Đang chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/8 • Đồng bộ sang tài khoản mới", 15, job.duration_str);
           await uploadBlobInChunks(url, jobId, localSrc, "orig.mp4", (upPct, sentB, totB) => {
             const msg = `Đang nạp video sang tài khoản mới: ${(sentB / 1048576).toFixed(1)}/${(totB / 1048576).toFixed(1)} MB (${upPct}%)...`;
             const barPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
-            const st1Pct = Math.round(upPct * 0.72);
-            upsertJob({ job_id: jobId, status: "uploading", progress: barPct, step_percent: st1Pct, message: msg });
+            upsertJob({ job_id: jobId, status: "uploading", progress: barPct, step_percent: upPct, message: msg });
             if (focusedJobId === jobId) {
-              showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", st1Pct, job.duration_str);
+              showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/8 • Đồng bộ sang tài khoản mới", upPct, job.duration_str);
             }
           });
           if (localCpZip) await uploadBlobInChunks(url, jobId, localCpZip, "uploaded_cp.zip");
@@ -4552,7 +4691,7 @@
       const activeIdx = stepIndex || inferStepIndex(clamped);
       const stepObj = PIPELINE_STEPS.find(x => x.idx === activeIdx);
       const localPct = calcStepLocalPct(clamped, activeIdx, stepPercent);
-      document.getElementById("ringStepPill").textContent = stepTitle || `Nấc ${activeIdx}/7 • ${stepObj ? stepObj.name : "Đang xử lý"} (${localPct}%)`;
+      document.getElementById("ringStepPill").textContent = stepTitle || `Nấc ${activeIdx}/8 • ${stepObj ? stepObj.name : "Đang xử lý"} (${localPct}%)`;
       if (statusMsg) {
         document.getElementById("ringStatusMsg").textContent = statusMsg;
       }
@@ -4648,9 +4787,9 @@
           const durSec = data.duration_sec || job.duration_sec || 0;
 
           if (data.status === "processing" || data.status === "queued") {
-            const rawPct = data.status === "queued" ? 15 : Math.min(99, Math.max(15, Math.round(data.progress || 15)));
-            const exactPct = Math.max(job.progress || 15, rawPct);
-            const curStepIdx = Math.max(job.step_index || 1, data.step_index || inferStepIndex(exactPct));
+            const rawPct = data.status === "queued" ? 14 : Math.min(99, Math.max(14, Math.round(data.progress || 14)));
+            const exactPct = Math.max(job.progress || 14, rawPct);
+            const curStepIdx = Math.max(job.step_index || 2, data.step_index || inferStepIndex(exactPct));
             const curStepPct = typeof data.step_percent === "number" ? data.step_percent : null;
             const mergedDetails = { ...(job.step_details || {}), ...(data.step_details || {}) };
             const mergedPercents = { ...(job.step_percents || {}), ...(data.step_percents || {}) };
@@ -4672,9 +4811,9 @@
             if (focusedJobId === job.job_id) {
               showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", curStepIdx, data.step_title, curStepPct, durStr, mergedDetails, mergedPercents);
             }
-            if (exactPct >= 21) syncCheckpointFromServer(url, job.job_id, false);
+            if (exactPct >= 25) syncCheckpointFromServer(url, job.job_id, false);
           } else if (data.status === "paused") {
-            const pPct = Math.max(15, Math.round(data.progress || job.progress || 15));
+            const pPct = Math.max(14, Math.round(data.progress || job.progress || 14));
             const mergedDetails = { ...(job.step_details || {}), ...(data.step_details || {}) };
             const mergedPercents = { ...(job.step_percents || {}), ...(data.step_percents || {}) };
             upsertJob({
@@ -4700,7 +4839,7 @@
               job_id: job.job_id,
               status: "completed",
               progress: 100,
-              step_index: 7,
+              step_index: 8,
               step_percent: 100,
               step_details: mergedDetails,
               step_percents: mergedPercents,
@@ -4963,6 +5102,8 @@
       const voiceMode = getEffectiveVoiceMode();
       const customVoiceObj = getCustomVoiceById(voiceMode)?.custom_cfg || null;
       const subStyle = document.getElementById("subStyleSelect").value;
+      const subPosition = document.getElementById("subPositionSelect").value;
+      const subScale = Number(document.getElementById("subScaleSelect").value || 1.0);
       const dubVolume = Number(document.getElementById("dubVolumeSlider").value || 150);
       const origVolume = Number(document.getElementById("origVolumeSlider").value || 70);
       const removeOrigVoice = Boolean(document.getElementById("optRemoveOrigVoice").checked);
@@ -4982,8 +5123,8 @@
         status: "uploading",
         progress: 1,
         step_index: 1,
-        step_percent: 2,
-        step_title: "Nấc 1/7 • Tải lên & Tách âm thanh gốc",
+        step_percent: 5,
+        step_title: "Nấc 1/8 • Tải video lên & Khởi tạo tác vụ",
         message: "Đang chuẩn bị tải video lên Colab...",
         src_lang: srcLang,
         tgt_lang: tgtLang,
@@ -4997,12 +5138,14 @@
         erase_mode: eraseMode,
         burn_sub: burnSub,
         sub_style: subStyle,
+        sub_position: subPosition,
+        sub_scale: subScale,
         logo_boxes: [...logoBoxes],
         created_at: nowStr,
         api_url: url
       });
 
-      showCircularProgress(1, fileName, "Đang chuẩn bị tải video lên Colab...", 1, "Nấc 1/7 • Tải lên & Tách âm thanh gốc", 2, selectedFileDurationStr);
+      showCircularProgress(1, fileName, "Đang chuẩn bị tải video lên Colab...", 1, "Nấc 1/8 • Tải video lên & Khởi tạo tác vụ", 5, selectedFileDurationStr);
       document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
 
       saveSourceFileToDB(jobId, selectedFile);
@@ -5013,10 +5156,10 @@
           const totMb = (totB / 1048576).toFixed(1);
           const msg = `Đang tải video lên Colab: ${sentMb}/${totMb} MB (${upPct}%)...`;
           const overallPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
-          const st1Pct = Math.max(2, Math.round(upPct * 0.74));
+          const st1Pct = Math.max(5, upPct);
           upsertJob({ job_id: jobId, status: "uploading", progress: overallPct, step_index: 1, step_percent: st1Pct, message: msg });
           if (focusedJobId === jobId) {
-            showCircularProgress(overallPct, fileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh gốc", st1Pct, selectedFileDurationStr);
+            showCircularProgress(overallPct, fileName, msg, 1, "Nấc 1/8 • Tải video lên & Khởi tạo tác vụ", st1Pct, selectedFileDurationStr);
           }
         });
 
@@ -5039,6 +5182,8 @@
           erase_text: eraseMode !== "tat",
           burn_sub: burnSub,
           sub_style: subStyle,
+          sub_position: subPosition,
+          sub_scale: subScale,
           logo_boxes: [...logoBoxes],
           ai_provider: aiProvider,
           gemini_keys_csv: geminiKeysList.join(","),
@@ -5062,15 +5207,20 @@
         upsertJob({
           job_id: jobId,
           status: "processing",
-          progress: 15,
-          step_index: 1,
-          step_percent: 75,
+          progress: 14,
+          step_index: 2,
+          step_percent: 5,
+          step_details: {
+            "1": `Đã tải video lên Colab thành công (100%)!`,
+            "2": "Chuẩn bị trích xuất & tách giọng sạch khỏi nhạc nền..."
+          },
+          step_percents: { "1": 100, "2": 5 },
           duration_sec: durSec,
           duration_str: durStr,
-          message: "Đã tải lên xong • Chuẩn hóa âm thanh gốc nguyên bản..."
+          message: "Đã tải lên xong (Nấc 1/8) • Chuẩn bị tách giọng sạch khỏi nhạc nền..."
         });
         if (focusedJobId === jobId) {
-          showCircularProgress(15, fileName, "Đã tải lên xong • Chuẩn hóa âm thanh gốc nguyên bản...", 1, "Nấc 1/7 • Tải lên & Chuẩn hóa âm thanh gốc", 75, durStr);
+          showCircularProgress(14, fileName, "Đã tải lên xong (Nấc 1/8) • Chuẩn bị tách giọng sạch khỏi nhạc nền...", 2, "Nấc 2/8 • Trích xuất & Tách giọng sạch khỏi nhạc nền", 5, durStr);
         }
         ensureBackgroundPoller();
       } catch (err) {
@@ -5078,7 +5228,7 @@
         const errMsg = `Mất kết nối khi tải lên (${err.message}) — Kiểm tra Token Colab rồi bấm Tiếp tục!`;
         upsertJob({ job_id: jobId, status: "paused", message: errMsg });
         if (focusedJobId === jobId) {
-          showCircularProgress(jobHistory.find(j => j.job_id === jobId)?.progress || 1, fileName, errMsg, 1, "Nấc 1/7 • Tạm dừng", null, selectedFileDurationStr);
+          showCircularProgress(jobHistory.find(j => j.job_id === jobId)?.progress || 1, fileName, errMsg, 1, "Nấc 1/8 • Tạm dừng", null, selectedFileDurationStr);
           updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
         }
         showNoticeToast("🔴 Tạm dừng tải lên", err.message, "err", 6000);
@@ -5300,10 +5450,14 @@
       btn.textContent = "⏳ Đang gắn lại phụ đề...";
       try {
         const subStyle = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+        const subPosition = document.getElementById("subPositionSelect")?.value || "bottom";
+        const subScale = Number(document.getElementById("subScaleSelect")?.value || 1.0);
         const burnSub = Boolean(document.getElementById("optBurnSub")?.checked);
         const resp = await postSimpleJsonWithRetry(`${url}/api/re_render/${focusedJobId}`, {
           segments: currentEditingSegments,
           sub_style: subStyle,
+          sub_position: subPosition,
+          sub_scale: subScale,
           burn_sub: burnSub
         }, 2);
         if (resp.status < 200 || resp.status >= 300) {
