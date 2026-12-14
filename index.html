@@ -2855,61 +2855,61 @@
         if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy dán Token Colab trước.", "warn");
         return;
       }
-      try {
-        const res = await fetch(`${url}/api/drive/storage`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const info = await res.json();
-        updateDriveStorageUI(info);
-        if (showAlert) {
-          showNoticeToast("☁️ Dung lượng Google Drive", `Đã dùng ${info.used_gb} GB / ${info.total_gb} GB (${info.percent}%).`, "ok");
-        }
-      } catch (e) {
-        if (showAlert) showNoticeToast("🔴 Lỗi đọc Drive", "Không đọc được dung lượng Drive từ Colab.", "err");
-      }
-    }
-
-    async function cleanupDriveStorage() {
-      const url = getBaseUrl();
-      if (!url) return showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy kết nối Colab trước.", "warn");
-      try {
-        const res = await fetch(`${url}/api/drive/cleanup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: "temp" })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-        showNoticeToast("🧹 Đã dọn file tạm", `Giải phóng được ${data.freed_mb || 0} MB trên Drive!`, "ok");
-      } catch (e) {
-        showNoticeToast("🔴 Lỗi dọn file", "Không thể dọn file tạm trên Colab.", "err");
-      }
-    }
-
-    function maskApiKey(k) {
-      return (showAllKeysMask || k.length <= 12) ? k : `${k.slice(0, 6)}••••${k.slice(-4)}`;
-    }
-
-    function renderSingleKeyList(type, list, containerId, badgeId) {
-      const container = document.getElementById(containerId);
-      const badge = document.getElementById(badgeId);
-      if (badge) badge.textContent = `${list.length} Key`;
+    function renderStepsTimeline(currentPct, stepIndex, stepPercent = null, statusMsg = "", stepDetailsMap = null, stepPercentsMap = null) {
+      const container = document.getElementById("stepsTimeline");
       if (!container) return;
-      if (list.length === 0) {
-        container.innerHTML = `<div style="font-size:0.74rem; color:#64748b; text-align:center; padding:6px 0;">Chưa có Key ${type.toUpperCase()} nào.</div>`;
-        return;
-      }
-      container.innerHTML = list.map((k, idx) => {
-        const st = keyStatusCache[k] || { state: "idle", label: "Sẵn sàng" };
-        const stCls = st.state === "ok" ? "kst-ok" : (st.state === "err" ? "kst-err" : "kst-idle");
+      const activeIdx = stepIndex || inferStepIndex(currentPct);
+      const detailsObj = (stepDetailsMap && typeof stepDetailsMap === "object") ? stepDetailsMap : {};
+      const percentsObj = (stepPercentsMap && typeof stepPercentsMap === "object") ? stepPercentsMap : {};
+
+      container.innerHTML = PIPELINE_STEPS.map(st => {
+        let cls = "";
+        let icon = "○";
+        let rightTag = st.range;
+        let detailText = detailsObj[String(st.idx)] || "";
+        let localPctVal = 0;
+
+        if (st.idx < activeIdx || currentPct >= 100) {
+          cls = "done";
+          icon = "✓";
+          localPctVal = 100;
+          rightTag = "Xong 100%";
+          if (!detailText) {
+            detailText = `Đã hoàn thành nấc ${st.idx}/7 (${st.name})`;
+          }
+        } else if (st.idx === activeIdx) {
+          cls = "active";
+          icon = "⚡";
+          const apiStepP = typeof percentsObj[String(st.idx)] === "number" ? percentsObj[String(st.idx)] : stepPercent;
+          localPctVal = calcStepLocalPct(currentPct, st.idx, apiStepP);
+          rightTag = `${localPctVal}% (Tổng ${Math.round(currentPct)}%)`;
+          if (statusMsg) {
+            detailText = statusMsg;
+          } else if (!detailText) {
+            detailText = `Đang thực thi ${st.name.toLowerCase()}...`;
+          }
+        } else {
+          if (!detailText) {
+            detailText = `Chờ hoàn tất nấc ${activeIdx}/7 để bắt đầu...`;
+          }
+        }
+
+        const subColor = cls === "active" ? "#93c5fd" : (cls === "done" ? "#6ee7b7" : "#64748b");
+        const activeBarHtml = cls === "active"
+          ? `<div style="width:100%; height:4px; background:#0f172a; border-radius:999px; overflow:hidden; margin-top:4px;"><div style="width:${localPctVal}%; height:100%; background:linear-gradient(90deg,#3b82f6,#10b981); transition:width 0.3s;"></div></div>`
+          : "";
+
         return `
-          <div class="key-chip-item">
-            <div class="key-chip-left">
-              <span class="key-chip-idx">#${idx + 1}</span>
-              <span class="key-chip-code">${escapeHtml(maskApiKey(k))}</span>
+          <div class="step-row ${cls}" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="step-row-left">
+                <span>${icon}</span>
+                <span>Nấc ${st.idx}: ${st.name}</span>
+              </div>
+              <span class="step-row-pct">${rightTag}</span>
             </div>
-            <span class="key-chip-status ${stCls}">${escapeHtml(st.label)}</span>
-            <button type="button" class="btn-danger" style="padding:3px 7px; font-size:0.72rem; border-radius:6px;" onclick="removeAiKey('${type}', ${idx})">✕</button>
+            <div style="font-size:0.72rem; font-weight:500; color:${subColor}; margin-top:2px; line-height:1.35;">↳ ${escapeHtml(detailText)}</div>
+            ${activeBarHtml}
           </div>
         `;
       }).join("");
@@ -3848,7 +3848,9 @@
         job.step_index,
         job.step_title,
         job.step_percent,
-        job.duration_str
+        job.duration_str,
+        job.step_details,
+        job.step_percents
       );
       updateRingControlButtons(job);
       renderHistoryDrawer();
@@ -3881,7 +3883,7 @@
       upsertJob({ job_id: jobId, status: "paused", progress: curPct, message: pauseMsg });
       if (focusedJobId === jobId) {
         const updatedJob = jobHistory.find(j => j.job_id === jobId);
-        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title, job.step_percent, job.duration_str, job.step_details, job.step_percents);
         updateRingControlButtons(updatedJob);
       }
       showNoticeToast("⏸ Đã tạm dừng video", "Tiến trình đã được giữ nguyên.", "warn");
@@ -4089,7 +4091,7 @@
 
       const resumeStartPct = Math.max(15, job.progress || 15);
       upsertJob({ job_id: jobId, status: "processing", api_url: url, progress: resumeStartPct, message: "Đang kết nối lại Token Colab..." });
-      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title, job.step_percent, job.duration_str);
+      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title, job.step_percent, job.duration_str, job.step_details, job.step_percents);
 
       const jsonPayload = {
         job_id: jobId,
@@ -4130,7 +4132,7 @@
             message: `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`
           });
           if (focusedJobId === jobId) {
-            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`, nextSt, "", null, durStr);
+            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`, nextSt, "", null, durStr, job.step_details, job.step_percents);
           }
           ensureBackgroundPoller();
           showNoticeToast("▶ Đang chạy tiếp!", `Bỏ qua các nấc đã xong, chạy tiếp Nấc ${nextSt}/7.`, "ok");
@@ -4177,15 +4179,40 @@
         const errMsg = `Không chạy tiếp được (${err.message}) — Kiểm tra lại Colab rồi bấm Tiếp tục!`;
         upsertJob({ job_id: jobId, status: "paused", message: errMsg });
         if (focusedJobId === jobId) {
-          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title, job.step_percent, job.duration_str, job.step_details, job.step_percents);
           updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
         }
         showNoticeToast("🔴 Chưa tiếp tục được", err.message, "err", 6000);
       }
     }
+    function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "", stepPercent = null, durationStr = "", stepDetailsMap = null, stepPercentsMap = null) {
+      document.getElementById("section4Card").style.display = "flex";
+      document.getElementById("circularProgressBox").style.display = "flex";
+      document.getElementById("completedShowcase").style.display = "none";
 
-    function resumeFocusedJob() {
-      if (focusedJobId) resumeJobById(focusedJobId);
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      document.getElementById("ringFg").style.strokeDashoffset = RING_CIRCUMFERENCE - (clamped / 100) * RING_CIRCUMFERENCE;
+      document.getElementById("ringPct").textContent = `${clamped}%`;
+      if (fileName) {
+        document.getElementById("ringFileName").textContent = durationStr ? `${fileName} (⏱ ${durationStr})` : fileName;
+      }
+      const activeIdx = stepIndex || inferStepIndex(clamped);
+      const stepObj = PIPELINE_STEPS.find(x => x.idx === activeIdx);
+      const localPct = calcStepLocalPct(clamped, activeIdx, stepPercent);
+      document.getElementById("ringStepPill").textContent = stepTitle || `Nấc ${activeIdx}/7 • ${stepObj ? stepObj.name : "Đang xử lý"} (${localPct}%)`;
+      if (statusMsg) {
+        document.getElementById("ringStatusMsg").textContent = statusMsg;
+      }
+      const curJob = focusedJobId ? jobHistory.find(j => j.job_id === focusedJobId) : null;
+      renderStepsTimeline(
+        clamped,
+        activeIdx,
+        stepPercent,
+        statusMsg,
+        stepDetailsMap || curJob?.step_details,
+        stepPercentsMap || curJob?.step_percents
+      );
+      updateRingControlButtons(curJob);
     }
 
     async function loadHistoryResult(jobId) {
@@ -4247,7 +4274,7 @@
           const pMsg = `⚠️ Phiên Colab mới chưa có tác vụ này (${job.progress || 15}%) — Bấm Tiếp tục để chạy nốt!`;
           upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
           if (focusedJobId === job.job_id) {
-            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str, job.step_details, job.step_percents);
           }
           showNoticeToast("⚠️ Cần đồng bộ tác vụ", "Colab vừa khởi động lại. Bấm 'Tiếp tục trên Token mới'!", "warn", 6000);
         }
@@ -4262,7 +4289,7 @@
       const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
       upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
       if (focusedJobId === job.job_id) {
-        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str, job.step_details, job.step_percents);
       }
       showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token mới rồi bấm Tiếp tục!", "err", 7000);
     }
@@ -4294,6 +4321,8 @@
             const exactPct = Math.max(job.progress || 15, rawPct);
             const curStepIdx = Math.max(job.step_index || 1, data.step_index || inferStepIndex(exactPct));
             const curStepPct = typeof data.step_percent === "number" ? data.step_percent : null;
+            const mergedDetails = { ...(job.step_details || {}), ...(data.step_details || {}) };
+            const mergedPercents = { ...(job.step_percents || {}), ...(data.step_percents || {}) };
             upsertJob({
               job_id: job.job_id,
               status: data.status,
@@ -4301,6 +4330,8 @@
               step_index: curStepIdx,
               step_percent: curStepPct,
               step_title: data.step_title || "",
+              step_details: mergedDetails,
+              step_percents: mergedPercents,
               duration_sec: durSec,
               duration_str: durStr,
               message: data.message || "Đang xử lý...",
@@ -4308,11 +4339,13 @@
               segments: data.segments || job.segments || []
             });
             if (focusedJobId === job.job_id) {
-              showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", curStepIdx, data.step_title, curStepPct, durStr);
+              showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", curStepIdx, data.step_title, curStepPct, durStr, mergedDetails, mergedPercents);
             }
             if (exactPct >= 21) syncCheckpointFromServer(url, job.job_id, false);
           } else if (data.status === "paused") {
             const pPct = Math.max(15, Math.round(data.progress || job.progress || 15));
+            const mergedDetails = { ...(job.step_details || {}), ...(data.step_details || {}) };
+            const mergedPercents = { ...(job.step_percents || {}), ...(data.step_percents || {}) };
             upsertJob({
               job_id: job.job_id,
               status: "paused",
@@ -4320,20 +4353,26 @@
               step_index: data.step_index || job.step_index,
               step_percent: data.step_percent ?? job.step_percent,
               step_title: data.step_title || job.step_title || "",
+              step_details: mergedDetails,
+              step_percents: mergedPercents,
               duration_sec: durSec,
               duration_str: durStr,
               message: data.message || `⏸ Đã tạm dừng ở ${pPct}%`
             });
             if (focusedJobId === job.job_id) {
-              showCircularProgress(pPct, job.file_name, data.message || `⏸ Đã tạm dừng ở ${pPct}%`, data.step_index || job.step_index, data.step_title, data.step_percent, durStr);
+              showCircularProgress(pPct, job.file_name, data.message || `⏸ Đã tạm dừng ở ${pPct}%`, data.step_index || job.step_index, data.step_title, data.step_percent, durStr, mergedDetails, mergedPercents);
             }
           } else if (data.status === "completed") {
+            const mergedDetails = { ...(job.step_details || {}), ...(data.step_details || {}) };
+            const mergedPercents = { ...(job.step_percents || {}), ...(data.step_percents || {}) };
             upsertJob({
               job_id: job.job_id,
               status: "completed",
               progress: 100,
               step_index: 7,
               step_percent: 100,
+              step_details: mergedDetails,
+              step_percents: mergedPercents,
               duration_sec: durSec,
               duration_str: durStr,
               message: "Hoàn tất!",
@@ -4350,7 +4389,7 @@
             const errMsg = data.message || "Lỗi xử lý trên Colab";
             upsertJob({ job_id: job.job_id, status: "error", message: errMsg });
             if (focusedJobId === job.job_id) {
-              showCircularProgress(job.progress || 15, job.file_name, `Lỗi: ${errMsg}`, job.step_index, "Gặp lỗi xử lý", job.step_percent, durStr);
+              showCircularProgress(job.progress || 15, job.file_name, `Lỗi: ${errMsg}`, job.step_index, "Gặp lỗi xử lý", job.step_percent, durStr, job.step_details, job.step_percents);
             }
           }
         } catch (err) {
@@ -4888,13 +4927,41 @@
       renderEditableTranscript();
       document.getElementById("completedShowcase").scrollIntoView({ behavior: "smooth" });
 
+      const saveBtn = document.getElementById("saveLibraryBtn");
+      if (saveBtn) {
+        saveBtn.textContent = cachedVideoBlob ? "📲 Lưu vào Thư viện (Sẵn sàng)" : "📲 Lưu vào Thư viện";
+      }
+
       if (!sBlob && remoteSrtUrl) {
         fetch(remoteSrtUrl, { cache: "no-store", signal: myAbort.signal })
           .then(r => (r.ok ? r.blob() : null))
           .then(sb => {
-            if (sb && !myAbort.signal.aborted) cachedSrtBlob = sb;
+            if (sb && !myAbort.signal.aborted) {
+              cachedSrtBlob = sb;
+              if (cachedVideoBlob) saveMediaToDB(jobId, cachedVideoBlob, cachedSrtBlob);
+            }
           })
           .catch(() => {});
+      }
+
+      // Tự động nạp ngầm video từ Drive/Colab vào bộ nhớ đệm thiết bị để nút "Lưu vào Thư viện" bật ngay tức thì không bắt chờ tải!
+      if (!vBlob && remoteVideoUrl && !isDownloadingVideo) {
+        isDownloadingVideo = true;
+        if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện (Đang nạp đệm...)";
+        fetchVideoBlobWithRetry(remoteVideoUrl, null, myAbort.signal, 2)
+          .then(async fetchedBlob => {
+            if (fetchedBlob && !myAbort.signal.aborted) {
+              cachedVideoBlob = fetchedBlob;
+              await saveMediaToDB(jobId, fetchedBlob, cachedSrtBlob);
+              if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện (Sẵn sàng)";
+            }
+          })
+          .catch(() => {
+            if (saveBtn && !myAbort.signal.aborted) saveBtn.textContent = "📲 Lưu vào Thư viện";
+          })
+          .finally(() => {
+            isDownloadingVideo = false;
+          });
       }
     }
 
@@ -4983,10 +5050,60 @@
     }
 
     async function saveToLibrary() {
-      if (!cachedVideoBlob && activeVideoDirectUrl) {
-        if (isDownloadingVideo) {
-          return showNoticeToast("⏳ Đang tải video", "Video đang được chuẩn bị, vui lòng đợi giây lát...", "warn");
+      // Ưu tiên 1: Dùng ngay video đã nạp sẵn trên Drive/bộ nhớ đệm để gọi thẳng bảng Lưu vào Ảnh (Photos) của hệ điều hành mà không bắt tải lại!
+      if (cachedVideoBlob) {
+        try {
+          const file = new File([cachedVideoBlob], cachedFileName, { type: "video/mp4" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: cachedFileName });
+            showNoticeToast("✅ Đã mở Lưu vào Thư viện!", "Chọn 'Lưu Video' (Save Video) để đưa thẳng vào Ảnh.", "ok", 4500);
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
         }
+        triggerBlobDownload(cachedVideoBlob, cachedFileName);
+        showNoticeToast("📲 Đã chuyển sang Thư viện/Tệp", "Video đã lưu sẵn trên Google Drive và được đưa vào thiết bị.", "ok", 5000);
+        return;
+      }
+
+      // Ưu tiên 2: Nếu video đang nạp đệm hoặc quá lớn (>180MB), gọi lưu trực tiếp từ Google Drive / Colab mà không ép vòng tải JS trung gian
+      if (activeVideoDirectUrl) {
+        const saveBtn = document.getElementById("saveLibraryBtn");
+        const origLabel = saveBtn ? saveBtn.textContent : "📲 Lưu vào Thư viện";
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = "⏳ Đang kết nối Thư viện...";
+        }
+        try {
+          const fetched = await fetchVideoBlobWithRetry(activeVideoDirectUrl, null, null, 1);
+          if (fetched) {
+            cachedVideoBlob = fetched;
+            if (focusedJobId) await saveMediaToDB(focusedJobId, fetched, cachedSrtBlob);
+            const file = new File([fetched], cachedFileName, { type: "video/mp4" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: cachedFileName });
+              showNoticeToast("✅ Đã lưu vào Thư viện!", "Video đã được lưu vào Thư viện Ảnh & Google Drive.", "ok", 5000);
+              return;
+            }
+            triggerBlobDownload(fetched, cachedFileName);
+            return;
+          }
+        } catch (e) {
+          const driveSaveUrl = `${activeVideoDirectUrl}${activeVideoDirectUrl.includes("?") ? "&" : "?"}save_library=1`;
+          triggerDirectUrlDownload(driveSaveUrl, cachedFileName);
+          showNoticeToast("☁️ Đã lưu trên Google Drive & mở Thư viện", "Video đã nằm sẵn trên Google Drive; chạm 'Lưu Video' để đưa vào Ảnh.", "ok", 6000);
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = origLabel;
+          }
+        }
+        return;
+      }
+
+      showNoticeToast("⚠️ Chưa có video", "Vui lòng xử lý xong video trước khi lưu vào Thư viện.", "warn");
+    }
         isDownloadingVideo = true;
         const saveBtn = document.getElementById("saveLibraryBtn");
         const origLabel = saveBtn ? saveBtn.textContent : "📲 Lưu vào Thư viện";
@@ -5054,4 +5171,4 @@
     });
   </script>
 </body>
-</html
+</html>
