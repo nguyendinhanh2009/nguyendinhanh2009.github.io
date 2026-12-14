@@ -259,6 +259,13 @@
       color: #34d399;
     }
 
+    .status-chip.warn-chip {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      animation: pulse 1.5s infinite;
+    }
+
     .status-chip.ai-chip {
       background: rgba(59, 130, 246, 0.15);
       border-color: rgba(59, 130, 246, 0.45);
@@ -466,18 +473,24 @@
       padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .ai-model-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 5px;
       background: #131a2a;
       border: 1px solid #1e293b;
       border-radius: 8px;
-      padding: 7px 9px;
+      padding: 8px 9px;
+    }
+
+    .ai-model-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .ai-model-info {
@@ -497,6 +510,25 @@
     .ai-model-meta {
       font-size: 0.7rem;
       color: #94a3b8;
+    }
+
+    .ai-model-detail-txt {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+
+    .ai-model-bar {
+      width: 100%;
+      height: 5px;
+      background: #0b0f19;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ai-model-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.3s ease;
     }
 
     .ai-model-pill {
@@ -520,10 +552,42 @@
       border: 1px solid rgba(245, 158, 11, 0.4);
     }
 
+    .amp-idle {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+
     .amp-err {
       background: rgba(239, 68, 68, 0.18);
       color: #f87171;
       border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .pkg-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .pkg-mini-pill {
+      font-size: 0.67rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #131a2a;
+      border: 1px solid #232f48;
+      color: #94a3b8;
+    }
+
+    .pkg-mini-pill.ok {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .pkg-mini-pill.busy {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
     }
 
     .key-section-group {
@@ -1648,12 +1712,16 @@
           <div class="ai-models-box" id="aiModelsDetailBox">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🧠 Chi tiết tải & nạp mô hình AI</span>
-              <span id="aiModelsCountBadge" style="font-size:0.74rem; font-weight:800; color:#60a5fa;">Chưa nạp</span>
+              <span id="aiModelsCountBadge" style="font-size:0.74rem; font-weight:800; color:#60a5fa;">0/5 Chờ kết nối</span>
+            </div>
+            <div class="drive-bar-track">
+              <div id="aiModelsOverallBar" class="drive-bar-fill" style="width: 0%;"></div>
             </div>
             <div id="aiModelsCacheSub" style="font-size:0.72rem; color:var(--muted);">
-              Kết nối Token Colab để xem danh sách & dung lượng từng mô hình AI (Whisper, OCR, LaMa, HTDemucs).
+              Kết nối Token Colab để theo dõi trực tiếp từng MB tải về & nạp bộ nhớ (Whisper, SimpleLama, HTDemucs, RapidOCR, Edge-TTS).
             </div>
-            <div id="aiModelsListContainer" style="display:flex; flex-direction:column; gap:5px;"></div>
+            <div id="aiPackagesWrap" class="pkg-pills-wrap"></div>
+            <div id="aiModelsListContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
             <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.75rem; border-radius:999px; margin-top:2px;" onclick="refreshAiModelsInfo(true)">🔄 Kiểm tra chi tiết tải AI</button>
           </div>
         </div>
@@ -2141,6 +2209,7 @@
     let silentAudioCtx = null;
 
     let backgroundPoller = null;
+    let aiModelsPoller = null;
     let pollFailCounters = {};
     let activeUploadXhrs = {};
     let lastCheckpointSyncAt = {};
@@ -2160,6 +2229,79 @@
     let playingVoiceId = null;
     let selectedSubVoiceId = "fem_panda_fast";
     let customVoicesList = [];
+
+    const DEFAULT_AI_MODELS_PREVIEW = [
+      {
+        id: "whisper_medium",
+        name: "Faster-Whisper (medium)",
+        role: "Nghe & bóc tách lời thoại đa ngôn ngữ",
+        device: "CUDA GPU",
+        source: "Chờ kết nối Colab",
+        status: "pending",
+        percent: 0,
+        downloaded_mb: 0,
+        size_mb: 1530,
+        size: "1.53 GB",
+        load_sec: 0,
+        detail: "Dung lượng chuẩn 1.53 GB (Tự lưu Google Drive Cache sau lần đầu)"
+      },
+      {
+        id: "simple_lama",
+        name: "SimpleLama (big-lama)",
+        role: "Xóa sạch chữ cứng & logo 1:1 HD",
+        device: "CUDA GPU",
+        source: "Chờ kết nối Colab",
+        status: "pending",
+        percent: 0,
+        downloaded_mb: 0,
+        size_mb: 196,
+        size: "196 MB",
+        load_sec: 0,
+        detail: "Dung lượng chuẩn 196 MB (Tẩy nền sắc nét 1:1)"
+      },
+      {
+        id: "htdemucs",
+        name: "Meta HTDemucs + Spectral AI",
+        role: "Tách giọng gốc khỏi nhạc nền & hiệu ứng",
+        device: "CUDA GPU",
+        source: "Chờ kết nối Colab",
+        status: "pending",
+        percent: 0,
+        downloaded_mb: 0,
+        size_mb: 84,
+        size: "84 MB",
+        load_sec: 0,
+        detail: "Dung lượng chuẩn 84 MB (Giữ nguyên nhạc nền & SFX)"
+      },
+      {
+        id: "rapidocr",
+        name: "RapidOCR (ONNX)",
+        role: "Quét tọa độ & đọc chữ gốc trên khung hình",
+        device: "ONNX Runtime",
+        source: "Tích hợp sẵn",
+        status: "pending",
+        percent: 0,
+        downloaded_mb: 0,
+        size_mb: 15,
+        size: "15 MB",
+        load_sec: 0,
+        detail: "Dung lượng chuẩn 15 MB (Bắt vùng chữ siêu tốc)"
+      },
+      {
+        id: "edge_tts",
+        name: "Edge-TTS Neural + Studio 48kHz",
+        role: "Tổng hợp giọng đọc & nhại giọng gốc 100%",
+        device: "Cloud + DSP 48kHz",
+        source: "Tích hợp sẵn",
+        status: "pending",
+        percent: 0,
+        downloaded_mb: 0,
+        size_mb: 12,
+        size: "12 MB",
+        load_sec: 0,
+        detail: "Xử lý âm thanh phòng thu 48kHz"
+      }
+    ];
 
     function formatDurationClock(sec) {
       const total = Math.max(0, Math.round(Number(sec) || 0));
@@ -2862,43 +3004,155 @@
 
     function openAiModelsDetail() {
       openDrawer("settings");
-      setTimeout(() => document.getElementById("aiModelsDetailBox")?.scrollIntoView({ behavior: "smooth", block: "center" }), 180);
+      setTimeout(() => {
+        const box = document.getElementById("aiModelsDetailBox");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 180);
+    }
+
+    function startAiModelsLivePolling() {
+      if (aiModelsPoller) return;
+      aiModelsPoller = setInterval(async () => {
+        const info = await refreshAiModelsInfo(false);
+        if (info && !info.is_loading) {
+          stopAiModelsLivePolling();
+          showNoticeToast("🧠 Đã nạp xong 5/5 mô hình AI!", `Toàn bộ AI (${info.cache_size_mb} MB) đã sẵn sàng xử lý video!`, "ok");
+        }
+      }, 1500);
+    }
+
+    function stopAiModelsLivePolling() {
+      if (aiModelsPoller) {
+        clearInterval(aiModelsPoller);
+        aiModelsPoller = null;
+      }
     }
 
     function updateAiModelsUI(info) {
-      if (!info) return;
-      const readyCnt = Number(info.ready_count || 0);
-      const totalCnt = Number(info.total_count || 5);
-      const cacheMb = Number(info.cache_size_mb || 0).toFixed(1);
+      const data = info || {
+        is_loading: false,
+        overall_percent: 0,
+        current_action: "Kết nối Token Colab để xem trực tiếp tiến trình tải & nạp từng mô hình AI.",
+        ready_count: 0,
+        total_count: 5,
+        cache_size_mb: 0,
+        cache_location: "Google Drive Cache",
+        packages: [],
+        models: DEFAULT_AI_MODELS_PREVIEW
+      };
+
+      const readyCnt = Number(data.ready_count || 0);
+      const totalCnt = Number(data.total_count || 5);
+      const isLoading = Boolean(data.is_loading);
+      const overallPct = Math.max(0, Math.min(100, Number(data.overall_percent || (readyCnt >= totalCnt ? 100 : 0))));
+      const cacheMb = Number(data.cache_size_mb || 0).toFixed(1);
+
       const badge = document.getElementById("aiModelsCountBadge");
+      const overallBar = document.getElementById("aiModelsOverallBar");
       const sub = document.getElementById("aiModelsCacheSub");
+      const pkgWrap = document.getElementById("aiPackagesWrap");
       const listEl = document.getElementById("aiModelsListContainer");
       const quickChip = document.getElementById("aiModelsQuickChip");
 
       if (badge) {
-        badge.textContent = `${readyCnt}/${totalCnt} Sẵn sàng (${cacheMb} MB)`;
-        badge.style.color = readyCnt >= totalCnt ? "#34d399" : "#fbbf24";
+        if (isLoading) {
+          badge.textContent = `⏳ Đang tải ${readyCnt}/${totalCnt} (${overallPct}%)`;
+          badge.style.color = "#fbbf24";
+        } else if (readyCnt > 0) {
+          badge.textContent = `✓ ${readyCnt}/${totalCnt} Sẵn sàng (${cacheMb} MB)`;
+          badge.style.color = "#34d399";
+        } else {
+          badge.textContent = `0/${totalCnt} Chờ kết nối`;
+          badge.style.color = "#60a5fa";
+        }
       }
+
+      if (overallBar) {
+        overallBar.style.width = `${overallPct}%`;
+        overallBar.className = "drive-bar-fill" + (isLoading ? " warn" : "");
+      }
+
       if (sub) {
-        sub.textContent = `Kho lưu đệm: ${info.cache_location || "Colab"} • Đã tải ${cacheMb} MB trên ổ đĩa.`;
+        if (isLoading) {
+          sub.textContent = `⚡ ${data.current_action || "Đang tải mô hình AI..."} • Kho lưu: ${data.cache_location || "Colab"}`;
+        } else if (readyCnt > 0) {
+          sub.textContent = `Kho lưu đệm: ${data.cache_location || "Colab"} • Đã nạp ${cacheMb} MB vào bộ nhớ.`;
+        } else {
+          sub.textContent = data.current_action;
+        }
       }
+
       if (quickChip) {
-        quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt} Sẵn sàng`;
-        quickChip.className = readyCnt >= totalCnt ? "status-chip active-guard" : "status-chip";
+        if (isLoading) {
+          quickChip.textContent = `⏳ Tải AI: ${readyCnt}/${totalCnt} (${overallPct}%)`;
+          quickChip.className = "status-chip warn-chip";
+        } else if (readyCnt >= totalCnt) {
+          quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt} Sẵn sàng`;
+          quickChip.className = "status-chip active-guard";
+        } else if (readyCnt > 0) {
+          quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt}`;
+          quickChip.className = "status-chip";
+        } else {
+          quickChip.textContent = "🧠 Mô hình AI: Chờ kết nối";
+          quickChip.className = "status-chip";
+        }
       }
-      if (listEl && Array.isArray(info.models)) {
-        listEl.innerHTML = info.models.map(m => {
-          const isOk = m.status === "ready";
+
+      if (pkgWrap) {
+        const pkgs = Array.isArray(data.packages) ? data.packages : [];
+        pkgWrap.innerHTML = pkgs.map(p => {
+          const ok = p.status === "ready";
+          const busy = p.status === "installing";
+          const icon = ok ? "✓" : (busy ? "⏳" : "○");
+          return `<span class="pkg-mini-pill ${ok ? "ok" : (busy ? "busy" : "")}">${icon} ${escapeHtml(p.name)}</span>`;
+        }).join("");
+      }
+
+      const modelsArr = (Array.isArray(data.models) && data.models.length > 0) ? data.models : DEFAULT_AI_MODELS_PREVIEW;
+      if (listEl) {
+        listEl.innerHTML = modelsArr.map(m => {
+          const st = m.status || "pending";
+          const pct = Math.max(0, Math.min(100, Number(m.percent ?? (st === "ready" ? 100 : 0))));
+          const dlMb = Number(m.downloaded_mb || 0).toFixed(1);
+          const szMb = Number(m.size_mb || 0).toFixed(0);
+          let pillCls = "amp-idle";
+          let pillTxt = `Chờ (${m.size || ""})`;
+          if (st === "ready") {
+            pillCls = "amp-ready";
+            pillTxt = `✓ Xong (${m.size || ""})`;
+          } else if (st === "downloading") {
+            pillCls = "amp-warn";
+            pillTxt = `⬇ Tải ${pct}% (${dlMb}/${szMb}MB)`;
+          } else if (st === "loading") {
+            pillCls = "amp-warn";
+            pillTxt = `⚡ Nạp ${pct}%`;
+          } else if (st === "error") {
+            pillCls = "amp-err";
+            pillTxt = "🔴 Lỗi";
+          }
+
+          const timeTag = m.load_sec > 0 ? ` • ${m.load_sec}s` : "";
+          const detailLine = m.detail ? `<div class="ai-model-detail-txt">↳ ${escapeHtml(m.detail)}</div>` : "";
           return `
             <div class="ai-model-row">
-              <div class="ai-model-info">
-                <div class="ai-model-name">${escapeHtml(m.name)}</div>
-                <div class="ai-model-meta">${escapeHtml(m.role)} • ${escapeHtml(m.device)} • ${escapeHtml(m.source)} (${m.load_sec}s)</div>
+              <div class="ai-model-top">
+                <div class="ai-model-info">
+                  <div class="ai-model-name">${escapeHtml(m.name)}</div>
+                  <div class="ai-model-meta">${escapeHtml(m.role)} • ${escapeHtml(m.device || "")} • ${escapeHtml(m.source || "")}${timeTag}</div>
+                </div>
+                <span class="ai-model-pill ${pillCls}">${escapeHtml(pillTxt)}</span>
               </div>
-              <span class="ai-model-pill ${isOk ? "amp-ready" : "amp-err"}">${escapeHtml(isOk ? `✓ Xong (${m.size})` : "🔴 Lỗi")}</span>
+              ${detailLine}
+              <div class="ai-model-bar">
+                <div class="ai-model-bar-fill" style="width:${pct}%;"></div>
+              </div>
             </div>
           `;
         }).join("");
+      }
+
+      if (isLoading) {
+        startAiModelsLivePolling();
       }
     }
 
@@ -2906,7 +3160,7 @@
       const url = getBaseUrl();
       if (!url) {
         if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy dán Token Colab trước.", "warn");
-        return;
+        return null;
       }
       try {
         const res = await fetch(`${url}/api/ai_models?_t=${Date.now()}`, { cache: "no-store" });
@@ -2914,10 +3168,15 @@
         const info = await res.json();
         updateAiModelsUI(info);
         if (showAlert) {
-          showNoticeToast("🧠 Chi tiết tải AI", `Đã nạp ${info.ready_count}/${info.total_count} mô hình AI (${info.cache_size_mb} MB).`, "ok");
+          const msg = info.is_loading
+            ? `Đang tải & nạp ${info.ready_count}/${info.total_count} mô hình (${info.overall_percent}%)...`
+            : `Đã nạp xong ${info.ready_count}/${info.total_count} mô hình AI (${info.cache_size_mb} MB).`;
+          showNoticeToast("🧠 Chi tiết tải AI", msg, info.is_loading ? "warn" : "ok");
         }
+        return info;
       } catch (e) {
         if (showAlert) showNoticeToast("🔴 Chưa lấy được chi tiết AI", "Kiểm tra lại kết nối Colab.", "err");
+        return null;
       }
     }
 
@@ -3102,7 +3361,7 @@
     }
 
     async function testSingleGemini(key) {
-      let models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+      let models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"];
       try {
         const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         if (lr.ok) {
@@ -3110,7 +3369,7 @@
           const active = (ld.models || [])
             .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
             .map(m => (m.name || "").replace("models/", ""))
-            .filter(n => n && !/(image|tts|live|transcribe|omni|embedding|vision|2\.0|2\.5)/i.test(n) && /(flash|hydrogen)/i.test(n));
+            .filter(n => n && !/(image|tts|live|transcribe|omni|embedding|vision)/i.test(n) && /(flash|pro)/i.test(n));
           if (active.length > 0) models = [...new Set([...active, ...models])];
         }
       } catch (e) {}
@@ -3139,7 +3398,7 @@
     }
 
     async function testSingleGroq(key) {
-      let models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+      let models = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "qwen/qwen3-32b", "llama-3.1-8b-instant"];
       try {
         const lr = await fetch("https://api.groq.com/openai/v1/models", {
           headers: { "Authorization": `Bearer ${key}` }
@@ -3374,6 +3633,8 @@
     function deleteToken() {
       document.getElementById("apiUrl").value = "";
       localStorage.removeItem(TOKEN_KEY);
+      stopAiModelsLivePolling();
+      updateAiModelsUI(null);
       const badge = document.getElementById("serverBadge");
       badge.textContent = "Chưa kết nối Colab";
       badge.className = "badge";
@@ -3435,7 +3696,7 @@
             const isCpuMode = /cpu/i.test(gpuInfo);
             const pausedCnt = jobHistory.filter(j => j.status === "paused").length;
             const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
-            if (isCpuMode) {
+            if (isCpuMode && !/kiểm tra/i.test(gpuInfo)) {
               badge.textContent = "Online (CPU • Chậm)";
               badge.className = "badge warn";
               setTokenStatusUI("warn", `🟡 Đã nối Colab nhưng đang chạy CPU Mode (chậm hơn T4 GPU ~15 lần).${extraResume}`);
@@ -3586,7 +3847,10 @@
       document.getElementById("mainTabSettings").classList.toggle("active", !isHist);
       document.getElementById("sectionHistory").style.display = isHist ? "flex" : "none";
       document.getElementById("sectionSettings").style.display = isHist ? "none" : "flex";
-      if (!isHist) refreshDriveStorage(false);
+      if (!isHist) {
+        refreshDriveStorage(false);
+        refreshAiModelsInfo(false);
+      }
     }
 
     function loadHistory() {
@@ -5279,6 +5543,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       applyAppIcon(localStorage.getItem(APP_ICON_KEY));
       updateAuthUI();
+      updateAiModelsUI(null);
       loadCustomVoices();
       loadDisplayPrefs();
       loadAiKeys();
