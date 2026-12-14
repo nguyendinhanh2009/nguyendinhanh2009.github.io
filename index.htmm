@@ -1,0 +1,5057 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="nđa tool" />
+  <title>nđa tool</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #232f48;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-x: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: calc(78px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 92vw);
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border: 1px solid #10b981;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast-banner.show {
+      display: flex;
+    }
+
+    .toast-banner.warn {
+      background: linear-gradient(135deg, #451a03, #0f172a);
+      border-color: #f59e0b;
+    }
+
+    .toast-banner.warn .toast-text strong {
+      color: #fbbf24;
+    }
+
+    .toast-banner.err {
+      background: linear-gradient(135deg, #450a0a, #0f172a);
+      border-color: #ef4444;
+    }
+
+    .toast-banner.err .toast-text strong {
+      color: #f87171;
+    }
+
+    .toast-text strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #34d399;
+    }
+
+    .toast-text span {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: #0b0f19;
+      border-bottom: 1px solid var(--border);
+      padding: calc(16px + env(safe-area-inset-top)) 16px 14px 16px;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -80px;
+      height: 80px;
+      background: #0b0f19;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-app-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .menu-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .menu-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .menu-badge.running {
+      background: var(--warning);
+      color: #0b0f19;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      max-width: 44vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge.online {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .quick-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #101726;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #182236;
+      color: #cbd5e1;
+    }
+
+    .status-chip.active-guard {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .status-chip.ai-chip {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #60a5fa;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 998;
+      display: none;
+      backdrop-filter: blur(2px);
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .history-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(410px, 92vw);
+      background: #0f1523;
+      border-right: 1px solid var(--border);
+      z-index: 999;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .history-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .drawer-main-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #131a2a;
+    }
+
+    .main-tab-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .drawer-sub-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #0d1320;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .drawer-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .settings-box {
+      background: #131a2a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-box h3 {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .acc-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .role-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .role-admin {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .drive-storage-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drive-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #2b3954;
+    }
+
+    .drive-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .drive-bar-fill.warn {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .drive-bar-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+    }
+
+    .ai-models-box {
+      background: #0b0f19;
+      border: 1px solid #232f48;
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ai-model-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #131a2a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .ai-model-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ai-model-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .ai-model-meta {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .ai-model-pill {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .amp-ready {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .amp-warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .amp-err {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .key-section-group {
+      background: #0b0f19;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .key-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key-count-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .key-add-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .key-add-row input {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .key-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 160px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .key-chip-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #131a2a;
+      border: 1px solid #232f48;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.77rem;
+    }
+
+    .key-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .key-chip-idx {
+      background: #1e293b;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .key-chip-code {
+      color: #f1f5f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .key-chip-status {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kst-idle {
+      background: #1e293b;
+      color: #94a3b8;
+    }
+
+    .kst-ok {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    .kst-err {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .app-icon-editor {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .app-icon-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 15px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+
+    .token-status-box {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .token-status-box.checking {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+    }
+
+    .token-status-box.ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+    }
+
+    .token-status-box.warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+
+    .token-status-box.err {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+    }
+
+    .locked-notice {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .hist-card {
+      background: #131a2a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hist-card.active-job {
+      border-color: var(--primary);
+    }
+
+    .hist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hist-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .hist-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .hist-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .st-processing {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .st-paused {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+    }
+
+    .st-completed {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    .st-error {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .hist-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .hist-actions button {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .col {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f1523;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    button, .btn-link {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .btn-active {
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid var(--primary);
+      color: #60a5fa;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .action-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-pill {
+      flex: 1 1 150px;
+      border-radius: 9999px !important;
+      padding: 12px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #0f1523;
+    }
+
+    .upload-box:hover {
+      border-color: var(--primary);
+    }
+
+    .upload-box p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      display: none;
+    }
+
+    .video-stage video {
+      width: 100%;
+      display: block;
+      max-height: 440px;
+    }
+
+    .video-stage canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      cursor: crosshair;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toggle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #0f1523;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      gap: 12px;
+    }
+
+    .toggle-item-col {
+      display: flex;
+      flex-direction: column;
+      padding: 11px 12px;
+      background: #0f1523;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      gap: 9px;
+    }
+
+    .toggle-item span, .toggle-item-col span {
+      font-size: 0.88rem;
+    }
+
+    .toggle-item small, .toggle-item-col small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mimic-info-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.16));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      line-height: 1.48;
+    }
+
+    .vol-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #131a2a;
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 10px 11px;
+    }
+
+    .vol-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vol-val-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vol-val-badge.boosted {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    input[type="range"].vol-slider {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: #0b0f19;
+      border-radius: 999px;
+    }
+
+    .vol-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vol-preset-btn {
+      flex: 1;
+      min-width: 48px;
+      padding: 5px 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border-radius: 7px;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .vol-preset-btn:hover {
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .vol-stepper-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .vol-step-btn {
+      background: #0b0f19;
+      border: 1px solid #2b3954;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .vol-step-btn:hover {
+      border-color: var(--primary);
+      background: #172136;
+      color: #fff;
+    }
+
+    .sub-preview-stage {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e293b 100%);
+      border: 1px dashed #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .sub-preview-text {
+      display: inline-block;
+      font-weight: 700;
+      line-height: 1.35;
+      transition: all 0.2s ease;
+    }
+
+    .sub-style-mac_dinh {
+      font-size: 0.88rem;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 4px 10px;
+      border-radius: 5px;
+    }
+
+    .sub-style-vang_dien_anh {
+      font-size: 0.92rem;
+      color: #fde047;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 2px 4px #000;
+    }
+
+    .sub-style-trang_khong_nen {
+      font-size: 0.88rem;
+      color: #ffffff;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    }
+
+    .sub-style-nen_trang_chu_den {
+      font-size: 0.88rem;
+      color: #111827;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 11px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .sub-style-chu_lon_tiktok {
+      font-size: 1.05rem;
+      color: #ffffff;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px #000;
+    }
+
+    .voice-drawer-list {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+      background: #0b0f19;
+      border: 1px solid #2b3954;
+      border-radius: 11px;
+      padding: 8px;
+    }
+
+    .voice-drawer-list.open {
+      display: flex;
+    }
+
+    .voice-option-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #131a2a;
+      border: 1px solid #1e293b;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .voice-option-card.selected {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: #3b82f6;
+    }
+
+    .voice-opt-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .voice-opt-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .voice-opt-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .voice-preview-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .voice-preview-btn.playing {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 6px;
+      background: #0f1523;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.3s;
+    }
+
+    .section4-card {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .circular-progress-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 16px;
+      background: radial-gradient(circle at center, #17233b 0%, #0f1523 100%);
+      border: 1px solid #263552;
+      border-radius: 16px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 148px;
+      height: 148px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #1e293b;
+      stroke-width: 11;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 389.56;
+      stroke-dashoffset: 389.56;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-sub {
+      font-size: 0.7rem;
+      color: #60a5fa;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    .ring-filename {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f8fafc;
+      max-width: 92%;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ring-step-pill {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #60a5fa;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .ring-status-msg {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .ring-control-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 480px;
+      margin-top: 2px;
+    }
+
+    .ring-control-bar button {
+      flex: 1 1 135px;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.8rem;
+    }
+
+    .steps-timeline {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+      text-align: left;
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid #22304a;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+      color: #64748b;
+      transition: all 0.2s;
+    }
+
+    .step-row.done {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .step-row.active {
+      color: #f8fafc;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .step-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .step-row-pct {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .completed-showcase {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.12) 0%, #0f1626 42%, #111827 100%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.08);
+    }
+
+    .done-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .done-pill {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .done-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      word-break: break-word;
+    }
+
+    .done-video-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .done-video-frame video {
+      width: 100%;
+      display: block;
+      max-height: 460px;
+    }
+
+    .transcript-box {
+      max-height: 300px;
+      overflow-y: auto;
+      background: rgba(11, 15, 25, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seg-item {
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .seg-time {
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-orig {
+      color: #94a3b8;
+      font-size: 0.78rem;
+    }
+
+    .seg-edit-input {
+      background: #131a2a;
+      border: 1px solid #263552;
+      color: #f8fafc;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .mimic-tag-pill {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="menu-btn" onclick="openDrawer('history')" aria-label="Mở bảng điều khiển">
+          ☰ <span class="menu-badge" id="menuBadge">0</span>
+        </button>
+        <img id="headerAppIcon" class="header-app-icon" src="" alt="nđa tool" />
+        <h1>nđa tool</h1>
+      </div>
+      <span id="serverBadge" class="badge" onclick="openDrawer('settings')">Chưa kết nối Colab</span>
+    </div>
+  </header>
+
+  <div class="toast-banner" id="toastBanner">
+    <div class="toast-text">
+      <strong id="toastTitle">🎉 Video đã xử lý hoàn tất!</strong>
+      <span id="toastDesc">Đã sẵn sàng xem & tải ngay.</span>
+    </div>
+    <button type="button" class="btn-success" style="padding: 6px 12px; border-radius: 999px; font-size: 0.78rem;" onclick="hideToast()">Đóng</button>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="history-drawer" id="historyDrawer">
+    <div class="drawer-header">
+      <h2>Bảng điều khiển</h2>
+      <button type="button" class="btn-outline" style="padding: 5px 10px; font-size: 0.82rem;" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <div class="drawer-main-tabs">
+      <button type="button" class="main-tab-btn active" id="mainTabHistory" onclick="switchDrawerSection('history')">Lịch sử Video</button>
+      <button type="button" class="main-tab-btn" id="mainTabSettings" onclick="switchDrawerSection('settings')">⚙ Cài đặt</button>
+    </div>
+
+    <div id="sectionHistory" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="drawer-sub-tabs">
+        <button type="button" class="tab-btn active" id="tabAll" onclick="setHistoryFilter('all')">Tất cả</button>
+        <button type="button" class="tab-btn" id="tabRunning" onclick="setHistoryFilter('processing')">Đang chạy / Dừng</button>
+        <button type="button" class="tab-btn" id="tabDone" onclick="setHistoryFilter('completed')">Đã xong</button>
+      </div>
+      <div class="drawer-body" id="historyList"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn-outline" style="flex:1; font-size:0.8rem; padding:8px;" onclick="syncJobsFromServer(true)">Đồng bộ Colab</button>
+        <button type="button" class="btn-danger" style="font-size:0.8rem; padding:8px 12px;" onclick="clearCompletedHistory()">Xóa mục xong</button>
+      </div>
+    </div>
+
+    <div id="sectionSettings" class="drawer-body" style="display:none;">
+      <div class="settings-box">
+        <h3>1. Tài khoản truy cập</h3>
+        <div id="loginFormArea" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="col">
+            <label>Tài khoản (Email)</label>
+            <input type="text" id="loginUser" placeholder="Nhập tài khoản..." autocomplete="username" />
+          </div>
+          <div class="col">
+            <label>Mật khẩu</label>
+            <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleLogin();}" />
+          </div>
+          <button type="button" class="btn-primary" style="border-radius:999px; margin-top:2px;" onclick="handleLogin()">Đăng nhập mở khóa</button>
+        </div>
+
+        <div id="loggedInArea" style="display:none; flex-direction:column; gap:10px;">
+          <div class="acc-status-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="loggedInEmail" style="font-size:0.84rem; font-weight:600; color:#f8fafc; word-break:break-all;"></span>
+              <span id="accountRoleBadge" class="role-tag role-admin"><strong>ADMIN</strong></span>
+            </div>
+            <button type="button" class="btn-danger" style="padding:5px 10px; font-size:0.76rem; border-radius:999px;" onclick="handleLogout()">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-box">
+        <h3>2. Token / Link Google Colab</h3>
+        <div id="tokenLockedBox" class="locked-notice">
+          🔒 Vui lòng đăng nhập tài khoản ở mục trên để mở khóa nhập Token Google Colab.
+        </div>
+
+        <div id="tokenUnlockedBox" style="display:none; flex-direction:column; gap:10px;">
+          <div class="col">
+            <label>Token / Link kết nối Colab hiện tại</label>
+            <input type="text" id="apiUrl" placeholder="https://xxxx.trycloudflare.com" oninput="saveTokenDirect(this.value)" onchange="saveTokenDirect(this.value)" onpaste="handleDirectPaste(event)" />
+          </div>
+          <div class="row">
+            <button type="button" class="btn-primary" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="pasteAndOverwriteToken()">📋 Dán Token</button>
+            <button type="button" class="btn-danger" style="flex:1; border-radius:999px; padding:9px 12px; font-size:0.82rem;" onclick="deleteToken()">🗑 Xóa Token</button>
+          </div>
+          <button type="button" id="btnCheckServer" class="btn-outline" style="border-radius:999px; padding:10px; font-size:0.84rem;" onclick="checkServer(true)">Kiểm tra kết nối máy chủ</button>
+          <div id="tokenStatusBox" class="token-status-box">
+            ⚪ Chưa kiểm tra kết nối. Bấm nút trên để xác nhận Token còn chạy hay không.
+          </div>
+
+          <div class="drive-storage-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">☁️ Google Drive (Tổng 15 GB)</span>
+              <span id="driveQuotaText" style="font-size:0.78rem; font-weight:800; color:#34d399;">-- / 15.00 GB</span>
+            </div>
+            <div class="drive-bar-track">
+              <div id="driveBarFill" class="drive-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div id="driveDetailSub" style="font-size:0.73rem; color:var(--muted);">
+              Kết nối Colab để xem dung lượng Google Drive đã lưu.
+            </div>
+            <div class="row" style="margin-top:2px;">
+              <button type="button" class="btn-outline" style="flex:1; padding:6px 8px; font-size:0.75rem; border-radius:999px;" onclick="refreshDriveStorage(true)">🔄 Cập nhật</button>
+              <button type="button" class="btn-danger" style="flex:1; padding:6px 8px; font-size:0.75rem; border-radius:999px;" onclick="cleanupDriveStorage()">🧹 Dọn file tạm</button>
+            </div>
+          </div>
+
+          <div class="ai-models-box" id="aiModelsDetailBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#e2e8f0;">🧠 Chi tiết tải & nạp mô hình AI</span>
+              <span id="aiModelsCountBadge" style="font-size:0.74rem; font-weight:800; color:#60a5fa;">Chưa nạp</span>
+            </div>
+            <div id="aiModelsCacheSub" style="font-size:0.72rem; color:var(--muted);">
+              Kết nối Token Colab để xem danh sách & dung lượng từng mô hình AI (Whisper, OCR, LaMa, HTDemucs).
+            </div>
+            <div id="aiModelsListContainer" style="display:flex; flex-direction:column; gap:5px;"></div>
+            <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.75rem; border-radius:999px; margin-top:2px;" onclick="refreshAiModelsInfo(true)">🔄 Kiểm tra chi tiết tải AI</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-box">
+        <h3>3. Dàn API Key AI Dịch Ngữ Cảnh</h3>
+        <div class="col">
+          <label>Thứ tự ưu tiên gọi AI</label>
+          <select id="aiProviderSelect" onchange="saveAiKeys()">
+            <option value="auto">Tự động (Ưu tiên Gemini → dự phòng Groq)</option>
+            <option value="groq_first">Ưu tiên Groq → dự phòng Gemini</option>
+            <option value="gemini">Chỉ dùng dàn Key Gemini</option>
+            <option value="groq">Chỉ dùng dàn Key Groq</option>
+          </select>
+        </div>
+
+        <div class="key-section-group">
+          <div class="key-group-header">
+            <span style="font-size:0.82rem; font-weight:700; color:#60a5fa;">✨ Google Gemini API Keys</span>
+            <span class="key-count-badge" id="geminiKeyCountBadge">0 Key</span>
+          </div>
+          <div class="key-add-row">
+            <input type="text" id="newGeminiKeyInput" placeholder="Dán 1 hoặc nhiều Key AIzaSy..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('gemini');}" />
+            <button type="button" class="btn-primary" style="padding:8px 12px; font-size:0.8rem;" onclick="addAiKeysFromInput('gemini')">+ Thêm</button>
+          </div>
+          <div class="key-list-container" id="geminiKeyList"></div>
+        </div>
+
+        <div class="key-section-group">
+          <div class="key-group-header">
+            <span style="font-size:0.82rem; font-weight:700; color:#34d399;">⚡ Groq API Keys (GPT-OSS 120B / Qwen3.8)</span>
+            <span class="key-count-badge" id="groqKeyCountBadge">0 Key</span>
+          </div>
+          <div class="key-add-row">
+            <input type="text" id="newGroqKeyInput" placeholder="Dán 1 hoặc nhiều Key gsk_..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAiKeysFromInput('groq');}" />
+            <button type="button" class="btn-success" style="padding:8px 12px; font-size:0.8rem;" onclick="addAiKeysFromInput('groq')">+ Thêm</button>
+          </div>
+          <div class="key-list-container" id="groqKeyList"></div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.8rem; color:#cbd5e1;">
+          <input type="checkbox" onchange="toggleShowAiKeys(this.checked)" />
+          <span>Hiện đầy đủ ký tự mã API Key</span>
+        </label>
+
+        <button type="button" id="btnTestAiKey" class="btn-outline" style="border-radius:999px; padding:9px; font-size:0.82rem;" onclick="testAiKeys()">🧪 Kiểm tra toàn bộ dàn API Key</button>
+        <div id="aiKeyStatusBox" class="token-status-box">
+          ⚪ Thêm nhiều API Key để tự động xoay vòng khi hết hạn mức miễn phí.
+        </div>
+      </div>
+
+      <div class="settings-box">
+        <h3>4. Chống ngủ đông & Giữ màn hình</h3>
+        <div class="toggle-item">
+          <div>
+            <span>Tự động giữ Colab thức (25s/lần)</span>
+            <small>Chống ngắt kết nối khi khóa màn hình hoặc chuyển tab</small>
+          </div>
+          <input type="checkbox" id="optAntiSleep" checked onchange="toggleAntiSleep(this.checked)" />
+        </div>
+        <div id="antiSleepStatusBox" class="token-status-box ok">
+          🛡️ Chống ngủ đông đang BẬT — Tự động giữ kết nối Colab (25s/lần) & giữ màn hình không tắt.
+        </div>
+        <button type="button" class="btn-outline" style="border-radius:999px; padding:9px; font-size:0.82rem;" onclick="sendAntiSleepPing(true)">⚡ Gửi tín hiệu đánh thức Colab ngay</button>
+      </div>
+
+      <div class="settings-box">
+        <h3>5. Biểu tượng ứng dụng (App Icon)</h3>
+        <div class="app-icon-editor">
+          <img id="settingsAppIconPreview" class="app-icon-preview" src="" alt="App Icon" />
+          <div style="display:flex; flex-direction:column; gap:7px; flex:1;">
+            <span style="font-size:0.8rem; color:#cbd5e1;">Đổi ảnh đại diện khi thêm ra Màn hình chính iPhone / Android</span>
+            <div class="row">
+              <input type="file" id="appIconInput" accept="image/*" style="display:none;" onchange="handleAppIconUpload(event)" />
+              <button type="button" class="btn-primary" style="flex:1; padding:7px 10px; font-size:0.78rem; border-radius:999px;" onclick="document.getElementById('appIconInput').click()">🖼 Chọn ảnh</button>
+              <button type="button" class="btn-outline" style="padding:7px 10px; font-size:0.78rem; border-radius:999px;" onclick="resetAppIcon()">Mặc định</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="container">
+    <div class="quick-status-bar">
+      <span id="antiSleepChip" class="status-chip active-guard" onclick="openDrawer('settings')">🛡️ Chống ngủ đông: BẬT</span>
+      <span id="driveQuickChip" class="status-chip" onclick="openDrawer('settings')">☁️ Drive: -- / 15 GB</span>
+      <span id="aiModelsQuickChip" class="status-chip" onclick="openAiModelsDetail()">🧠 Mô hình AI: Chờ kết nối</span>
+      <span id="activeAiChip" class="status-chip ai-chip" onclick="openDrawer('settings')">🤖 AI: Chưa có Key</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>1. Chọn Video & Khoanh Logo cần xóa</span>
+        <span id="selectedVideoMetaBadge" class="badge" style="display:none;">⏱ --:--</span>
+      </div>
+
+      <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="handleFileSelect(event)" />
+      <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 1.7rem;">🎬</div>
+        <p id="fileName">Bấm vào đây để chọn video từ Thư viện / Tệp (.MP4, .MOV...)</p>
+      </div>
+
+      <div class="video-stage" id="videoStage">
+        <video id="previewVideo" controls playsinline preload="metadata"></video>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+
+      <div id="drawHint" style="display:none; font-size:0.78rem; color:var(--muted);">
+        💡 Bật nút <strong>Khoanh logo</strong> rồi kéo ngón tay/chuột tạo khung đỏ đè lên góc có logo hoặc chữ cứng cần xóa.
+      </div>
+
+      <div class="row">
+        <button type="button" id="btnToggleDraw" class="btn-outline" style="display:none; flex:1;" onclick="toggleDrawMode()">Khoanh logo: Tắt</button>
+        <button type="button" id="btnClearBoxes" class="btn-danger" style="display:none;" onclick="clearBoxes()">Xóa khung logo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Ngôn ngữ & Chế độ xóa chữ / Phụ đề</span>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Ngôn ngữ gốc trong video</label>
+          <select id="srcLang">
+            <option value="auto">Tự động nhận diện (Auto)</option>
+            <option value="zh-cn">Tiếng Trung (Phồn/Giản thể)</option>
+            <option value="en">Tiếng Anh (English)</option>
+            <option value="ja">Tiếng Nhật (Japanese)</option>
+            <option value="ko">Tiếng Hàn (Korean)</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Dịch sang ngôn ngữ</label>
+          <select id="tgtLang">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">Tiếng Anh (English)</option>
+            <option value="zh-cn">Tiếng Trung</option>
+            <option value="ja">Tiếng Nhật</option>
+            <option value="ko">Tiếng Hàn</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="col">
+        <label>Chế độ xử lý chữ phụ đề gốc trên video</label>
+        <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
+          <option value="xoa_ai_lama">✨ AI xóa sạch chữ gốc sắc nét 1:1 (Không lộ chữ, không nhoè)</option>
+          <option value="tat">🚫 Giữ nguyên video gốc (Không tẩy chữ)</option>
+        </select>
+      </div>
+
+      <div class="toggle-list">
+        <div class="toggle-item-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span>Gắn phụ đề dịch cứng lên video (Hardsub)</span>
+              <small>Tự động căn giữa đẹp mắt, đồng thời xuất kèm file .SRT rời</small>
+            </div>
+            <input type="checkbox" id="optBurnSub" checked onchange="toggleSubStyleArea(); saveDisplayPrefs(); markSubtitleNeedsReRender();" />
+          </div>
+
+          <div id="subStyleBox" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+            <label>Kiểu hiển thị phụ đề</label>
+            <select id="subStyleSelect" onchange="updateSubStylePreview(); markSubtitleNeedsReRender();">
+              <option value="mac_dinh">Mặc định (Chữ trắng nền đen mờ)</option>
+              <option value="vang_dien_anh">Vàng điện ảnh (Viền đen sắc nét)</option>
+              <option value="trang_khong_nen">Trắng không nền (Viền đen đậm)</option>
+              <option value="nen_trang_chu_den">Nền trắng chữ đen hiện đại</option>
+              <option value="chu_lon_tiktok">Chữ lớn TikTok / Shorts nổi bật</option>
+            </select>
+            <div class="sub-preview-stage">
+              <span id="subPreviewText" class="sub-preview-text sub-style-mac_dinh">Mẫu phụ đề hiển thị trên video</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. Lồng tiếng AI, Giọng đọc & Âm lượng</span>
+      </div>
+
+      <div class="toggle-list">
+        <div class="toggle-item-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span>Bật lồng tiếng AI tự khớp nhịp miệng</span>
+              <small>Tự động co giãn tốc độ đọc vừa khít từng câu thoại</small>
+            </div>
+            <input type="checkbox" id="optDubbing" checked onchange="toggleVoiceModeArea(); saveDisplayPrefs();" />
+          </div>
+
+          <div id="voiceModeBox" style="display:flex; flex-direction:column; gap:11px; margin-top:4px;">
+            <div class="col">
+              <label>Chế độ phân vai & Giọng lồng tiếng</label>
+              <select id="voiceModeSelect" onchange="onMainVoiceCategoryChange()">
+                <option value="single_auto">🎙️ Khóa 1 giọng kể chuyện / Review (Chọn mẫu bên dưới)</option>
+                <option value="single_female">👩 Khóa 1 giọng Nữ xuyên suốt</option>
+                <option value="single_male">👨 Khóa 1 giọng Nam xuyên suốt</option>
+                <option value="mimic_orig">🎭 Nhại giọng gốc giống 100%</option>
+                <option value="multi">👥 Tự động phân vai nhiều nhân vật Nam / Nữ</option>
+              </select>
+            </div>
+
+            <div id="mimicOrigInfoBanner" class="mimic-info-banner">
+              🎭 <strong>Chế độ Nhại giọng gốc giống 100% đang bật:</strong> AI tách giọng sạch khỏi nhạc nền, phân tách từng nhân vật Nam/Nữ/Trẻ em, sao chép nguyên bản đường cong cao độ (F0 Contour), nhịp cảm xúc (Energy), kích thước thanh quản (Formant) và dấu vân tay âm sắc 64-band Cepstral của diễn viên gốc.
+            </div>
+
+            <div id="multiRoleInfoBanner" class="mimic-info-banner">
+              👥 <strong>Chế độ Tự động phân vai nhiều nhân vật đang bật:</strong> AI tự động phân tích cao độ giọng nói từng câu thoại trong video để gán riêng giọng Nam và giọng Nữ cho từng nhân vật khác nhau.
+            </div>
+
+            <div id="subVoiceDrawerWrap" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label style="font-weight:600; color:#cbd5e1;">Chọn mẫu giọng đọc & nghe thử:</label>
+                <button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.76rem; border-radius:999px;" onclick="toggleCustomVoiceCreator()">+ Tạo / Nhân bản giọng riêng</button>
+              </div>
+
+              <div id="customVoiceCreatorBox" style="display:none; flex-direction:column; gap:9px; background:#131a2a; border:1px solid #2b3954; border-radius:11px; padding:11px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:0.83rem; color:#60a5fa;">🎛️ Phòng tạo & nhân bản chất giọng</strong>
+                  <button type="button" class="btn-outline" style="padding:3px 8px; font-size:0.74rem;" onclick="toggleCustomVoiceCreator(false)">✕</button>
+                </div>
+
+                <div>
+                  <input type="file" id="voiceSampleFileInput" accept="audio/*,video/*" style="display:none;" onchange="analyzeUploadedVoiceSample(event)" />
+                  <button type="button" id="btnAnalyzeVoiceSample" class="btn-warning" style="width:100%; border-radius:999px; padding:8px 12px; font-size:0.79rem;" onclick="document.getElementById('voiceSampleFileInput').click()">
+                    🎤 Tải file giọng mẫu lên để AI bắt tông tự động
+                  </button>
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <label>Tên giọng lưu</label>
+                    <input type="text" id="cvNameInput" placeholder="VD: Giọng Review của tôi" />
+                  </div>
+                  <div class="col" style="max-width:135px;">
+                    <label>Giới tính gốc</label>
+                    <select id="cvGenderSelect">
+                      <option value="female">Nữ</option>
+                      <option value="male">Nam</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                    <label>Cao độ (Pitch)</label>
+                    <span id="cvPitchVal" style="color:#60a5fa; font-weight:700;">0 Hz</span>
+                  </div>
+                  <input type="range" id="cvPitchRange" class="vol-slider" min="-35" max="35" step="1" value="0" oninput="document.getElementById('cvPitchVal').textContent=(this.value>0?'+':'')+this.value+' Hz'" />
+                </div>
+
+                <div class="col">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                    <label>Tốc độ đọc (Rate)</label>
+                    <span id="cvRateVal" style="color:#60a5fa; font-weight:700;">0%</span>
+                  </div>
+                  <input type="range" id="cvRateRange" class="vol-slider" min="-25" max="40" step="1" value="0" oninput="document.getElementById('cvRateVal').textContent=(this.value>0?'+':'')+this.value+'%'" />
+                </div>
+
+                <div class="col">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                    <label>Độ sáng / Ấm âm sắc (EQ)</label>
+                    <span id="cvEqVal" style="color:#60a5fa; font-weight:700;">0.0 dB</span>
+                  </div>
+                  <input type="range" id="cvEqRange" class="vol-slider" min="-5" max="5" step="0.5" value="0" oninput="document.getElementById('cvEqVal').textContent=(this.value>0?'+':'')+Number(this.value).toFixed(1)+' dB'" />
+                </div>
+
+                <div class="row">
+                  <button type="button" class="btn-outline" style="flex:1; border-radius:999px; padding:8px; font-size:0.8rem;" onclick="previewDraftCustomVoice()">▶ Nghe thử giọng này</button>
+                  <button type="button" class="btn-success" style="flex:1; border-radius:999px; padding:8px; font-size:0.8rem;" onclick="saveNewCustomVoice()">💾 Lưu giọng mới</button>
+                </div>
+              </div>
+
+              <div class="voice-drawer-list open" id="voiceDrawerList"></div>
+            </div>
+
+            <div class="vol-control-group">
+              <div class="vol-header">
+                <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🔊 Âm lượng giọng lồng tiếng AI</span>
+                <span class="vol-val-badge" id="dubVolBadge">150%</span>
+              </div>
+              <input type="range" id="dubVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="150" oninput="updateVolumeUI(); saveDisplayPrefs();" />
+              <div class="vol-presets">
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(100)">100%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(150)">150%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(220)">220%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(350)">350%</button>
+                <button type="button" class="vol-preset-btn" onclick="setDubVol(500)">500%</button>
+              </div>
+              <div class="vol-stepper-row">
+                <button type="button" class="vol-step-btn" onclick="stepDubVol(-10)">− Giảm 10%</button>
+                <button type="button" class="vol-step-btn" onclick="stepDubVol(10)">+ Tăng 10%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-item" style="background:#131a2a;">
+            <div>
+              <span>🎙️ Xóa giọng nói gốc — Chỉ giữ nhạc nền & hiệu ứng</span>
+              <small>AI tách bỏ 100% tiếng người nói gốc, giữ lại trọn vẹn nhạc nền & tiếng động (SFX)</small>
+            </div>
+            <input type="checkbox" id="optRemoveOrigVoice" checked onchange="updateOrigVoiceModeUI(); saveDisplayPrefs();" />
+          </div>
+
+          <div class="vol-control-group">
+            <div class="vol-header">
+              <span id="origVolLabel" style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🎵 Âm lượng nhạc nền & hiệu ứng (Đã xóa giọng gốc)</span>
+              <span class="vol-val-badge" id="origVolBadge">70%</span>
+            </div>
+            <input type="range" id="origVolumeSlider" class="vol-slider" min="0" max="1000" step="5" value="70" oninput="updateVolumeUI(); saveDisplayPrefs();" />
+            <div class="vol-presets">
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(0)">0% Tắt</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(30)">30%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(70)">70%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(100)">100%</button>
+              <button type="button" class="vol-preset-btn" onclick="setOrigVol(150)">150%</button>
+            </div>
+            <div class="vol-stepper-row">
+              <button type="button" class="vol-step-btn" onclick="stepOrigVol(-10)">− Giảm 10%</button>
+              <button type="button" class="vol-step-btn" onclick="stepOrigVol(10)">+ Tăng 10%</button>
+            </div>
+          </div>
+
+          <div class="toggle-item" style="background:#131a2a;">
+            <div>
+              <span>Bộ nén giới hạn chống rè (Anti-Clipping)</span>
+              <small>Giữ âm thanh trong trẻo khi đẩy âm lượng trên 200%</small>
+            </div>
+            <input type="checkbox" id="optAntiClip" checked onchange="saveDisplayPrefs()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="action-pills">
+        <button type="button" class="btn-primary btn-pill" onclick="startProcessing()">🚀 Bắt đầu Dịch & Lồng tiếng</button>
+      </div>
+    </div>
+
+    <div class="card section4-card" id="section4Card">
+      <div class="card-title">
+        <span>4. Tiến trình & Thành phẩm</span>
+        <span id="sec4Badge" class="badge">Đang xử lý</span>
+      </div>
+
+      <div class="circular-progress-box" id="circularProgressBox">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 148 148">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="74" cy="74" r="62"></circle>
+            <circle class="ring-fg" id="ringFg" cx="74" cy="74" r="62"></circle>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-pct" id="ringPct">0%</span>
+            <span class="ring-sub">Chi tiết</span>
+          </div>
+        </div>
+        <div class="ring-filename" id="ringFileName">Đang chuẩn bị...</div>
+        <div class="ring-step-pill" id="ringStepPill">Nấc 1/7 • Tải lên & Tách âm thanh</div>
+        <div class="ring-status-msg" id="ringStatusMsg">Đang tải video lên máy chủ...</div>
+
+        <div class="ring-control-bar" id="ringControlBar">
+          <button type="button" id="btnPauseFocused" class="btn-warning" onclick="pauseFocusedJob()">⏸ Tạm dừng</button>
+          <button type="button" id="btnResumeFocused" class="btn-success" style="display:none;" onclick="resumeFocusedJob()">▶ Tiếp tục trên Token mới</button>
+          <button type="button" class="btn-outline" onclick="openDrawer('settings')">⚙ Đổi Token Colab</button>
+        </div>
+
+        <div class="steps-timeline" id="stepsTimeline"></div>
+      </div>
+
+      <div class="completed-showcase" id="completedShowcase">
+        <div class="done-header">
+          <div>
+            <div class="done-title" id="resultTitle">Video thành phẩm</div>
+            <div id="resultAiEngineTag" style="font-size:0.75rem; color:#60a5fa; margin-top:2px;"></div>
+          </div>
+          <span class="done-pill">✓ Hoàn thành</span>
+        </div>
+
+        <div class="done-video-frame" id="doneVideoFrame">
+          <video id="resultVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="action-pills">
+          <button type="button" id="saveLibraryBtn" class="btn-success btn-pill" onclick="saveToLibrary()">📲 Lưu vào Thư viện</button>
+          <button type="button" id="downloadVideoBtn" class="btn-primary btn-pill" onclick="downloadVideoFile()">⬇ Tải Video (.MP4)</button>
+          <button type="button" id="downloadSrtBtn" class="btn-outline btn-pill" onclick="downloadSrtFile()">📄 Tải Phụ Đề (.SRT)</button>
+          <button type="button" id="reRenderSubBtn" class="btn-warning btn-pill" style="display:none;" onclick="applyEditedSubtitles()">✨ Cập nhật chữ lên Video</button>
+        </div>
+
+        <div class="transcript-box" id="transcriptBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+    document.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
+    document.addEventListener("gestureend", e => e.preventDefault(), { passive: false });
+    document.addEventListener("touchmove", e => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+
+    const HISTORY_KEY = "ai_dub_job_history_v1";
+    const AUTH_SESSION_KEY = "ai_dub_auth_session_v1";
+    const TOKEN_KEY = "colab_api_url";
+    const AI_PROVIDER_KEY = "ai_dub_provider_v1";
+    const GEMINI_KEYS_LIST_STORAGE = "ai_dub_gemini_keys_list_v1";
+    const GROQ_KEYS_LIST_STORAGE = "ai_dub_groq_keys_list_v1";
+    const GEMINI_KEY_STORAGE = "ai_dub_gemini_key_v1";
+    const GROQ_KEY_STORAGE = "ai_dub_groq_key_v1";
+    const APP_ICON_KEY = "ai_dub_app_icon_v1";
+    const ANTI_SLEEP_KEY = "ai_dub_anti_sleep_v1";
+    const ERASE_MODE_KEY = "ai_dub_erase_mode_v2";
+    const VOICE_MODE_KEY = "ai_dub_voice_mode_v1";
+    const VOICE_SUB_ID_KEY = "ai_dub_voice_sub_id_v1";
+    const CUSTOM_VOICES_KEY = "ai_dub_custom_voices_v1";
+    const SUB_STYLE_KEY = "ai_dub_sub_style_v1";
+    const DUB_VOL_KEY = "ai_dub_vol_pct_v1";
+    const ORIG_VOL_KEY = "ai_orig_vol_pct_v2";
+    const REMOVE_ORIG_VOICE_KEY = "ai_remove_orig_voice_v1";
+    const ANTI_CLIP_KEY = "ai_anti_clip_v1";
+    const MEDIA_DB_NAME = "ai_dub_media_db_v1";
+    const MEDIA_STORE_NAME = "completed_media";
+
+    const ADMIN_EMAIL = "nguyendinhanh2k9@gmail.com";
+    const ADMIN_PASS = "haikokochin";
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 62;
+
+    let jobHistory = [];
+    let historyFilter = "all";
+    let focusedJobId = null;
+    let selectedFile = null;
+    let selectedFileDurationSec = 0;
+    let selectedFileDurationStr = "";
+    let logoBoxes = [];
+    let drawMode = false;
+    let isDrawing = false;
+    let startX = 0;
+    let startY = 0;
+
+    let geminiKeysList = [];
+    let groqKeysList = [];
+    let showAllKeysMask = false;
+    let keyStatusCache = {};
+
+    let antiSleepEnabled = true;
+    let antiSleepTimer = null;
+    let wakeLockSentinel = null;
+    let silentAudioCtx = null;
+
+    let backgroundPoller = null;
+    let pollFailCounters = {};
+    let activeUploadXhrs = {};
+    let lastCheckpointSyncAt = {};
+    let toastTimer = null;
+    let manifestBlobUrl = null;
+
+    let cachedVideoBlob = null;
+    let cachedSrtBlob = null;
+    let activeVideoDirectUrl = "";
+    let activeVideoObjectUrl = null;
+    let activeFinalizeAbort = null;
+    let isDownloadingVideo = false;
+    let cachedFileName = "video_da_dich.mp4";
+    let cachedSrtName = "phu_de.srt";
+    let currentEditingSegments = [];
+    let currentPreviewAudio = null;
+    let playingVoiceId = null;
+    let selectedSubVoiceId = "fem_panda_fast";
+    let customVoicesList = [];
+
+    function formatDurationClock(sec) {
+      const total = Math.max(0, Math.round(Number(sec) || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    const VOICE_SUB_CATALOG = {
+      single_auto: [
+        { id: "fem_panda_fast", title: "🐼 Giọng Gấu Trúc Kể Nhanh (Mẫu Video 1)", desc: "Giọng nữ AI tốc độ cao, đều nhịp dứt khoát chuẩn review hoạt hình Gấu Trúc", pitch: 1.06, rate: 1.24, sample: "Vẫn nhớ năm tôi tám tuổi, à không, năm tôi chín tuổi, hôm ấy đi thi được giấy khen." },
+        { id: "fem_panda_google", title: "🤖 Giọng Chị Google • Gấu Hài Hước (Mẫu Video 2)", desc: "Giọng chị Google huyền thoại, nhịp kể hài hước lầy lội chuẩn kênh Gấu Hài Hước", pitch: 1.0, rate: 1.04, sample: "Tôi liền chạy ngay ra chuồng lừa định thuần hóa chiến mã của mình, nhưng không ngờ điều này lại khó hơn tôi tưởng tượng." },
+        { id: "fem_review_anime", title: "🎬 Nữ Review / Hoạt hình (Hoài My • Biểu cảm)", desc: "Giọng nữ biểu cảm cao, nhấn nhá kịch tính", pitch: 1.08, rate: 1.15, sample: "Chào mừng các bạn đã quay trở lại với kênh review phim hoạt hình cực cuốn hôm nay!" },
+        { id: "male_review_anime", title: "🎬 Nam Review / Hoạt hình (Hoàng Dũng • Cuốn hút)", desc: "Giọng nam sôi nổi, nhấn nhá kịch tính chuẩn kênh review phim", pitch: 1.04, rate: 1.15, sample: "Không ngờ nhân vật chính lại giấu kín thân phận suốt bao năm qua, cùng xem diễn biến tiếp theo nhé!" }
+      ],
+      single_female: [
+        { id: "fem_hoaimy", title: "👩 Nữ • Hoài My (Chuẩn truyền cảm)", desc: "Giọng nữ miền Bắc ấm áp, tự nhiên, dễ nghe", pitch: 1.0, rate: 1.0, sample: "Xin chào, tôi là Hoài My. Giọng đọc truyền cảm, rõ ràng phù hợp mọi thể loại video." },
+        { id: "fem_panda_fast", title: "🐼 Giọng Gấu Trúc Kể Nhanh (Hoài My • Tốc độ cao)", desc: "Nhịp nhanh dứt khoát chuẩn review hoạt hình Gấu Trúc", pitch: 1.06, rate: 1.24, sample: "Vẫn nhớ năm tôi tám tuổi, hôm ấy đi thi được giấy khen nên tự hào lắm!" },
+        { id: "fem_panda_google", title: "🤖 Giọng Chị Google (Gấu Hài Hước)", desc: "Giọng chị Google chuẩn kênh hoạt hình Gấu Hài Hước", pitch: 1.0, rate: 1.04, sample: "Sau một hồi vật lộn mà vẫn không khuất phục được chú lừa điên, tôi liền nghĩ ra cách mới." },
+        { id: "fem_lannhi", title: "✨ Nữ • Lan Nhi (Trẻ trung / Nhí nhảnh)", desc: "Tông cao tươi sáng, hợp TikTok, Vlog, Giải trí", pitch: 1.12, rate: 1.08, sample: "Hello mọi người! Hôm nay cùng mình khám phá câu chuyện siêu thú vị này nha!" },
+        { id: "fem_thanhthao", title: "🌙 Nữ • Thanh Thảo (Trầm ấm / Kể chuyện)", desc: "Giọng nữ trầm nhẹ, sâu lắng, hợp tâm sự & phim", pitch: 0.92, rate: 0.96, sample: "Đêm khuya thanh vắng, những ký ức xưa cũ bỗng ùa về trong tâm trí..." }
+      ],
+      single_male: [
+        { id: "male_namminh", title: "👨 Nam • Nam Minh (Chuẩn trầm ấm)", desc: "Giọng nam chuẩn mực, rõ ràng, cân mọi nội dung", pitch: 1.0, rate: 1.0, sample: "Xin chào, tôi là Nam Minh. Giọng đọc nam trầm ấm, rõ chữ và tự nhiên." },
+        { id: "male_review_anime", title: "🎬 Nam • Hoàng Dũng (Review / Hoạt hình sôi nổi)", desc: "Nhịp nhanh năng lượng, hợp review phim & hoạt hình", pitch: 1.04, rate: 1.15, sample: "Cú bẻ lái cực gắt ở phút cuối khiến toàn bộ khán giả phải ngỡ ngàng!" },
+        { id: "male_tranhung", title: "🔥 Nam • Trần Hùng (Trầm hùng / Thuyết minh)", desc: "Giọng nam trầm sâu uy lực, hợp phim hành động, lịch sử", pitch: 0.88, rate: 0.95, sample: "Trận chiến cuối cùng đã bắt đầu, vận mệnh cả vương quốc nằm trong tay người anh hùng." },
+        { id: "male_minhkhoi", title: "⚡ Nam • Minh Khôi (Trẻ trung / Đời thường)", desc: "Giọng nam thanh thoát, gần gũi, tự nhiên", pitch: 1.08, rate: 1.05, sample: "Anh em thấy pha xử lý vừa rồi thế nào? Để lại bình luận bên dưới nhé!" }
+      ]
+    };
+
+    const PIPELINE_STEPS = [
+      { idx: 1, name: "Tải lên & Tách âm thanh gốc", range: "0% – 21%" },
+      { idx: 2, name: "Nhận diện thoại & Phân vai Nam/Nữ", range: "22% – 40%" },
+      { idx: 3, name: "AI hiệu đính & Dịch ngữ cảnh", range: "41% – 52%" },
+      { idx: 4, name: "Quét vùng chữ gốc trên video (OCR)", range: "53% – 62%" },
+      { idx: 5, name: "Xóa chữ gốc & Logo (HD 1:1)", range: "63% – 76%" },
+      { idx: 6, name: "Lọc nhạc nền & Lồng tiếng AI", range: "77% – 90%" },
+      { idx: 7, name: "Gắn phụ đề & Xuất file MP4", range: "91% – 100%" }
+    ];
+
+    const STEP_PCT_RANGES = {
+      1: [0, 21],
+      2: [22, 40],
+      3: [41, 52],
+      4: [53, 62],
+      5: [63, 76],
+      6: [77, 90],
+      7: [91, 100]
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getEffectiveVoiceMode() {
+      const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+      if (cat === "mimic_orig" || cat === "multi") return cat;
+      return selectedSubVoiceId || cat;
+    }
+
+    function loadCustomVoices() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_VOICES_KEY);
+        customVoicesList = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(customVoicesList)) customVoicesList = [];
+      } catch (e) {
+        customVoicesList = [];
+      }
+    }
+
+    function saveCustomVoicesToStorage() {
+      try {
+        localStorage.setItem(CUSTOM_VOICES_KEY, JSON.stringify(customVoicesList));
+      } catch (e) {}
+    }
+
+    function getCustomVoiceById(vid) {
+      return customVoicesList.find(v => v.id === vid) || null;
+    }
+
+    function toggleCustomVoiceCreator(forceState = null) {
+      const box = document.getElementById("customVoiceCreatorBox");
+      if (!box) return;
+      const show = forceState !== null ? forceState : (box.style.display === "none");
+      box.style.display = show ? "flex" : "none";
+      if (show) {
+        const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+        const gSel = document.getElementById("cvGenderSelect");
+        if (gSel && cat === "single_male") gSel.value = "male";
+        else if (gSel && cat === "single_female") gSel.value = "female";
+      }
+    }
+
+    async function analyzeUploadedVoiceSample(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = getBaseUrl();
+      if (!url) {
+        showNoticeToast("⚠️ Cần nối Colab", "Hãy kết nối Token Colab để AI phân tích file giọng mẫu.", "warn");
+        e.target.value = "";
+        return;
+      }
+      const btn = document.getElementById("btnAnalyzeVoiceSample");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang phân tích chất giọng...";
+      try {
+        let data = null;
+        const fd = new FormData();
+        fd.append("sample_audio", file);
+        const res = await fetch(`${url}/api/analyze_voice_sample`, { method: "POST", body: fd }).catch(() => null);
+        if (res && res.ok) {
+          data = await res.json();
+        } else {
+          const sampleJobId = "smp_" + Math.random().toString(36).substring(2, 9);
+          const slicedBlob = file.slice(0, Math.min(file.size, 6 * 1024 * 1024));
+          await uploadBlobViaGetB64(url, sampleJobId, slicedBlob, "orig.mp4");
+          const getRes = await fetch(`${url}/api/analyze_voice_sample?sample_job_id=${encodeURIComponent(sampleJobId)}&_t=${Date.now()}`, { cache: "no-store" });
+          data = await getRes.json();
+          if (!getRes.ok) throw new Error(data.error || `Mã lỗi ${getRes.status}`);
+        }
+        if (!data || !data.profile) throw new Error((data && data.error) || "Lỗi phân tích file");
+        const p = data.profile;
+        document.getElementById("cvGenderSelect").value = p.gender === "male" ? "male" : "female";
+        document.getElementById("cvPitchRange").value = p.pitch_hz || 0;
+        document.getElementById("cvPitchVal").textContent = `${p.pitch_hz > 0 ? "+" : ""}${p.pitch_hz || 0} Hz`;
+        document.getElementById("cvEqRange").value = p.eq_gain || 0;
+        document.getElementById("cvEqVal").textContent = `${p.eq_gain > 0 ? "+" : ""}${Number(p.eq_gain || 0).toFixed(1)} dB`;
+        const nameEl = document.getElementById("cvNameInput");
+        if (!nameEl.value.trim()) {
+          nameEl.value = "Nhân bản: " + file.name.replace(/\.[^/.]+$/, "").slice(0, 22);
+        }
+        showNoticeToast("✅ Đã bắt được tông giọng!", `Nhận diện giọng ${p.gender === "male" ? "Nam" : "Nữ"} (${p.orig_f0}Hz). Bấm Nghe thử hoặc Lưu!`, "ok");
+      } catch (err) {
+        showNoticeToast("🔴 Lỗi phân tích mẫu", err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        e.target.value = "";
+      }
+    }
+
+    function readDraftCustomVoiceConfig() {
+      const name = (document.getElementById("cvNameInput")?.value || "").trim() || `Giọng tự tạo #${customVoicesList.length + 1}`;
+      const gender = document.getElementById("cvGenderSelect")?.value || "female";
+      const pitch_hz = parseInt(document.getElementById("cvPitchRange")?.value || "0", 10);
+      const rate_pct = parseInt(document.getElementById("cvRateRange")?.value || "0", 10);
+      const eq_gain = parseFloat(document.getElementById("cvEqRange")?.value || "0");
+      return {
+        name,
+        gender,
+        pitch_hz,
+        rate_pct,
+        eq_gain,
+        eq_freq: 2400,
+        pitch: Math.max(0.6, Math.min(1.6, 1.0 + pitch_hz / 70)),
+        rate: Math.max(0.7, Math.min(1.5, 1.0 + rate_pct / 100)),
+        sample: "Xin chào, đây là giọng đọc riêng do bạn tự tạo trên hệ thống nđa tool."
+      };
+    }
+
+    async function previewDraftCustomVoice() {
+      await playVoiceWithConfig("custom_draft_preview", readDraftCustomVoiceConfig());
+    }
+
+    function saveNewCustomVoice() {
+      const cfg = readDraftCustomVoiceConfig();
+      const newId = "custom_" + Date.now().toString(36);
+      customVoicesList.unshift({
+        id: newId,
+        title: `🎙️ ${cfg.name} (${cfg.gender === "male" ? "Nam" : "Nữ"})`,
+        desc: `Tự tạo • Cao độ ${cfg.pitch_hz >= 0 ? "+" : ""}${cfg.pitch_hz}Hz • Tốc độ ${cfg.rate_pct >= 0 ? "+" : ""}${cfg.rate_pct}%`,
+        custom_cfg: cfg,
+        pitch: cfg.pitch,
+        rate: cfg.rate,
+        sample: cfg.sample,
+        isCustom: true
+      });
+      saveCustomVoicesToStorage();
+      selectedSubVoiceId = newId;
+      saveDisplayPrefs();
+      toggleCustomVoiceCreator(false);
+      renderVoiceCatalog();
+      showNoticeToast("✅ Đã lưu giọng mới!", `Đã chọn "${cfg.name}" làm giọng lồng tiếng chính.`, "ok");
+    }
+
+    function deleteCustomVoice(voiceId) {
+      customVoicesList = customVoicesList.filter(v => v.id !== voiceId);
+      saveCustomVoicesToStorage();
+      if (selectedSubVoiceId === voiceId) {
+        selectedSubVoiceId = "fem_panda_fast";
+        saveDisplayPrefs();
+      }
+      renderVoiceCatalog();
+    }
+
+    function selectVoiceOption(voiceId) {
+      selectedSubVoiceId = voiceId;
+      saveDisplayPrefs();
+      renderVoiceCatalog();
+    }
+
+    function stopVoicePreview() {
+      if (currentPreviewAudio) {
+        try {
+          currentPreviewAudio.pause();
+        } catch (e) {}
+        currentPreviewAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      playingVoiceId = null;
+      renderVoiceCatalog();
+    }
+
+    function calcStepLocalPct(overallPct, stepIdx, stepPercentFromApi = null) {
+      if (typeof stepPercentFromApi === "number" && !Number.isNaN(stepPercentFromApi)) {
+        return Math.max(0, Math.min(100, Math.round(stepPercentFromApi)));
+      }
+      const [sStart, sEnd] = STEP_PCT_RANGES[stepIdx] || [0, 100];
+      if (overallPct >= sEnd) return 100;
+      if (overallPct <= sStart) return 0;
+      return Math.max(0, Math.min(100, Math.round(((overallPct - sStart) / Math.max(1, sEnd - sStart)) * 100)));
+    }
+
+    function normalizeColabToken(raw) {
+      if (!raw) return "";
+      let text = String(raw).trim();
+      const match = text.match(/https?:\/\/[^\s"'<>]+/i);
+      if (match) text = match[0];
+      return text.replace(/\/+$/, "");
+    }
+
+    function showNoticeToast(title, desc, type = "ok", durationMs = 4500) {
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+      banner.className = `toast-banner show ${type === "err" ? "err" : (type === "warn" ? "warn" : "")}`.trim();
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastDesc").textContent = desc;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, durationMs);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.remove("show");
+    }
+
+    function updateOrigVoiceModeUI() {
+      const removeVoice = document.getElementById("optRemoveOrigVoice")?.checked !== false;
+      const lbl = document.getElementById("origVolLabel");
+      if (lbl) {
+        lbl.textContent = removeVoice
+          ? "🎵 Âm lượng nhạc nền & hiệu ứng (Đã xóa giọng gốc)"
+          : "🎵 Âm lượng tiếng gốc video (Gồm cả giọng gốc + nền)";
+      }
+    }
+
+    function updateVolumeUI() {
+      const dubVal = parseInt(document.getElementById("dubVolumeSlider")?.value || "150", 10);
+      const origVal = parseInt(document.getElementById("origVolumeSlider")?.value || "70", 10);
+      const dubBadge = document.getElementById("dubVolBadge");
+      const origBadge = document.getElementById("origVolBadge");
+      if (dubBadge) {
+        dubBadge.textContent = `${dubVal}%`;
+        dubBadge.className = dubVal > 200 ? "vol-val-badge boosted" : "vol-val-badge";
+      }
+      if (origBadge) {
+        origBadge.textContent = origVal === 0 ? "0% (Tắt)" : `${origVal}%`;
+        origBadge.className = origVal > 150 ? "vol-val-badge boosted" : "vol-val-badge";
+      }
+    }
+
+    function setDubVol(val) {
+      const el = document.getElementById("dubVolumeSlider");
+      if (el) {
+        el.value = Math.max(0, Math.min(1000, Math.round(Number(val) || 0)));
+        updateVolumeUI();
+        saveDisplayPrefs();
+      }
+    }
+
+    function stepDubVol(delta) {
+      const el = document.getElementById("dubVolumeSlider");
+      if (el) setDubVol((parseInt(el.value, 10) || 0) + delta);
+    }
+
+    function setOrigVol(val) {
+      const el = document.getElementById("origVolumeSlider");
+      if (el) {
+        el.value = Math.max(0, Math.min(1000, Math.round(Number(val) || 0)));
+        updateVolumeUI();
+        saveDisplayPrefs();
+      }
+    }
+
+    function stepOrigVol(delta) {
+      const el = document.getElementById("origVolumeSlider");
+      if (el) setOrigVol((parseInt(el.value, 10) || 0) + delta);
+    }
+
+    function saveDisplayPrefs() {
+      localStorage.setItem(ERASE_MODE_KEY, document.getElementById("eraseModeSelect")?.value || "xoa_ai_lama");
+      localStorage.setItem(VOICE_MODE_KEY, document.getElementById("voiceModeSelect")?.value || "single_auto");
+      localStorage.setItem(VOICE_SUB_ID_KEY, selectedSubVoiceId);
+      localStorage.setItem(SUB_STYLE_KEY, document.getElementById("subStyleSelect")?.value || "mac_dinh");
+      localStorage.setItem(DUB_VOL_KEY, document.getElementById("dubVolumeSlider")?.value || "150");
+      localStorage.setItem(ORIG_VOL_KEY, document.getElementById("origVolumeSlider")?.value || "70");
+      localStorage.setItem(REMOVE_ORIG_VOICE_KEY, String(document.getElementById("optRemoveOrigVoice")?.checked !== false));
+      localStorage.setItem(ANTI_CLIP_KEY, String(document.getElementById("optAntiClip")?.checked !== false));
+    }
+
+    function toggleVoiceModeArea() {
+      const box = document.getElementById("voiceModeBox");
+      if (box) box.style.display = document.getElementById("optDubbing")?.checked ? "flex" : "none";
+    }
+
+    function updateSubStylePreview() {
+      saveDisplayPrefs();
+      const styleVal = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+      const p = document.getElementById("subPreviewText");
+      if (p) p.className = `sub-preview-text sub-style-${styleVal}`;
+    }
+
+    function toggleSubStyleArea() {
+      const box = document.getElementById("subStyleBox");
+      if (box) box.style.display = document.getElementById("optBurnSub")?.checked ? "flex" : "none";
+    }
+
+    function markSubtitleNeedsReRender() {
+      const showcase = document.getElementById("completedShowcase");
+      const btn = document.getElementById("reRenderSubBtn");
+      if (showcase && showcase.style.display === "flex" && focusedJobId && btn) {
+        btn.style.display = "inline-flex";
+      }
+    }
+
+    function loadDisplayPrefs() {
+      const rawErase = localStorage.getItem(ERASE_MODE_KEY);
+      selectedSubVoiceId = localStorage.getItem(VOICE_SUB_ID_KEY) || "fem_panda_fast";
+      const savedRemoveVoice = localStorage.getItem(REMOVE_ORIG_VOICE_KEY);
+      const savedAntiClip = localStorage.getItem(ANTI_CLIP_KEY);
+      if (document.getElementById("eraseModeSelect")) {
+        document.getElementById("eraseModeSelect").value = rawErase === "tat" ? "tat" : "xoa_ai_lama";
+      }
+      if (document.getElementById("voiceModeSelect")) {
+        document.getElementById("voiceModeSelect").value = localStorage.getItem(VOICE_MODE_KEY) || "single_auto";
+      }
+      if (document.getElementById("subStyleSelect")) {
+        document.getElementById("subStyleSelect").value = localStorage.getItem(SUB_STYLE_KEY) || "mac_dinh";
+      }
+      if (document.getElementById("dubVolumeSlider")) {
+        document.getElementById("dubVolumeSlider").value = localStorage.getItem(DUB_VOL_KEY) || "150";
+      }
+      if (document.getElementById("origVolumeSlider")) {
+        document.getElementById("origVolumeSlider").value = localStorage.getItem(ORIG_VOL_KEY) || "70";
+      }
+      if (document.getElementById("optRemoveOrigVoice")) {
+        document.getElementById("optRemoveOrigVoice").checked = savedRemoveVoice === null ? true : savedRemoveVoice === "true";
+      }
+      if (document.getElementById("optAntiClip")) {
+        document.getElementById("optAntiClip").checked = savedAntiClip === null ? true : savedAntiClip === "true";
+      }
+      updateOrigVoiceModeUI();
+      updateVolumeUI();
+      updateSubStylePreview();
+      toggleSubStyleArea();
+      toggleVoiceModeArea();
+      renderVoiceCatalog();
+    }
+
+    function getCurrentSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleLogin() {
+      const user = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      if (!user || !pass) {
+        return showNoticeToast("⚠️ Thiếu thông tin", "Vui lòng nhập đầy đủ tài khoản và mật khẩu.", "warn");
+      }
+      if (user === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email: user, role: "admin" }));
+        document.getElementById("loginPass").value = "";
+        updateAuthUI();
+        showNoticeToast("✅ Đăng nhập Admin", "Đã mở khóa kết nối Google Colab.", "ok");
+        return;
+      }
+      showNoticeToast("🔴 Sai thông tin", "Sai tài khoản hoặc mật khẩu!", "err");
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const session = getCurrentSession();
+      document.getElementById("loginFormArea").style.display = session ? "none" : "flex";
+      document.getElementById("loggedInArea").style.display = session ? "flex" : "none";
+      document.getElementById("tokenLockedBox").style.display = session ? "none" : "block";
+      document.getElementById("tokenUnlockedBox").style.display = session ? "flex" : "none";
+      if (session) {
+        document.getElementById("loggedInEmail").textContent = session.email;
+        const rb = document.getElementById("accountRoleBadge");
+        rb.className = "role-tag role-admin";
+        rb.innerHTML = "<strong>ADMIN</strong>";
+      }
+    }
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open(MEDIA_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+            db.createObjectStore(MEDIA_STORE_NAME, { keyPath: "job_id" });
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    async function dbPut(record) {
+      try {
+        const db = await openMediaDB();
+        await new Promise(resolve => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+          tx.objectStore(MEDIA_STORE_NAME).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    async function dbGet(key) {
+      try {
+        const db = await openMediaDB();
+        const rec = await new Promise(resolve => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+          const req = tx.objectStore(MEDIA_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+        db.close();
+        return rec;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveMediaToDB(jobId, videoBlob, srtBlob) {
+      await dbPut({ job_id: jobId, videoBlob: videoBlob || null, srtBlob: srtBlob || null, savedAt: Date.now() });
+    }
+
+    async function getMediaFromDB(jobId) {
+      return await dbGet(jobId);
+    }
+
+    async function saveSourceFileToDB(jobId, fileObj) {
+      if (!fileObj) return;
+      let storableBlob = fileObj;
+      if (fileObj.size <= 160 * 1024 * 1024 && typeof fileObj.arrayBuffer === "function") {
+        const buf = await fileObj.arrayBuffer();
+        storableBlob = new Blob([buf], { type: fileObj.type || "video/mp4" });
+      }
+      await dbPut({
+        job_id: "src_" + jobId,
+        sourceFile: storableBlob,
+        fileName: fileObj.name || `${jobId}.mp4`,
+        savedAt: Date.now()
+      });
+    }
+
+    async function getSourceFileFromDB(jobId) {
+      const r = await dbGet("src_" + jobId);
+      return r ? r.sourceFile : null;
+    }
+
+    async function saveCheckpointBundleToDB(jobId, zipBlob) {
+      if (zipBlob && zipBlob.size >= 64) {
+        await dbPut({ job_id: "cp_" + jobId, cpBlob: zipBlob, savedAt: Date.now() });
+      }
+    }
+
+    async function getCheckpointBundleFromDB(jobId) {
+      const r = await dbGet("cp_" + jobId);
+      return r ? r.cpBlob : null;
+    }
+
+    async function deleteMediaFromDB(jobId) {
+      try {
+        const db = await openMediaDB();
+        await new Promise(resolve => {
+          const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+          const st = tx.objectStore(MEDIA_STORE_NAME);
+          st.delete(jobId);
+          st.delete("src_" + jobId);
+          st.delete("cp_" + jobId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    async function syncCheckpointFromServer(url, jobId, force = false) {
+      if (!url || !jobId) return false;
+      const now = Date.now();
+      if (!force && lastCheckpointSyncAt[jobId] && (now - lastCheckpointSyncAt[jobId] < 12000)) return false;
+      lastCheckpointSyncAt[jobId] = now;
+      try {
+        const res = await fetch(`${url}/api/checkpoint/${jobId}`, { cache: "no-store" });
+        if (!res.ok) return false;
+        const zipBlob = await res.blob();
+        if (zipBlob && zipBlob.size > 64) {
+          await saveCheckpointBundleToDB(jobId, zipBlob);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function buildDefaultAppIconDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 384;
+      c.height = 384;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 384, 384);
+      grad.addColorStop(0, "#2563eb");
+      grad.addColorStop(0.55, "#1d4ed8");
+      grad.addColorStop(1, "#059669");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 384, 384);
+      g.fillStyle = "rgba(255, 255, 255, 0.14)";
+      g.beginPath();
+      g.arc(192, 192, 132, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.moveTo(154, 128);
+      g.lineTo(258, 192);
+      g.lineTo(154, 256);
+      g.closePath();
+      g.fill();
+      return c.toDataURL("image/png");
+    }
+
+    function applyAppIcon(savedDataUrl) {
+      const iconUrl = savedDataUrl || buildDefaultAppIconDataUrl();
+      if (document.getElementById("headerAppIcon")) document.getElementById("headerAppIcon").src = iconUrl;
+      if (document.getElementById("settingsAppIconPreview")) document.getElementById("settingsAppIconPreview").src = iconUrl;
+      if (document.getElementById("faviconLink")) document.getElementById("faviconLink").href = iconUrl;
+      if (document.getElementById("appleTouchIcon")) document.getElementById("appleTouchIcon").href = iconUrl;
+      try {
+        if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+        const manifestObj = {
+          name: "nđa tool",
+          short_name: "nđa tool",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#0b0f19",
+          theme_color: "#0b0f19",
+          icons: [{ src: iconUrl, sizes: "384x384", type: "image/png", purpose: "any maskable" }]
+        };
+        manifestBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" }));
+        if (document.getElementById("manifestLink")) document.getElementById("manifestLink").href = manifestBlobUrl;
+      } catch (e) {}
+    }
+
+    function handleAppIconUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const minSide = Math.min(img.width, img.height);
+          const c = document.createElement("canvas");
+          c.width = 384;
+          c.height = 384;
+          c.getContext("2d").drawImage(
+            img,
+            Math.floor((img.width - minSide) / 2),
+            Math.floor((img.height - minSide) / 2),
+            minSide,
+            minSide,
+            0, 0, 384, 384
+          );
+          const pngIcon = c.toDataURL("image/png");
+          try {
+            localStorage.setItem(APP_ICON_KEY, pngIcon);
+            applyAppIcon(pngIcon);
+          } catch (err) {
+            showNoticeToast("⚠️ Ảnh quá nặng", "Hãy chọn ảnh nhẹ hơn.", "warn");
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function resetAppIcon() {
+      localStorage.removeItem(APP_ICON_KEY);
+      applyAppIcon(null);
+    }
+
+    function updateDriveStorageUI(info) {
+      if (!info) return;
+      const usedGb = Number(info.used_gb || 0).toFixed(2);
+      const totalGb = Number(info.total_gb || 15).toFixed(2);
+      const freeGb = Number(info.free_gb || Math.max(0, 15 - usedGb)).toFixed(2);
+      const pct = Math.max(0, Math.min(100, Number(info.percent || 0)));
+      const appMb = Number(info.app_mb || 0).toFixed(1);
+
+      if (document.getElementById("driveQuotaText")) {
+        document.getElementById("driveQuotaText").textContent = `${usedGb} / ${totalGb} GB (${pct}%)`;
+      }
+      const barFill = document.getElementById("driveBarFill");
+      if (barFill) {
+        barFill.style.width = `${pct}%`;
+        barFill.className = "drive-bar-fill" + (pct >= 90 ? " danger" : (pct >= 72 ? " warn" : ""));
+      }
+      if (document.getElementById("driveDetailSub")) {
+        document.getElementById("driveDetailSub").textContent = `${info.mounted ? "Google Drive đã gắn" : "Bộ nhớ tạm Colab"} • Còn trống ${freeGb} GB • Dữ liệu nđa tool: ${appMb} MB`;
+      }
+      if (document.getElementById("driveQuickChip")) {
+        document.getElementById("driveQuickChip").textContent = `☁️ Drive: ${usedGb}/${totalGb} GB (${pct}%)`;
+      }
+    }
+
+    function openAiModelsDetail() {
+      openDrawer("settings");
+      setTimeout(() => document.getElementById("aiModelsDetailBox")?.scrollIntoView({ behavior: "smooth", block: "center" }), 180);
+    }
+
+    function updateAiModelsUI(info) {
+      if (!info) return;
+      const readyCnt = Number(info.ready_count || 0);
+      const totalCnt = Number(info.total_count || 5);
+      const cacheMb = Number(info.cache_size_mb || 0).toFixed(1);
+      const badge = document.getElementById("aiModelsCountBadge");
+      const sub = document.getElementById("aiModelsCacheSub");
+      const listEl = document.getElementById("aiModelsListContainer");
+      const quickChip = document.getElementById("aiModelsQuickChip");
+
+      if (badge) {
+        badge.textContent = `${readyCnt}/${totalCnt} Sẵn sàng (${cacheMb} MB)`;
+        badge.style.color = readyCnt >= totalCnt ? "#34d399" : "#fbbf24";
+      }
+      if (sub) {
+        sub.textContent = `Kho lưu đệm: ${info.cache_location || "Colab"} • Đã tải ${cacheMb} MB trên ổ đĩa.`;
+      }
+      if (quickChip) {
+        quickChip.textContent = `🧠 Mô hình AI: ${readyCnt}/${totalCnt} Sẵn sàng`;
+        quickChip.className = readyCnt >= totalCnt ? "status-chip active-guard" : "status-chip";
+      }
+      if (listEl && Array.isArray(info.models)) {
+        listEl.innerHTML = info.models.map(m => {
+          const isOk = m.status === "ready";
+          return `
+            <div class="ai-model-row">
+              <div class="ai-model-info">
+                <div class="ai-model-name">${escapeHtml(m.name)}</div>
+                <div class="ai-model-meta">${escapeHtml(m.role)} • ${escapeHtml(m.device)} • ${escapeHtml(m.source)} (${m.load_sec}s)</div>
+              </div>
+              <span class="ai-model-pill ${isOk ? "amp-ready" : "amp-err"}">${escapeHtml(isOk ? `✓ Xong (${m.size})` : "🔴 Lỗi")}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function refreshAiModelsInfo(showAlert = false) {
+      const url = getBaseUrl();
+      if (!url) {
+        if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy dán Token Colab trước.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/api/ai_models?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const info = await res.json();
+        updateAiModelsUI(info);
+        if (showAlert) {
+          showNoticeToast("🧠 Chi tiết tải AI", `Đã nạp ${info.ready_count}/${info.total_count} mô hình AI (${info.cache_size_mb} MB).`, "ok");
+        }
+      } catch (e) {
+        if (showAlert) showNoticeToast("🔴 Chưa lấy được chi tiết AI", "Kiểm tra lại kết nối Colab.", "err");
+      }
+    }
+
+    async function refreshDriveStorage(showAlert = false) {
+      const url = getBaseUrl();
+      if (!url) {
+        if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy dán Token Colab trước.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/api/drive/storage`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const info = await res.json();
+        updateDriveStorageUI(info);
+        if (showAlert) {
+          showNoticeToast("☁️ Dung lượng Google Drive", `Đã dùng ${info.used_gb} GB / ${info.total_gb} GB (${info.percent}%).`, "ok");
+        }
+      } catch (e) {
+        if (showAlert) showNoticeToast("🔴 Lỗi đọc Drive", "Không đọc được dung lượng Drive từ Colab.", "err");
+      }
+    }
+
+    async function cleanupDriveStorage() {
+      const url = getBaseUrl();
+      if (!url) return showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy kết nối Colab trước.", "warn");
+      try {
+        const res = await fetch(`${url}/api/drive/cleanup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "temp" })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
+        showNoticeToast("🧹 Đã dọn file tạm", `Giải phóng được ${data.freed_mb || 0} MB trên Drive!`, "ok");
+      } catch (e) {
+        showNoticeToast("🔴 Lỗi dọn file", "Không thể dọn file tạm trên Colab.", "err");
+      }
+    }
+
+    function maskApiKey(k) {
+      return (showAllKeysMask || k.length <= 12) ? k : `${k.slice(0, 6)}••••${k.slice(-4)}`;
+    }
+
+    function renderSingleKeyList(type, list, containerId, badgeId) {
+      const container = document.getElementById(containerId);
+      const badge = document.getElementById(badgeId);
+      if (badge) badge.textContent = `${list.length} Key`;
+      if (!container) return;
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size:0.74rem; color:#64748b; text-align:center; padding:6px 0;">Chưa có Key ${type.toUpperCase()} nào.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((k, idx) => {
+        const st = keyStatusCache[k] || { state: "idle", label: "Sẵn sàng" };
+        const stCls = st.state === "ok" ? "kst-ok" : (st.state === "err" ? "kst-err" : "kst-idle");
+        return `
+          <div class="key-chip-item">
+            <div class="key-chip-left">
+              <span class="key-chip-idx">#${idx + 1}</span>
+              <span class="key-chip-code">${escapeHtml(maskApiKey(k))}</span>
+            </div>
+            <span class="key-chip-status ${stCls}">${escapeHtml(st.label)}</span>
+            <button type="button" class="btn-danger" style="padding:3px 7px; font-size:0.72rem; border-radius:6px;" onclick="removeAiKey('${type}', ${idx})">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAllKeyLists() {
+      renderSingleKeyList("gemini", geminiKeysList, "geminiKeyList", "geminiKeyCountBadge");
+      renderSingleKeyList("groq", groqKeysList, "groqKeyList", "groqKeyCountBadge");
+      updateActiveAiChip();
+    }
+
+    function renderStepsTimeline(currentPct, stepIndex, stepPercent = null, statusMsg = "") {
+      const container = document.getElementById("stepsTimeline");
+      if (!container) return;
+      const activeIdx = stepIndex || inferStepIndex(currentPct);
+      container.innerHTML = PIPELINE_STEPS.map(st => {
+        let cls = "";
+        let icon = "○";
+        let rightTag = st.range;
+        let subDetailHtml = "";
+        if (st.idx < activeIdx || currentPct >= 100) {
+          cls = "done";
+          icon = "✓";
+          rightTag = "Xong 100%";
+        } else if (st.idx === activeIdx) {
+          cls = "active";
+          icon = "⚡";
+          rightTag = `${calcStepLocalPct(currentPct, st.idx, stepPercent)}% (Tổng ${Math.round(currentPct)}%)`;
+          if (statusMsg) {
+            subDetailHtml = `<div style="font-size:0.72rem; font-weight:500; color:#93c5fd; margin-top:2px;">↳ ${escapeHtml(statusMsg)}</div>`;
+          }
+        }
+        return `
+          <div class="step-row ${cls}" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="step-row-left">
+                <span>${icon}</span>
+                <span>Nấc ${st.idx}: ${st.name}</span>
+              </div>
+              <span class="step-row-pct">${rightTag}</span>
+            </div>
+            ${subDetailHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addAiKeysFromInput(type) {
+      const inputEl = document.getElementById(type === "gemini" ? "newGeminiKeyInput" : "newGroqKeyInput");
+      if (!inputEl) return;
+      const tokens = inputEl.value.trim().split(/[\s,;]+/).map(s => s.trim()).filter(s => s.length >= 10);
+      if (tokens.length === 0) return;
+      const targetList = type === "gemini" ? geminiKeysList : groqKeysList;
+      let added = 0;
+      for (const tk of tokens) {
+        if (!targetList.includes(tk)) {
+          targetList.push(tk);
+          added++;
+        }
+      }
+      inputEl.value = "";
+      saveAiKeys();
+      renderAllKeyLists();
+      if (added > 0) {
+        setAiKeyStatusUI("ok", `✓ Đã thêm ${added} Key ${type.toUpperCase()} mới (Tổng: ${targetList.length} Key).`);
+      }
+    }
+
+    function removeAiKey(type, idx) {
+      if (type === "gemini") geminiKeysList.splice(idx, 1);
+      else groqKeysList.splice(idx, 1);
+      saveAiKeys();
+      renderAllKeyLists();
+    }
+
+    function updateActiveAiChip() {
+      const chip = document.getElementById("activeAiChip");
+      if (!chip) return;
+      const p = document.getElementById("aiProviderSelect")?.value || "auto";
+      const g = geminiKeysList.length;
+      const q = groqKeysList.length;
+      if (p === "gemini") chip.textContent = g > 0 ? `🤖 AI: ${g} Key Gemini` : "⚠️ AI: Thiếu Key Gemini!";
+      else if (p === "groq") chip.textContent = q > 0 ? `⚡ AI: ${q} Key Groq` : "⚠️ AI: Thiếu Key Groq!";
+      else if (p === "groq_first") chip.textContent = (g + q) > 0 ? `⚡ AI: ${q} Groq → ${g} Gemini` : "⚠️ AI: Thiếu API Key!";
+      else chip.textContent = (g + q) > 0 ? `🤖 AI: ${g} Gemini → ${q} Groq` : "⚠️ AI: Thiếu API Key!";
+    }
+
+    function saveAiKeys() {
+      localStorage.setItem(AI_PROVIDER_KEY, document.getElementById("aiProviderSelect")?.value || "auto");
+      localStorage.setItem(GEMINI_KEYS_LIST_STORAGE, JSON.stringify(geminiKeysList));
+      localStorage.setItem(GROQ_KEYS_LIST_STORAGE, JSON.stringify(groqKeysList));
+      localStorage.setItem(GEMINI_KEY_STORAGE, geminiKeysList[0] || "");
+      localStorage.setItem(GROQ_KEY_STORAGE, groqKeysList[0] || "");
+      updateActiveAiChip();
+    }
+
+    function loadAiKeys() {
+      if (document.getElementById("aiProviderSelect")) {
+        document.getElementById("aiProviderSelect").value = localStorage.getItem(AI_PROVIDER_KEY) || "auto";
+      }
+      try {
+        geminiKeysList = JSON.parse(localStorage.getItem(GEMINI_KEYS_LIST_STORAGE) || "[]").filter(Boolean);
+      } catch (e) {
+        geminiKeysList = [];
+      }
+      try {
+        groqKeysList = JSON.parse(localStorage.getItem(GROQ_KEYS_LIST_STORAGE) || "[]").filter(Boolean);
+      } catch (e) {
+        groqKeysList = [];
+      }
+      const lg = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      const lq = (localStorage.getItem(GROQ_KEY_STORAGE) || "").trim();
+      if (lg && !geminiKeysList.includes(lg)) geminiKeysList.push(lg);
+      if (lq && !groqKeysList.includes(lq)) groqKeysList.push(lq);
+      renderAllKeyLists();
+    }
+
+    function toggleShowAiKeys(show) {
+      showAllKeysMask = !!show;
+      renderAllKeyLists();
+    }
+
+    function setAiKeyStatusUI(state, text) {
+      const b = document.getElementById("aiKeyStatusBox");
+      if (b) {
+        b.className = `token-status-box ${state || ""}`.trim();
+        b.textContent = text;
+      }
+    }
+
+    async function testSingleGemini(key) {
+      let models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+      try {
+        const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (lr.ok) {
+          const ld = await lr.json();
+          const active = (ld.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+            .map(m => (m.name || "").replace("models/", ""))
+            .filter(n => n && !/(image|tts|live|transcribe|omni|embedding|vision|2\.0|2\.5)/i.test(n) && /(flash|hydrogen)/i.test(n));
+          if (active.length > 0) models = [...new Set([...active, ...models])];
+        }
+      } catch (e) {}
+      let lastErr = "Lỗi kết nối";
+      for (const m of models.slice(0, 4)) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: "Translate 'Hello' to Vietnamese. Reply only 2 words." }] }],
+              generationConfig: { maxOutputTokens: 128, temperature: 0.1 }
+            })
+          });
+          if (r.status === 200) {
+            const d = await r.json();
+            if ((d?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim()) return { ok: true, model: m };
+          }
+          const ed = await r.json().catch(() => ({}));
+          lastErr = ed?.error?.message || `HTTP ${r.status}`;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      return { ok: false, error: lastErr };
+    }
+
+    async function testSingleGroq(key) {
+      let models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+      try {
+        const lr = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { "Authorization": `Bearer ${key}` }
+        });
+        if (lr.ok) {
+          const ld = await lr.json();
+          const active = (ld.data || []).map(m => m.id || "").filter(id => id && !/(whisper|guard|orpheus|tts|audio|embed)/i.test(id));
+          if (active.length > 0) models = [...new Set([...models.filter(x => active.includes(x)), ...active])];
+        }
+      } catch (e) {}
+      let lastErr = "Lỗi kết nối";
+      for (const m of models.slice(0, 4)) {
+        try {
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: m,
+              messages: [{ role: "user", content: "Translate 'Hello' to Vietnamese. Reply only 2 words." }],
+              max_tokens: 128,
+              temperature: 0.1
+            })
+          });
+          if (res.status === 200) {
+            const d = await res.json();
+            if ((d?.choices?.[0]?.message?.content || "").trim()) return { ok: true, model: m };
+          }
+          const ed = await res.json().catch(() => ({}));
+          lastErr = ed?.error?.message || `HTTP ${res.status}`;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      return { ok: false, error: lastErr };
+    }
+
+    async function testAiKeys() {
+      addAiKeysFromInput("gemini");
+      addAiKeysFromInput("groq");
+      saveAiKeys();
+      const provider = document.getElementById("aiProviderSelect").value;
+      const btn = document.getElementById("btnTestAiKey");
+      if (provider === "gemini" && geminiKeysList.length === 0) return setAiKeyStatusUI("err", "🔴 Chưa thêm Key Gemini!");
+      if (provider === "groq" && groqKeysList.length === 0) return setAiKeyStatusUI("err", "🔴 Chưa thêm Key Groq!");
+      if (geminiKeysList.length === 0 && groqKeysList.length === 0) return setAiKeyStatusUI("err", "🔴 Chưa có API Key nào!");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang dịch thử từng API Key...";
+      setAiKeyStatusUI("checking", `⏳ Đang kiểm tra ${geminiKeysList.length} Key Gemini và ${groqKeysList.length} Key Groq...`);
+
+      let gOk = 0;
+      let qOk = 0;
+      let sampleError = "";
+
+      for (let i = 0; i < geminiKeysList.length; i++) {
+        const k = geminiKeysList[i];
+        const resG = await testSingleGemini(k);
+        if (resG.ok) {
+          gOk++;
+          keyStatusCache[k] = { state: "ok", label: "✓ Dịch OK" };
+        } else {
+          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi dịch" };
+          if (!sampleError) sampleError = `Gemini #${i + 1}: ${resG.error}`;
+        }
+        renderAllKeyLists();
+      }
+
+      for (let i = 0; i < groqKeysList.length; i++) {
+        const k = groqKeysList[i];
+        const resQ = await testSingleGroq(k);
+        if (resQ.ok) {
+          qOk++;
+          keyStatusCache[k] = { state: "ok", label: "✓ Dịch OK" };
+        } else {
+          keyStatusCache[k] = { state: "err", label: "🔴 Lỗi dịch" };
+          if (!sampleError) sampleError = `Groq #${i + 1}: ${resQ.error}`;
+        }
+        renderAllKeyLists();
+      }
+
+      btn.disabled = false;
+      btn.textContent = "🧪 Kiểm tra toàn bộ dàn API Key";
+      setAiKeyStatusUI(
+        (gOk + qOk) > 0 ? "ok" : "err",
+        `Kết quả: Gemini sống ${gOk}/${geminiKeysList.length} • Groq sống ${qOk}/${groqKeysList.length}.${sampleError ? " (" + sampleError.slice(0, 80) + ")" : ""}`
+      );
+      updateActiveAiChip();
+    }
+
+    function initAntiSleep() {
+      const saved = localStorage.getItem(ANTI_SLEEP_KEY);
+      antiSleepEnabled = saved === null ? true : saved === "true";
+      if (document.getElementById("optAntiSleep")) {
+        document.getElementById("optAntiSleep").checked = antiSleepEnabled;
+      }
+      updateAntiSleepUI();
+      if (antiSleepEnabled) startAntiSleepLoop();
+    }
+
+    function toggleAntiSleep(enabled) {
+      antiSleepEnabled = !!enabled;
+      localStorage.setItem(ANTI_SLEEP_KEY, String(antiSleepEnabled));
+      updateAntiSleepUI();
+      if (antiSleepEnabled) {
+        startAntiSleepLoop();
+        sendAntiSleepPing(true);
+      } else {
+        stopAntiSleepLoop();
+      }
+    }
+
+    function updateAntiSleepUI(extraNote = "") {
+      const chip = document.getElementById("antiSleepChip");
+      const box = document.getElementById("antiSleepStatusBox");
+      if (antiSleepEnabled) {
+        if (chip) {
+          chip.className = "status-chip active-guard";
+          chip.textContent = "🛡️ Chống ngủ đông: BẬT";
+        }
+        if (box) {
+          box.className = "token-status-box ok";
+          box.textContent = extraNote || "🛡️ Chống ngủ đông đang BẬT — Tự động giữ kết nối Colab (25s/lần) & giữ màn hình không tắt.";
+        }
+      } else {
+        if (chip) {
+          chip.className = "status-chip";
+          chip.textContent = "💤 Chống ngủ đông: TẮT";
+        }
+        if (box) {
+          box.className = "token-status-box";
+          box.textContent = "⚪ Chống ngủ đông đang TẮT.";
+        }
+      }
+    }
+
+    async function sendAntiSleepPing(isManual = false) {
+      if (!antiSleepEnabled && !isManual) return;
+      await enableBackgroundKeepAlive();
+      const url = getBaseUrl();
+      if (!url) {
+        if (isManual) updateAntiSleepUI("⚠️ Chưa dán Link Colab ở Mục 2.");
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/ping`, { method: "GET", cache: "no-store" });
+        if (res.ok) {
+          const d = new Date();
+          updateAntiSleepUI(`🛡️ Đã giữ Colab thức lúc ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}.`);
+        } else if (isManual) {
+          updateAntiSleepUI("⚠️ Colab không phản hồi tín hiệu đánh thức.");
+        }
+      } catch (e) {
+        if (isManual) updateAntiSleepUI("⚠️ Không kết nối được tới Colab.");
+      }
+    }
+
+    function startAntiSleepLoop() {
+      enableBackgroundKeepAlive();
+      if (antiSleepTimer) clearInterval(antiSleepTimer);
+      antiSleepTimer = setInterval(() => {
+        if (antiSleepEnabled) sendAntiSleepPing(false);
+      }, 25000);
+    }
+
+    function stopAntiSleepLoop() {
+      if (antiSleepTimer) {
+        clearInterval(antiSleepTimer);
+        antiSleepTimer = null;
+      }
+      disableBackgroundKeepAliveIfIdle(true);
+    }
+
+    function setTokenStatusUI(state, text, isHtml = false) {
+      const box = document.getElementById("tokenStatusBox");
+      if (!box) return;
+      box.className = `token-status-box ${state || ""}`.trim();
+      if (isHtml) box.innerHTML = text;
+      else box.textContent = text;
+    }
+
+    function getBaseUrl() {
+      const inputEl = document.getElementById("apiUrl");
+      const active = (inputEl ? normalizeColabToken(inputEl.value) : "") || normalizeColabToken(localStorage.getItem(TOKEN_KEY) || "");
+      if (active) {
+        if (inputEl && inputEl.value !== active) inputEl.value = active;
+        localStorage.setItem(TOKEN_KEY, active);
+      }
+      return active;
+    }
+
+    function saveTokenDirect(val) {
+      const clean = normalizeColabToken(val);
+      const inputEl = document.getElementById("apiUrl");
+      if (clean) {
+        if (inputEl && inputEl.value !== clean) inputEl.value = clean;
+        localStorage.setItem(TOKEN_KEY, clean);
+        setTokenStatusUI("", "⚪ Đã lưu link mới. Bấm 'Kiểm tra kết nối máy chủ' để xác nhận.");
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+        setTokenStatusUI("", "⚪ Chưa có Token.");
+      }
+    }
+
+    function handleDirectPaste(e) {
+      e.preventDefault();
+      const clean = normalizeColabToken((e.clipboardData || window.clipboardData).getData("text"));
+      document.getElementById("apiUrl").value = clean;
+      saveTokenDirect(clean);
+      if (clean) checkServer(true);
+    }
+
+    async function pasteAndOverwriteToken() {
+      const input = document.getElementById("apiUrl");
+      input.value = "";
+      localStorage.removeItem(TOKEN_KEY);
+      setTokenStatusUI("checking", "⏳ Đang đọc bộ nhớ tạm...");
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clean = normalizeColabToken(await navigator.clipboard.readText());
+          if (clean) {
+            input.value = clean;
+            saveTokenDirect(clean);
+            await checkServer(true);
+            return;
+          }
+        }
+      } catch (err) {}
+      setTokenStatusUI("", "📋 Hãy chạm vào ô phía trên và chọn 'Dán' để đè token mới.");
+      input.focus();
+    }
+
+    function deleteToken() {
+      document.getElementById("apiUrl").value = "";
+      localStorage.removeItem(TOKEN_KEY);
+      const badge = document.getElementById("serverBadge");
+      badge.textContent = "Chưa kết nối Colab";
+      badge.className = "badge";
+      setTokenStatusUI("", "🗑 Đã xóa Token khỏi thiết bị.");
+    }
+
+    async function checkServer(isManual = false) {
+      const url = getBaseUrl();
+      const badge = document.getElementById("serverBadge");
+      const checkBtn = document.getElementById("btnCheckServer");
+      if (!url) {
+        badge.textContent = "Chưa kết nối Colab";
+        badge.className = "badge";
+        setTokenStatusUI("err", "🔴 Chưa có Token. Hãy dán link https://...trycloudflare.com vào ô trên.");
+        return;
+      }
+      if (!/^https?:\/\/.+/i.test(url)) {
+        badge.textContent = "Link không hợp lệ";
+        badge.className = "badge offline";
+        setTokenStatusUI("err", "🔴 Sai định dạng link!");
+        return;
+      }
+      if (/^https?:\/\/(www|dash|developers)\.cloudflare\.com/i.test(url)) {
+        badge.textContent = "Sai link Cloudflare";
+        badge.className = "badge offline";
+        setTokenStatusUI("err", "🔴 Đây là trang chủ Cloudflare, không phải link Server Colab (*.trycloudflare.com)!");
+        return;
+      }
+
+      badge.textContent = "Đang kiểm tra...";
+      badge.className = "badge";
+      if (checkBtn) {
+        checkBtn.disabled = true;
+        checkBtn.textContent = "⏳ Đang kiểm tra máy chủ...";
+      }
+      setTokenStatusUI("checking", "⏳ Đang gửi tín hiệu tới Google Colab...");
+
+      let lastErr = null;
+      const maxAttempts = isManual ? 4 : 2;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (attempt > 1) {
+          setTokenStatusUI("checking", `⏳ Đang chờ DNS 5G/Cloudflare cập nhật (lần ${attempt}/${maxAttempts})...`);
+          await new Promise(r => setTimeout(r, 2500));
+        }
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        try {
+          const res = await fetch(`${url}/health?_t=${Date.now()}`, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data.status === "ok") {
+            const gpuInfo = data.gpu || "GPU Ready";
+            const isCpuMode = /cpu/i.test(gpuInfo);
+            const pausedCnt = jobHistory.filter(j => j.status === "paused").length;
+            const extraResume = pausedCnt > 0 ? ` Có ${pausedCnt} video đang tạm dừng — bấm Tiếp tục để chạy nốt!` : "";
+            if (isCpuMode) {
+              badge.textContent = "Online (CPU • Chậm)";
+              badge.className = "badge warn";
+              setTokenStatusUI("warn", `🟡 Đã nối Colab nhưng đang chạy CPU Mode (chậm hơn T4 GPU ~15 lần).${extraResume}`);
+            } else {
+              badge.textContent = `Online (${gpuInfo})`;
+              badge.className = "badge online";
+              setTokenStatusUI("ok", `🟢 Token đang chạy tốt! Kết nối thành công (${gpuInfo}).${extraResume}`);
+            }
+            if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
+            if (data.ai_models) updateAiModelsUI(data.ai_models);
+            else refreshAiModelsInfo(false);
+            if (antiSleepEnabled) sendAntiSleepPing(false);
+            await syncJobsFromServer(false);
+            if (isManual && pausedCnt > 0) {
+              showNoticeToast("▶ Sẵn sàng chạy tiếp!", `Có ${pausedCnt} video đang dừng có thể tiếp tục ngay!`, "ok");
+            }
+            if (checkBtn) {
+              checkBtn.disabled = false;
+              checkBtn.textContent = "Kiểm tra kết nối máy chủ";
+            }
+            return;
+          }
+          throw new Error("Phản hồi không hợp lệ");
+        } catch (e) {
+          clearTimeout(timeoutId);
+          lastErr = e;
+        }
+      }
+
+      badge.textContent = "Token ngắt / Hết hạn";
+      badge.className = "badge offline";
+      const reason = lastErr && lastErr.name === "AbortError"
+        ? "Quá thời gian chờ — Colab đã tắt hoặc mạng yếu."
+        : "DNS 5G chưa cập nhật tên miền mới hoặc ô Colab đã dừng.";
+      setTokenStatusUI(
+        "err",
+        `🔴 Token KHÔNG chạy! ${escapeHtml(reason)} <a href="${escapeHtml(url)}/health" target="_blank" rel="noopener" style="color:#60a5fa; text-decoration:underline; display:inline-block; margin-top:4px;">Mở thử link trên Safari ↗</a>`,
+        true
+      );
+      if (checkBtn) {
+        checkBtn.disabled = false;
+        checkBtn.textContent = "Kiểm tra kết nối máy chủ";
+      }
+    }
+
+    function requestNotifyPermission() {
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playCompletionChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function triggerCompletionNotification(fileName) {
+      playCompletionChime();
+      showNoticeToast("🎉 Video đã xử lý hoàn tất!", `${fileName} đã sẵn sàng xem & tải ngay!`, "ok", 7000);
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("🎉 Video đã dịch hoàn tất!", {
+            body: `${fileName} đã sẵn sàng xem và lưu vào thư viện.`
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function enableBackgroundKeepAlive() {
+      try {
+        if ("wakeLock" in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch (e) {}
+      try {
+        if (!silentAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            silentAudioCtx = new AudioCtx();
+            const osc = silentAudioCtx.createOscillator();
+            const gain = silentAudioCtx.createGain();
+            gain.gain.value = 0.0001;
+            osc.connect(gain);
+            gain.connect(silentAudioCtx.destination);
+            osc.start();
+          }
+        }
+        if (silentAudioCtx && silentAudioCtx.state === "suspended") {
+          await silentAudioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function isActiveStatus(st) {
+      return st === "processing" || st === "uploading" || st === "queued";
+    }
+
+    function disableBackgroundKeepAliveIfIdle(force = false) {
+      if (antiSleepEnabled && !force) return;
+      if (!jobHistory.some(j => isActiveStatus(j.status)) || force) {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+        if (silentAudioCtx) {
+          silentAudioCtx.close().catch(() => {});
+          silentAudioCtx = null;
+        }
+      }
+    }
+
+    function openDrawer(section = "history") {
+      document.getElementById("historyDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+      switchDrawerSection(section);
+      renderHistoryDrawer();
+    }
+
+    function closeDrawer() {
+      document.getElementById("historyDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function switchDrawerSection(sec) {
+      const isHist = sec === "history";
+      document.getElementById("mainTabHistory").classList.toggle("active", isHist);
+      document.getElementById("mainTabSettings").classList.toggle("active", !isHist);
+      document.getElementById("sectionHistory").style.display = isHist ? "flex" : "none";
+      document.getElementById("sectionSettings").style.display = isHist ? "none" : "flex";
+      if (!isHist) refreshDriveStorage(false);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        jobHistory = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        jobHistory = [];
+      }
+      renderHistoryDrawer();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(jobHistory.slice(0, 40)));
+      } catch (e) {}
+      renderHistoryDrawer();
+    }
+
+    function upsertJob(jobData) {
+      const idx = jobHistory.findIndex(j => j.job_id === jobData.job_id);
+      if (idx >= 0) jobHistory[idx] = { ...jobHistory[idx], ...jobData };
+      else jobHistory.unshift(jobData);
+      saveHistory();
+    }
+
+    function setHistoryFilter(filter) {
+      historyFilter = filter;
+      document.getElementById("tabAll").classList.toggle("active", filter === "all");
+      document.getElementById("tabRunning").classList.toggle("active", filter === "processing");
+      document.getElementById("tabDone").classList.toggle("active", filter === "completed");
+      renderHistoryDrawer();
+    }
+
+    function renderHistoryDrawer() {
+      const runningCount = jobHistory.filter(j => isActiveStatus(j.status)).length;
+      const pausedCount = jobHistory.filter(j => j.status === "paused").length;
+      const badge = document.getElementById("menuBadge");
+
+      if (runningCount > 0) {
+        badge.textContent = `${runningCount} chạy`;
+        badge.className = "menu-badge running";
+      } else if (pausedCount > 0) {
+        badge.textContent = `${pausedCount} dừng`;
+        badge.className = "menu-badge";
+      } else {
+        badge.textContent = jobHistory.length;
+        badge.className = "menu-badge";
+      }
+
+      const listEl = document.getElementById("historyList");
+      if (!listEl) return;
+
+      const filtered = jobHistory.filter(j => {
+        if (historyFilter === "processing") {
+          return isActiveStatus(j.status) || j.status === "paused" || j.status === "error";
+        }
+        if (historyFilter === "completed") {
+          return j.status === "completed";
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.84rem; padding:28px 12px;">Chưa có video nào trong mục này.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(j => {
+        const isDone = j.status === "completed";
+        const isPaused = j.status === "paused";
+        const isErr = j.status === "error";
+        const stCls = isDone ? "st-completed" : (isPaused ? "st-paused" : (isErr ? "st-error" : "st-processing"));
+        const stText = isDone ? "Đã xong 100%" : (isPaused ? `Tạm dừng ${j.progress || 15}%` : (isErr ? "Lỗi / Ngắt" : `Đang chạy ${j.progress || 15}%`));
+        const durBadge = j.duration_str ? ` • ⏱ ${escapeHtml(j.duration_str)}` : "";
+
+        let actionBtns = "";
+        if (isDone) {
+          actionBtns = `
+            <button type="button" class="btn-success" onclick="loadHistoryResult('${j.job_id}')">▶ Xem & Tải</button>
+            <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+          `;
+        } else if (isPaused || isErr) {
+          actionBtns = `
+            <button type="button" class="btn-success" onclick="resumeJobById('${j.job_id}')">▶ Tiếp tục</button>
+            <button type="button" class="btn-outline" onclick="focusRunningJob('${j.job_id}')">Xem</button>
+            <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+          `;
+        } else {
+          actionBtns = `
+            <button type="button" class="btn-primary" onclick="focusRunningJob('${j.job_id}')">Xem vòng</button>
+            <button type="button" class="btn-warning" onclick="pauseJobById('${j.job_id}')">⏸ Dừng</button>
+            <button type="button" class="btn-danger" style="flex:0 0 auto;" onclick="removeHistoryItem('${j.job_id}')">Xóa</button>
+          `;
+        }
+
+        return `
+          <div class="hist-card ${j.job_id === focusedJobId ? "active-job" : ""}">
+            <div class="hist-top">
+              <div class="hist-name">${escapeHtml(j.file_name || "Video")}</div>
+              <span class="hist-status ${stCls}">${stText}</span>
+            </div>
+            <div class="hist-meta">${escapeHtml(j.created_at || "")}${durBadge} • ${(j.src_lang || "AUTO").toUpperCase()} → ${(j.tgt_lang || "VI").toUpperCase()}${j.ai_engine ? " • " + escapeHtml(j.ai_engine) : ""}</div>
+            ${!isDone ? `<div class="mini-bar"><div class="mini-fill" style="width:${j.progress || 10}%"></div></div>` : ""}
+            <div style="font-size:0.75rem; color:${isErr ? "#f87171" : "#94a3b8"};">${escapeHtml(j.message || "")}</div>
+            <div class="hist-actions">${actionBtns}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onMainVoiceCategoryChange() {
+      const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+      const allAvailable = [...customVoicesList, ...(VOICE_SUB_CATALOG[cat] || [])];
+      if (allAvailable.length > 0 && !allAvailable.some(x => x.id === selectedSubVoiceId)) {
+        selectedSubVoiceId = allAvailable[0].id;
+      }
+      saveDisplayPrefs();
+      renderVoiceCatalog();
+    }
+
+    function renderVoiceCatalog() {
+      const cat = document.getElementById("voiceModeSelect")?.value || "single_auto";
+      const wrapEl = document.getElementById("subVoiceDrawerWrap");
+      const listEl = document.getElementById("voiceDrawerList");
+      const mimicBanner = document.getElementById("mimicOrigInfoBanner");
+      const multiBanner = document.getElementById("multiRoleInfoBanner");
+      const builtInList = VOICE_SUB_CATALOG[cat];
+
+      if (mimicBanner) mimicBanner.style.display = cat === "mimic_orig" ? "block" : "none";
+      if (multiBanner) multiBanner.style.display = cat === "multi" ? "block" : "none";
+      if (!wrapEl || !listEl) return;
+
+      if (!builtInList || builtInList.length === 0) {
+        wrapEl.style.display = "none";
+        return;
+      }
+
+      const filteredCustom = customVoicesList.filter(cv => {
+        if (cat === "single_female") return cv.custom_cfg?.gender === "female";
+        if (cat === "single_male") return cv.custom_cfg?.gender === "male";
+        return true;
+      });
+
+      wrapEl.style.display = "flex";
+      listEl.innerHTML = [...filteredCustom, ...builtInList].map(v => {
+        const isSel = v.id === selectedSubVoiceId;
+        const isPlay = playingVoiceId === v.id;
+        return `
+          <div class="voice-option-card ${isSel ? "selected" : ""}" onclick="selectVoiceOption('${v.id}')">
+            <div class="voice-opt-info">
+              <div class="voice-opt-title">${isSel ? "✓ " : ""}${escapeHtml(v.title)}</div>
+              <div class="voice-opt-desc">${escapeHtml(v.desc)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              <button type="button" class="voice-preview-btn ${isPlay ? "playing" : ""}" onclick="event.stopPropagation(); previewVoiceSample('${v.id}')">${isPlay ? "⏹ Dừng" : "▶ Nghe thử"}</button>
+              ${v.isCustom ? `<button type="button" class="btn-danger" style="padding:5px 8px; font-size:0.72rem; border-radius:999px;" onclick="event.stopPropagation(); deleteCustomVoice('${v.id}')">✕</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function playVoiceWithConfig(voiceId, vObj) {
+      if (playingVoiceId === voiceId) {
+        stopVoicePreview();
+        return;
+      }
+      stopVoicePreview();
+      playingVoiceId = voiceId;
+      renderVoiceCatalog();
+
+      const url = getBaseUrl();
+      const tgtLang = document.getElementById("tgtLang")?.value || "vi";
+
+      if (url) {
+        try {
+          const payload = { voice_mode: voiceId, tgt_lang: tgtLang, text: vObj.sample };
+          if (vObj.custom_cfg) payload.custom_voice = vObj.custom_cfg;
+          else if (vObj.gender) payload.custom_voice = vObj;
+
+          let res = await fetch(`${url}/api/preview_voice`, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(payload)
+          }).catch(() => null);
+
+          if (!res || !res.ok) {
+            res = await fetch(
+              `${url}/api/preview_voice?payload_b64=${encodeURIComponent(encodeUtf8ToBase64Url(JSON.stringify(payload)))}&_t=${Date.now()}`,
+              { cache: "no-store" }
+            ).catch(() => null);
+          }
+
+          if (res && res.ok) {
+            const audioUrl = URL.createObjectURL(await res.blob());
+            const audio = new Audio(audioUrl);
+            currentPreviewAudio = audio;
+            audio.onended = () => {
+              URL.revokeObjectURL(audioUrl);
+              if (playingVoiceId === voiceId) {
+                playingVoiceId = null;
+                renderVoiceCatalog();
+              }
+            };
+            audio.onerror = () => {
+              if (playingVoiceId === voiceId) {
+                playingVoiceId = null;
+                renderVoiceCatalog();
+              }
+            };
+            await audio.play();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(vObj.sample);
+        utter.lang = tgtLang === "vi" ? "vi-VN" : "en-US";
+        utter.pitch = vObj.pitch || 1.0;
+        utter.rate = vObj.rate || 1.0;
+        utter.onend = () => {
+          if (playingVoiceId === voiceId) {
+            playingVoiceId = null;
+            renderVoiceCatalog();
+          }
+        };
+        utter.onerror = () => {
+          if (playingVoiceId === voiceId) {
+            playingVoiceId = null;
+            renderVoiceCatalog();
+          }
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        playingVoiceId = null;
+        renderVoiceCatalog();
+        showNoticeToast("⚠️ Cần nối Colab", "Hãy kết nối Colab để nghe thử giọng AI thực tế.", "warn");
+      }
+    }
+
+    async function previewVoiceSample(voiceId) {
+      const vObj = [...customVoicesList, ...Object.values(VOICE_SUB_CATALOG).flat()].find(x => x.id === voiceId);
+      if (vObj) await playVoiceWithConfig(voiceId, vObj);
+    }
+
+    async function removeHistoryItem(jobId) {
+      if (activeUploadXhrs[jobId]) {
+        try {
+          activeUploadXhrs[jobId].abort();
+        } catch (e) {}
+        delete activeUploadXhrs[jobId];
+      }
+      jobHistory = jobHistory.filter(j => j.job_id !== jobId);
+      await deleteMediaFromDB(jobId);
+      if (focusedJobId === jobId) {
+        focusedJobId = null;
+        document.getElementById("section4Card").style.display = "none";
+      }
+      saveHistory();
+      disableBackgroundKeepAliveIfIdle();
+    }
+
+    async function clearCompletedHistory() {
+      for (const item of jobHistory.filter(j => !isActiveStatus(j.status) && j.status !== "paused")) {
+        await deleteMediaFromDB(item.job_id);
+      }
+      jobHistory = jobHistory.filter(j => isActiveStatus(j.status) || j.status === "paused");
+      saveHistory();
+    }
+
+    function inferStepIndex(pct) {
+      if (pct <= 21) return 1;
+      if (pct <= 40) return 2;
+      if (pct <= 52) return 3;
+      if (pct <= 62) return 4;
+      if (pct <= 76) return 5;
+      if (pct <= 90) return 6;
+      return 7;
+    }
+
+    function updateRingControlButtons(job) {
+      const pauseBtn = document.getElementById("btnPauseFocused");
+      const resumeBtn = document.getElementById("btnResumeFocused");
+      const badgeEl = document.getElementById("sec4Badge");
+      if (!pauseBtn || !resumeBtn) return;
+
+      if (!job || job.status === "completed") {
+        pauseBtn.style.display = "none";
+        resumeBtn.style.display = "none";
+        return;
+      }
+
+      if (job.status === "paused" || job.status === "error") {
+        pauseBtn.style.display = "none";
+        resumeBtn.style.display = "inline-flex";
+        if (badgeEl) {
+          badgeEl.textContent = job.status === "paused" ? "Đã tạm dừng" : "Ngắt kết nối";
+          badgeEl.className = "badge offline";
+        }
+      } else {
+        pauseBtn.style.display = "inline-flex";
+        resumeBtn.style.display = "none";
+        if (badgeEl) {
+          badgeEl.textContent = job.duration_str ? `Đang xử lý • ⏱ ${job.duration_str}` : "Đang xử lý";
+          badgeEl.className = "badge";
+        }
+      }
+    }
+
+    function focusRunningJob(jobId) {
+      const job = jobHistory.find(j => j.job_id === jobId);
+      if (!job) return;
+      focusedJobId = jobId;
+      showCircularProgress(
+        job.progress || 15,
+        job.file_name,
+        job.message || "Đang xử lý...",
+        job.step_index,
+        job.step_title,
+        job.step_percent,
+        job.duration_str
+      );
+      updateRingControlButtons(job);
+      renderHistoryDrawer();
+      closeDrawer();
+      document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function pauseJobById(jobId) {
+      const job = jobHistory.find(j => j.job_id === jobId);
+      if (!job) return;
+      if (activeUploadXhrs[jobId]) {
+        try {
+          activeUploadXhrs[jobId].abort();
+        } catch (e) {}
+        delete activeUploadXhrs[jobId];
+      }
+      const url = getBaseUrl() || job.api_url;
+      if (url) {
+        try {
+          let pRes = await fetch(`${url}/api/pause/${jobId}`, { method: "POST" });
+          if (pRes.status === 400) {
+            pRes = await fetch(`${url}/api/pause/${jobId}?_t=${Date.now()}`, { method: "GET", cache: "no-store" });
+          }
+          await new Promise(r => setTimeout(r, 900));
+          await syncCheckpointFromServer(url, jobId, true);
+        } catch (e) {}
+      }
+      const curPct = job.progress || 15;
+      const pauseMsg = `⏸ Đã tạm dừng ở ${curPct}% — Bấm Tiếp tục để chạy nốt!`;
+      upsertJob({ job_id: jobId, status: "paused", progress: curPct, message: pauseMsg });
+      if (focusedJobId === jobId) {
+        const updatedJob = jobHistory.find(j => j.job_id === jobId);
+        showCircularProgress(curPct, job.file_name, pauseMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+        updateRingControlButtons(updatedJob);
+      }
+      showNoticeToast("⏸ Đã tạm dừng video", "Tiến trình đã được giữ nguyên.", "warn");
+    }
+
+    function pauseFocusedJob() {
+      if (focusedJobId) pauseJobById(focusedJobId);
+    }
+
+    function sendFormWithXHR(endpointUrl, formData, onUploadPct = null) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", endpointUrl, true);
+        xhr.timeout = 300000;
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable && onUploadPct) {
+            onUploadPct(Math.round((e.loaded / e.total) * 100));
+          }
+        };
+        xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText || "" });
+        xhr.onerror = () => reject(new Error("Mất kết nối mạng hoặc đường hầm tạm ngắt"));
+        xhr.ontimeout = () => reject(new Error("Quá thời gian phản hồi từ Colab"));
+        xhr.send(formData);
+      });
+    }
+
+    function encodeUtf8ToBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function encodeBytesToBase64Url(uint8Arr) {
+      let bin = "";
+      for (let i = 0; i < uint8Arr.length; i++) bin += String.fromCharCode(uint8Arr[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function postSimpleJsonWithRetry(endpointUrl, payloadObj, retries = 3) {
+      const jid = payloadObj.job_id || payloadObj.client_job_id || "";
+      const targetUrl = jid
+        ? `${endpointUrl}${endpointUrl.includes("?") ? "&" : "?"}job_id=${encodeURIComponent(jid)}&client_job_id=${encodeURIComponent(jid)}`
+        : endpointUrl;
+      const b64Payload = encodeUtf8ToBase64Url(JSON.stringify(payloadObj || {}));
+      let lastErr = null;
+      let lastResp = null;
+
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(targetUrl, {
+            method: "POST",
+            mode: "cors",
+            cache: "no-store",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(payloadObj)
+          });
+          lastResp = { status: res.status, text: await res.text().catch(() => "") };
+          if (res.status !== 400 && res.status < 500) return lastResp;
+        } catch (err) {
+          lastErr = err;
+        }
+
+        try {
+          const getUrl = `${targetUrl}${targetUrl.includes("?") ? "&" : "?"}payload_b64=${encodeURIComponent(b64Payload)}&_t=${Date.now()}`;
+          const getRes = await fetch(getUrl, { method: "GET", mode: "cors", cache: "no-store" });
+          lastResp = { status: getRes.status, text: await getRes.text().catch(() => "") };
+          if (getRes.status !== 400 && getRes.status < 500) return lastResp;
+        } catch (getErr) {
+          lastErr = getErr;
+        }
+
+        if (attempt < retries) await new Promise(r => setTimeout(r, 900 * attempt));
+      }
+      if (lastResp) return lastResp;
+      throw new Error(lastErr ? lastErr.message : "Không thể gửi lệnh tới Colab");
+    }
+
+    async function uploadBlobViaGetB64(baseUrl, jobId, fileBlob, targetName, onProgress = null) {
+      const fullBytes = new Uint8Array(await fileBlob.arrayBuffer());
+      const totalSize = fullBytes.length;
+      const SUB_SIZE = 4096;
+      const totalSlices = Math.max(1, Math.ceil(totalSize / SUB_SIZE));
+      let completedSlices = 0;
+
+      const sendOneSlice = async idx => {
+        const curJob = jobHistory.find(j => j.job_id === jobId);
+        if (curJob && curJob.status === "paused") throw new Error("PAUSED_BY_USER");
+        const start = idx * SUB_SIZE;
+        const end = Math.min(totalSize, start + SUB_SIZE);
+        const sliceB64 = encodeBytesToBase64Url(fullBytes.subarray(start, end));
+        for (let attempt = 1; attempt <= 5; attempt++) {
+          try {
+            const qUrl = `${baseUrl}/api/upload_chunk_b64?job_id=${encodeURIComponent(jobId)}&target_name=${encodeURIComponent(targetName)}&chunk_index=${idx}&total_chunks=${totalSlices}&offset=${start}&data_b64=${encodeURIComponent(sliceB64)}`;
+            const res = await fetch(qUrl, { method: "GET", mode: "cors", cache: "no-store" });
+            if (res.ok) {
+              completedSlices++;
+              if (onProgress) {
+                onProgress(
+                  Math.min(100, Math.round((completedSlices / totalSlices) * 100)),
+                  Math.min(totalSize, completedSlices * SUB_SIZE),
+                  totalSize
+                );
+              }
+              return;
+            }
+          } catch (e) {}
+          if (attempt < 5) await new Promise(r => setTimeout(r, 700 * attempt));
+        }
+        throw new Error(`Lỗi gửi gói dữ liệu ${idx + 1}/${totalSlices}`);
+      };
+
+      await sendOneSlice(0);
+      if (totalSlices > 2) {
+        let cursor = 1;
+        const limit = totalSlices - 1;
+        await Promise.all(
+          Array.from({ length: Math.min(4, limit - 1) }, async () => {
+            while (true) {
+              const myIdx = cursor++;
+              if (myIdx >= limit) break;
+              await sendOneSlice(myIdx);
+            }
+          })
+        );
+      }
+      if (totalSlices > 1) await sendOneSlice(totalSlices - 1);
+    }
+
+    async function uploadBlobInChunks(baseUrl, jobId, fileBlob, targetName, onProgress = null) {
+      const CHUNK_SIZE = 1 * 1024 * 1024;
+      const totalSize = fileBlob.size;
+      const totalChunks = Math.max(1, Math.ceil(totalSize / CHUNK_SIZE));
+
+      for (let i = 0; i < totalChunks; i++) {
+        const curJob = jobHistory.find(j => j.job_id === jobId);
+        if (curJob && curJob.status === "paused") throw new Error("PAUSED_BY_USER");
+
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(totalSize, start + CHUNK_SIZE);
+        let sliceBlob = fileBlob.slice(start, end);
+        if (typeof sliceBlob.arrayBuffer === "function") {
+          sliceBlob = new Blob([await sliceBlob.arrayBuffer()], { type: "application/octet-stream" });
+        }
+
+        let uploadedOk = false;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const fd = new FormData();
+            fd.append("job_id", jobId);
+            fd.append("target_name", targetName);
+            fd.append("chunk_index", String(i));
+            fd.append("total_chunks", String(totalChunks));
+            fd.append("offset", String(start));
+            fd.append("chunk", sliceBlob, `${targetName}.part${i}`);
+
+            const resp = await sendFormWithXHR(`${baseUrl}/api/upload_chunk`, fd, chunkPct => {
+              if (onProgress) {
+                const loadedBytes = Math.min(totalSize, start + Math.round((end - start) * (chunkPct / 100)));
+                onProgress(Math.min(100, Math.round((loadedBytes / Math.max(1, totalSize)) * 100)), loadedBytes, totalSize);
+              }
+            });
+
+            if (resp.status >= 200 && resp.status < 300) {
+              uploadedOk = true;
+              break;
+            }
+            if (resp.status === 400 && i === 0) {
+              await uploadBlobViaGetB64(baseUrl, jobId, fileBlob, targetName, onProgress);
+              return;
+            }
+            lastErr = new Error(`Mã lỗi ${resp.status}`);
+          } catch (e) {
+            lastErr = e;
+          }
+          if (attempt < 3) await new Promise(r => setTimeout(r, 800 * attempt));
+        }
+        if (!uploadedOk) throw lastErr || new Error(`Lỗi tải mảnh ${i + 1}/${totalChunks}`);
+      }
+    }
+
+    async function resumeJobById(jobId) {
+      const job = jobHistory.find(j => j.job_id === jobId);
+      if (!job) return;
+      const url = getBaseUrl();
+      if (!url) {
+        openDrawer("settings");
+        showNoticeToast("⚠️ Thiếu Token Colab mới", "Hãy dán Token Colab mới vào Cài đặt trước!", "warn");
+        return;
+      }
+
+      addAiKeysFromInput("gemini");
+      addAiKeysFromInput("groq");
+      saveAiKeys();
+
+      const voiceMode = job.voice_mode || getEffectiveVoiceMode();
+      const customVoiceObj = job.custom_voice || getCustomVoiceById(voiceMode)?.custom_cfg || null;
+      const eraseMode = job.erase_mode || document.getElementById("eraseModeSelect").value;
+
+      focusedJobId = jobId;
+      closeDrawer();
+      enableBackgroundKeepAlive();
+      pollFailCounters[jobId] = 0;
+
+      const resumeStartPct = Math.max(15, job.progress || 15);
+      upsertJob({ job_id: jobId, status: "processing", api_url: url, progress: resumeStartPct, message: "Đang kết nối lại Token Colab..." });
+      showCircularProgress(resumeStartPct, job.file_name, "Đang kết nối lại Token Colab...", job.step_index, job.step_title, job.step_percent, job.duration_str);
+
+      const jsonPayload = {
+        job_id: jobId,
+        orig_filename: job.file_name || `${jobId}.mp4`,
+        src_lang: job.src_lang || document.getElementById("srcLang").value,
+        tgt_lang: job.tgt_lang || document.getElementById("tgtLang").value,
+        dubbing: Boolean(job.dubbing ?? document.getElementById("optDubbing").checked),
+        voice_mode: voiceMode,
+        custom_voice: customVoiceObj,
+        dub_volume: Number(job.dub_volume ?? document.getElementById("dubVolumeSlider").value),
+        orig_volume: Number(job.orig_volume ?? document.getElementById("origVolumeSlider").value),
+        remove_orig_voice: Boolean(job.remove_orig_voice ?? document.getElementById("optRemoveOrigVoice").checked),
+        anti_clipping: Boolean(job.anti_clipping ?? document.getElementById("optAntiClip").checked),
+        erase_mode: eraseMode,
+        erase_text: eraseMode !== "tat",
+        burn_sub: Boolean(job.burn_sub ?? document.getElementById("optBurnSub").checked),
+        sub_style: job.sub_style || document.getElementById("subStyleSelect").value,
+        logo_boxes: job.logo_boxes || logoBoxes || [],
+        ai_provider: document.getElementById("aiProviderSelect").value,
+        gemini_keys_csv: geminiKeysList.join(","),
+        groq_keys_csv: groqKeysList.join(",")
+      };
+
+      try {
+        const resp = await postSimpleJsonWithRetry(`${url}/api/resume`, jsonPayload, 3);
+        if (resp.status >= 200 && resp.status < 300) {
+          const data = JSON.parse(resp.text || "{}");
+          const newPct = data.resumed_from || resumeStartPct;
+          const nextSt = data.next_step || inferStepIndex(newPct);
+          const durStr = data.duration_str || job.duration_str || "";
+          upsertJob({
+            job_id: jobId,
+            status: "processing",
+            progress: newPct,
+            step_index: nextSt,
+            duration_sec: data.duration_sec || job.duration_sec || 0,
+            duration_str: durStr,
+            message: `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`
+          });
+          if (focusedJobId === jobId) {
+            showCircularProgress(newPct, job.file_name, `Đã bỏ qua các nấc xong • Chạy lại Nấc ${nextSt}/7 (${newPct}%)...`, nextSt, "", null, durStr);
+          }
+          ensureBackgroundPoller();
+          showNoticeToast("▶ Đang chạy tiếp!", `Bỏ qua các nấc đã xong, chạy tiếp Nấc ${nextSt}/7.`, "ok");
+          return;
+        }
+
+        if (resp.status === 409) {
+          const localSrc = await getSourceFileFromDB(jobId) || (selectedFile && selectedFile.name === job.file_name ? selectedFile : null);
+          const localCpZip = await getCheckpointBundleFromDB(jobId);
+          if (!localSrc) {
+            upsertJob({ job_id: jobId, status: "paused", message: "Tài khoản Colab mới chưa có file gốc — Hãy chọn lại video gốc ở Mục 1 rồi bấm Tiếp tục!" });
+            updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+            showNoticeToast("⚠️ Cần file video gốc", "Hãy chọn lại video ở Mục 1 rồi bấm Tiếp tục.", "warn");
+            return;
+          }
+          showCircularProgress(5, job.file_name, "Đang chuyển video gốc sang tài khoản mới (0%)...", 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", 5, job.duration_str);
+          await uploadBlobInChunks(url, jobId, localSrc, "orig.mp4", (upPct, sentB, totB) => {
+            const msg = `Đang nạp video sang tài khoản mới: ${(sentB / 1048576).toFixed(1)}/${(totB / 1048576).toFixed(1)} MB (${upPct}%)...`;
+            const barPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
+            const st1Pct = Math.round(upPct * 0.72);
+            upsertJob({ job_id: jobId, status: "uploading", progress: barPct, step_percent: st1Pct, message: msg });
+            if (focusedJobId === jobId) {
+              showCircularProgress(barPct, job.file_name, msg, 1, "Nấc 1/7 • Đồng bộ sang tài khoản mới", st1Pct, job.duration_str);
+            }
+          });
+          if (localCpZip) await uploadBlobInChunks(url, jobId, localCpZip, "uploaded_cp.zip");
+          const finalResp = await postSimpleJsonWithRetry(`${url}/api/resume`, jsonPayload, 3);
+          if (finalResp.status >= 200 && finalResp.status < 300) {
+            upsertJob({ job_id: jobId, status: "processing", progress: resumeStartPct, message: `Đã nạp xong điểm dừng! Đang chạy tiếp từ ${resumeStartPct}%...` });
+            ensureBackgroundPoller();
+            showNoticeToast("▶ Đã chuyển tài khoản thành công!", "Đang chạy tiếp từ nấc đang dở.", "ok");
+            return;
+          }
+          throw new Error(`Server trả về mã ${finalResp.status}`);
+        }
+
+        let serverErr = `Mã lỗi ${resp.status}`;
+        try {
+          const jErr = JSON.parse(resp.text);
+          if (jErr.error || jErr.message) serverErr = jErr.error || jErr.message;
+        } catch (e) {}
+        throw new Error(serverErr);
+      } catch (err) {
+        const errMsg = `Không chạy tiếp được (${err.message}) — Kiểm tra lại Colab rồi bấm Tiếp tục!`;
+        upsertJob({ job_id: jobId, status: "paused", message: errMsg });
+        if (focusedJobId === jobId) {
+          showCircularProgress(resumeStartPct, job.file_name, errMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+          updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+        }
+        showNoticeToast("🔴 Chưa tiếp tục được", err.message, "err", 6000);
+      }
+    }
+
+    function resumeFocusedJob() {
+      if (focusedJobId) resumeJobById(focusedJobId);
+    }
+
+    async function loadHistoryResult(jobId) {
+      const job = jobHistory.find(j => j.job_id === jobId);
+      if (!job) return;
+      closeDrawer();
+      focusedJobId = jobId;
+      await finalizeResult(
+        getBaseUrl() || job.api_url || "",
+        jobId,
+        job.segments || [],
+        job.file_name || "video_da_dich.mp4",
+        true,
+        job.ai_engine || "",
+        job.duration_str || ""
+      );
+    }
+
+    function showCircularProgress(pct, fileName, statusMsg, stepIndex = null, stepTitle = "", stepPercent = null, durationStr = "") {
+      document.getElementById("section4Card").style.display = "flex";
+      document.getElementById("circularProgressBox").style.display = "flex";
+      document.getElementById("completedShowcase").style.display = "none";
+
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      document.getElementById("ringFg").style.strokeDashoffset = RING_CIRCUMFERENCE - (clamped / 100) * RING_CIRCUMFERENCE;
+      document.getElementById("ringPct").textContent = `${clamped}%`;
+      if (fileName) {
+        document.getElementById("ringFileName").textContent = durationStr ? `${fileName} (⏱ ${durationStr})` : fileName;
+      }
+      const activeIdx = stepIndex || inferStepIndex(clamped);
+      const stepObj = PIPELINE_STEPS.find(x => x.idx === activeIdx);
+      const localPct = calcStepLocalPct(clamped, activeIdx, stepPercent);
+      document.getElementById("ringStepPill").textContent = stepTitle || `Nấc ${activeIdx}/7 • ${stepObj ? stepObj.name : "Đang xử lý"} (${localPct}%)`;
+      if (statusMsg) {
+        document.getElementById("ringStatusMsg").textContent = statusMsg;
+      }
+      renderStepsTimeline(clamped, activeIdx, stepPercent, statusMsg);
+      updateRingControlButtons(focusedJobId ? jobHistory.find(j => j.job_id === focusedJobId) : null);
+    }
+
+    function ensureBackgroundPoller() {
+      if (!backgroundPoller) {
+        backgroundPoller = setInterval(pollAllActiveJobs, 900);
+      }
+    }
+
+    async function handlePollFailure(url, job, statusCode = 0) {
+      pollFailCounters[job.job_id] = (pollFailCounters[job.job_id] || 0) + 1;
+      if (pollFailCounters[job.job_id] < 7) return;
+
+      let serverStillAlive = false;
+      try {
+        serverStillAlive = (await fetch(`${url}/health`, { cache: "no-store" })).ok;
+      } catch (e) {}
+
+      if (serverStillAlive) {
+        pollFailCounters[job.job_id] = 0;
+        if (statusCode === 404) {
+          const pMsg = `⚠️ Phiên Colab mới chưa có tác vụ này (${job.progress || 15}%) — Bấm Tiếp tục để chạy nốt!`;
+          upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
+          if (focusedJobId === job.job_id) {
+            showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+          }
+          showNoticeToast("⚠️ Cần đồng bộ tác vụ", "Colab vừa khởi động lại. Bấm 'Tiếp tục trên Token mới'!", "warn", 6000);
+        }
+        return;
+      }
+
+      const badge = document.getElementById("serverBadge");
+      if (badge) {
+        badge.textContent = "Token ngắt / Hết hạn";
+        badge.className = "badge offline";
+      }
+      const pMsg = `⚠️ Token cũ đã ngắt ở ${job.progress || 15}% — Nhập Token mới rồi bấm Tiếp tục!`;
+      upsertJob({ job_id: job.job_id, status: "paused", message: pMsg });
+      if (focusedJobId === job.job_id) {
+        showCircularProgress(job.progress || 15, job.file_name, pMsg, job.step_index, job.step_title, job.step_percent, job.duration_str);
+      }
+      showNoticeToast("🔴 Token cũ bị ngắt!", "Tiến trình đã được giữ lại. Hãy nhập Token mới rồi bấm Tiếp tục!", "err", 7000);
+    }
+
+    async function pollAllActiveJobs() {
+      const activeJobs = jobHistory.filter(j => isActiveStatus(j.status));
+      if (activeJobs.length === 0) {
+        disableBackgroundKeepAliveIfIdle();
+        return;
+      }
+
+      for (const job of activeJobs) {
+        if (job.status === "uploading") continue;
+        const url = getBaseUrl() || job.api_url;
+        if (!url) continue;
+        try {
+          const res = await fetch(`${url}/api/status/${job.job_id}`, { cache: "no-store" });
+          if (!res.ok) {
+            await handlePollFailure(url, job, res.status);
+            continue;
+          }
+          pollFailCounters[job.job_id] = 0;
+          const data = await res.json();
+          const durStr = data.duration_str || job.duration_str || "";
+          const durSec = data.duration_sec || job.duration_sec || 0;
+
+          if (data.status === "processing" || data.status === "queued") {
+            const rawPct = data.status === "queued" ? 15 : Math.min(99, Math.max(15, Math.round(data.progress || 15)));
+            const exactPct = Math.max(job.progress || 15, rawPct);
+            const curStepIdx = Math.max(job.step_index || 1, data.step_index || inferStepIndex(exactPct));
+            const curStepPct = typeof data.step_percent === "number" ? data.step_percent : null;
+            upsertJob({
+              job_id: job.job_id,
+              status: data.status,
+              progress: exactPct,
+              step_index: curStepIdx,
+              step_percent: curStepPct,
+              step_title: data.step_title || "",
+              duration_sec: durSec,
+              duration_str: durStr,
+              message: data.message || "Đang xử lý...",
+              ai_engine: data.ai_engine || job.ai_engine || "",
+              segments: data.segments || job.segments || []
+            });
+            if (focusedJobId === job.job_id) {
+              showCircularProgress(exactPct, job.file_name, data.message || "Đang xử lý...", curStepIdx, data.step_title, curStepPct, durStr);
+            }
+            if (exactPct >= 21) syncCheckpointFromServer(url, job.job_id, false);
+          } else if (data.status === "paused") {
+            const pPct = Math.max(15, Math.round(data.progress || job.progress || 15));
+            upsertJob({
+              job_id: job.job_id,
+              status: "paused",
+              progress: pPct,
+              step_index: data.step_index || job.step_index,
+              step_percent: data.step_percent ?? job.step_percent,
+              step_title: data.step_title || job.step_title || "",
+              duration_sec: durSec,
+              duration_str: durStr,
+              message: data.message || `⏸ Đã tạm dừng ở ${pPct}%`
+            });
+            if (focusedJobId === job.job_id) {
+              showCircularProgress(pPct, job.file_name, data.message || `⏸ Đã tạm dừng ở ${pPct}%`, data.step_index || job.step_index, data.step_title, data.step_percent, durStr);
+            }
+          } else if (data.status === "completed") {
+            upsertJob({
+              job_id: job.job_id,
+              status: "completed",
+              progress: 100,
+              step_index: 7,
+              step_percent: 100,
+              duration_sec: durSec,
+              duration_str: durStr,
+              message: "Hoàn tất!",
+              ai_engine: data.ai_engine || job.ai_engine || "",
+              segments: data.segments || []
+            });
+            triggerCompletionNotification(job.file_name || "Video");
+            refreshDriveStorage(false);
+            if (focusedJobId === job.job_id || !focusedJobId) {
+              focusedJobId = job.job_id;
+              await finalizeResult(url, job.job_id, data.segments || [], job.file_name, false, data.ai_engine || job.ai_engine || "", durStr);
+            }
+          } else if (data.status === "error") {
+            const errMsg = data.message || "Lỗi xử lý trên Colab";
+            upsertJob({ job_id: job.job_id, status: "error", message: errMsg });
+            if (focusedJobId === job.job_id) {
+              showCircularProgress(job.progress || 15, job.file_name, `Lỗi: ${errMsg}`, job.step_index, "Gặp lỗi xử lý", job.step_percent, durStr);
+            }
+          }
+        } catch (err) {
+          await handlePollFailure(url, job, 0);
+        }
+      }
+      disableBackgroundKeepAliveIfIdle();
+    }
+
+    async function syncJobsFromServer(showAlert = false) {
+      const url = getBaseUrl();
+      if (!url) {
+        if (showAlert) showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy nhập Link Colab trước.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/api/jobs`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Không đồng bộ được");
+        const data = await res.json();
+        for (const srvJob of (data.jobs || [])) {
+          const local = jobHistory.find(j => j.job_id === srvJob.job_id);
+          const mergedPct = Math.max(local?.progress || 0, srvJob.progress || 0);
+          upsertJob({
+            job_id: srvJob.job_id,
+            file_name: srvJob.file_name || local?.file_name || `${srvJob.job_id}.mp4`,
+            status: srvJob.status,
+            progress: srvJob.status === "completed" ? 100 : mergedPct,
+            step_index: srvJob.step_index || inferStepIndex(mergedPct),
+            step_percent: srvJob.step_percent ?? local?.step_percent ?? null,
+            duration_sec: srvJob.duration_sec || local?.duration_sec || 0,
+            duration_str: srvJob.duration_str || local?.duration_str || "",
+            message: srvJob.message || "",
+            ai_engine: srvJob.ai_engine || local?.ai_engine || "",
+            segments: (srvJob.segments && srvJob.segments.length) ? srvJob.segments : (local?.segments || []),
+            created_at: srvJob.created_at || local?.created_at || "Vừa xong",
+            api_url: url
+          });
+        }
+        ensureBackgroundPoller();
+        if (showAlert) {
+          showNoticeToast("✅ Đã đồng bộ Colab", `Đã cập nhật ${data.jobs?.length || 0} tác vụ từ máy chủ.`, "ok");
+        }
+      } catch (e) {
+        if (showAlert) showNoticeToast("🔴 Lỗi đồng bộ", e.message, "err");
+      }
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      selectedFile = file;
+      selectedFileDurationSec = 0;
+      selectedFileDurationStr = "";
+      logoBoxes = [];
+
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      document.getElementById("fileName").textContent = `📁 ${file.name} (${mb} MB)`;
+      const metaBadge = document.getElementById("selectedVideoMetaBadge");
+      metaBadge.style.display = "inline-block";
+      metaBadge.textContent = "⏱ Đang đo thời lượng...";
+
+      const stage = document.getElementById("videoStage");
+      const videoEl = document.getElementById("previewVideo");
+      stage.style.display = "block";
+      document.getElementById("drawHint").style.display = "block";
+      document.getElementById("btnToggleDraw").style.display = "inline-flex";
+      document.getElementById("btnClearBoxes").style.display = "inline-flex";
+
+      const objUrl = URL.createObjectURL(file);
+      videoEl.src = objUrl;
+      videoEl.onloadedmetadata = () => {
+        if (videoEl.duration && Number.isFinite(videoEl.duration)) {
+          selectedFileDurationSec = Number(videoEl.duration.toFixed(2));
+          selectedFileDurationStr = formatDurationClock(selectedFileDurationSec);
+          metaBadge.textContent = `⏱ ${selectedFileDurationStr} • ${videoEl.videoWidth}x${videoEl.videoHeight}`;
+        }
+        resizeOverlayCanvas();
+      };
+    }
+
+    function resizeOverlayCanvas() {
+      const videoEl = document.getElementById("previewVideo");
+      const canvas = document.getElementById("overlayCanvas");
+      if (!videoEl || !canvas) return;
+      canvas.width = videoEl.clientWidth || 640;
+      canvas.height = videoEl.clientHeight || 360;
+      redrawLogoBoxes();
+    }
+
+    function toggleDrawMode() {
+      drawMode = !drawMode;
+      const btn = document.getElementById("btnToggleDraw");
+      const canvas = document.getElementById("overlayCanvas");
+      btn.textContent = drawMode ? "Khoanh logo: ĐANG BẬT (Kéo lên video)" : "Khoanh logo: Tắt";
+      btn.className = drawMode ? "btn-active" : "btn-outline";
+      canvas.style.pointerEvents = drawMode ? "auto" : "none";
+      resizeOverlayCanvas();
+    }
+
+    function clearBoxes() {
+      logoBoxes = [];
+      redrawLogoBoxes();
+    }
+
+    function redrawLogoBoxes(tempBox = null) {
+      const canvas = document.getElementById("overlayCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const all = tempBox ? [...logoBoxes, tempBox] : logoBoxes;
+      all.forEach((b, idx) => {
+        const rx = b.x * canvas.width;
+        const ry = b.y * canvas.height;
+        const rw = b.w * canvas.width;
+        const rh = b.h * canvas.height;
+        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.fillStyle = "#ef4444";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`Logo #${idx + 1}`, rx + 4, Math.max(14, ry - 4));
+      });
+    }
+
+    function setupOverlayCanvasEvents() {
+      const canvas = document.getElementById("overlayCanvas");
+      if (!canvas) return;
+      window.addEventListener("resize", resizeOverlayCanvas);
+
+      const getRelPos = evt => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width))),
+          y: Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)))
+        };
+      };
+
+      const onDown = evt => {
+        if (!drawMode) return;
+        evt.preventDefault();
+        isDrawing = true;
+        const p = getRelPos(evt);
+        startX = p.x;
+        startY = p.y;
+      };
+
+      const onMove = evt => {
+        if (!isDrawing || !drawMode) return;
+        evt.preventDefault();
+        const p = getRelPos(evt);
+        redrawLogoBoxes({
+          x: Math.min(startX, p.x),
+          y: Math.min(startY, p.y),
+          w: Math.abs(p.x - startX),
+          h: Math.abs(p.y - startY)
+        });
+      };
+
+      const onUp = evt => {
+        if (!isDrawing || !drawMode) return;
+        isDrawing = false;
+        const rect = canvas.getBoundingClientRect();
+        const touch = evt.changedTouches ? evt.changedTouches[0] : evt;
+        const endX = Math.max(0, Math.min(1, (touch.clientX - rect.left) / Math.max(1, rect.width)));
+        const endY = Math.max(0, Math.min(1, (touch.clientY - rect.top) / Math.max(1, rect.height)));
+        const box = {
+          x: Math.min(startX, endX),
+          y: Math.min(startY, endY),
+          w: Math.abs(endX - startX),
+          h: Math.abs(endY - startY)
+        };
+        if (box.w > 0.015 && box.h > 0.015) logoBoxes.push(box);
+        redrawLogoBoxes();
+      };
+
+      canvas.addEventListener("mousedown", onDown);
+      canvas.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      canvas.addEventListener("touchstart", onDown, { passive: false });
+      canvas.addEventListener("touchmove", onMove, { passive: false });
+      canvas.addEventListener("touchend", onUp);
+    }
+
+    async function startProcessing() {
+      if (!getCurrentSession()) {
+        openDrawer("settings");
+        return showNoticeToast("🔒 Chưa đăng nhập", "Vui lòng đăng nhập tài khoản trước khi sử dụng.", "warn");
+      }
+      const url = getBaseUrl();
+      if (!url) {
+        openDrawer("settings");
+        return showNoticeToast("⚠️ Chưa nối Colab", "Hãy dán Token/Link Google Colab vào Mục 2 trong Cài đặt!", "warn");
+      }
+      if (!selectedFile) {
+        return showNoticeToast("⚠️ Chưa chọn video", "Vui lòng chọn video ở Mục 1 trước!", "warn");
+      }
+
+      addAiKeysFromInput("gemini");
+      addAiKeysFromInput("groq");
+      saveAiKeys();
+      saveDisplayPrefs();
+
+      const aiProvider = document.getElementById("aiProviderSelect").value;
+      if (aiProvider === "gemini" && geminiKeysList.length === 0) {
+        openDrawer("settings");
+        return showNoticeToast("⚠️ Thiếu Gemini Key", "Bạn chọn chỉ dùng Gemini nhưng chưa nhập Key.", "warn");
+      }
+      if (aiProvider === "groq" && groqKeysList.length === 0) {
+        openDrawer("settings");
+        return showNoticeToast("⚠️ Thiếu Groq Key", "Bạn chọn chỉ dùng Groq nhưng chưa nhập Key.", "warn");
+      }
+      if (geminiKeysList.length === 0 && groqKeysList.length === 0) {
+        openDrawer("settings");
+        return showNoticeToast("⚠️ Thiếu API Key", "Hãy thêm ít nhất 1 Key Gemini hoặc Groq để dịch phụ đề.", "warn");
+      }
+
+      requestNotifyPermission();
+      enableBackgroundKeepAlive();
+
+      const jobId = "job_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+      const fileName = selectedFile.name || `${jobId}.mp4`;
+      const srcLang = document.getElementById("srcLang").value;
+      const tgtLang = document.getElementById("tgtLang").value;
+      const eraseMode = document.getElementById("eraseModeSelect").value;
+      const voiceMode = getEffectiveVoiceMode();
+      const customVoiceObj = getCustomVoiceById(voiceMode)?.custom_cfg || null;
+      const subStyle = document.getElementById("subStyleSelect").value;
+      const dubVolume = Number(document.getElementById("dubVolumeSlider").value || 150);
+      const origVolume = Number(document.getElementById("origVolumeSlider").value || 70);
+      const removeOrigVoice = Boolean(document.getElementById("optRemoveOrigVoice").checked);
+      const antiClip = Boolean(document.getElementById("optAntiClip").checked);
+      const dubbing = Boolean(document.getElementById("optDubbing").checked);
+      const burnSub = Boolean(document.getElementById("optBurnSub").checked);
+      const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+
+      focusedJobId = jobId;
+      pollFailCounters[jobId] = 0;
+
+      upsertJob({
+        job_id: jobId,
+        file_name: fileName,
+        duration_sec: selectedFileDurationSec,
+        duration_str: selectedFileDurationStr,
+        status: "uploading",
+        progress: 1,
+        step_index: 1,
+        step_percent: 2,
+        step_title: "Nấc 1/7 • Tải lên & Tách âm thanh gốc",
+        message: "Đang chuẩn bị tải video lên Colab...",
+        src_lang: srcLang,
+        tgt_lang: tgtLang,
+        dubbing,
+        voice_mode: voiceMode,
+        custom_voice: customVoiceObj,
+        dub_volume: dubVolume,
+        orig_volume: origVolume,
+        remove_orig_voice: removeOrigVoice,
+        anti_clipping: antiClip,
+        erase_mode: eraseMode,
+        burn_sub: burnSub,
+        sub_style: subStyle,
+        logo_boxes: [...logoBoxes],
+        created_at: nowStr,
+        api_url: url
+      });
+
+      showCircularProgress(1, fileName, "Đang chuẩn bị tải video lên Colab...", 1, "Nấc 1/7 • Tải lên & Tách âm thanh gốc", 2, selectedFileDurationStr);
+      document.getElementById("section4Card").scrollIntoView({ behavior: "smooth" });
+
+      saveSourceFileToDB(jobId, selectedFile);
+
+      try {
+        await uploadBlobInChunks(url, jobId, selectedFile, "orig.mp4", (upPct, sentB, totB) => {
+          const sentMb = (sentB / 1048576).toFixed(1);
+          const totMb = (totB / 1048576).toFixed(1);
+          const msg = `Đang tải video lên Colab: ${sentMb}/${totMb} MB (${upPct}%)...`;
+          const overallPct = Math.max(1, Math.min(14, Math.round(upPct * 0.14)));
+          const st1Pct = Math.max(2, Math.round(upPct * 0.74));
+          upsertJob({ job_id: jobId, status: "uploading", progress: overallPct, step_index: 1, step_percent: st1Pct, message: msg });
+          if (focusedJobId === jobId) {
+            showCircularProgress(overallPct, fileName, msg, 1, "Nấc 1/7 • Tải lên & Tách âm thanh gốc", st1Pct, selectedFileDurationStr);
+          }
+        });
+
+        const curCheck = jobHistory.find(j => j.job_id === jobId);
+        if (curCheck && curCheck.status === "paused") return;
+
+        const payload = {
+          client_job_id: jobId,
+          orig_filename: fileName,
+          src_lang: srcLang,
+          tgt_lang: tgtLang,
+          dubbing,
+          voice_mode: voiceMode,
+          custom_voice: customVoiceObj,
+          dub_volume: dubVolume,
+          orig_volume: origVolume,
+          remove_orig_voice: removeOrigVoice,
+          anti_clipping: antiClip,
+          erase_mode: eraseMode,
+          erase_text: eraseMode !== "tat",
+          burn_sub: burnSub,
+          sub_style: subStyle,
+          logo_boxes: [...logoBoxes],
+          ai_provider: aiProvider,
+          gemini_keys_csv: geminiKeysList.join(","),
+          groq_keys_csv: groqKeysList.join(",")
+        };
+
+        const resp = await postSimpleJsonWithRetry(`${url}/api/process`, payload, 3);
+        if (resp.status < 200 || resp.status >= 300) {
+          let errTxt = `Server trả về mã ${resp.status}`;
+          try {
+            const j = JSON.parse(resp.text || "{}");
+            if (j.error) errTxt = j.error;
+          } catch (e) {}
+          throw new Error(errTxt);
+        }
+
+        const startData = JSON.parse(resp.text || "{}");
+        const durStr = startData.duration_str || selectedFileDurationStr;
+        const durSec = startData.duration_sec || selectedFileDurationSec;
+
+        upsertJob({
+          job_id: jobId,
+          status: "processing",
+          progress: 15,
+          step_index: 1,
+          step_percent: 75,
+          duration_sec: durSec,
+          duration_str: durStr,
+          message: "Đã tải lên xong • Bắt đầu tách âm thanh gốc..."
+        });
+        if (focusedJobId === jobId) {
+          showCircularProgress(15, fileName, "Đã tải lên xong • Bắt đầu tách âm thanh gốc...", 1, "Nấc 1/7 • Tải lên & Tách âm thanh gốc", 75, durStr);
+        }
+        ensureBackgroundPoller();
+      } catch (err) {
+        if (err && err.message === "PAUSED_BY_USER") return;
+        const errMsg = `Mất kết nối khi tải lên (${err.message}) — Kiểm tra Token Colab rồi bấm Tiếp tục!`;
+        upsertJob({ job_id: jobId, status: "paused", message: errMsg });
+        if (focusedJobId === jobId) {
+          showCircularProgress(jobHistory.find(j => j.job_id === jobId)?.progress || 1, fileName, errMsg, 1, "Nấc 1/7 • Tạm dừng", null, selectedFileDurationStr);
+          updateRingControlButtons(jobHistory.find(j => j.job_id === jobId));
+        }
+        showNoticeToast("🔴 Tạm dừng tải lên", err.message, "err", 6000);
+      }
+    }
+
+    function setResultActionButtonsDisabled(disabled) {
+      ["saveLibraryBtn", "downloadVideoBtn", "downloadSrtBtn", "reRenderSubBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !!disabled;
+      });
+    }
+
+    const MAX_JS_BLOB_BYTES = 180 * 1024 * 1024;
+
+    async function fetchVideoBlobWithRetry(videoUrl, onProgress = null, abortSignal = null, maxRetries = 2) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        if (abortSignal && abortSignal.aborted) return null;
+        try {
+          const sep = videoUrl.includes("?") ? "&" : "?";
+          const res = await fetch(`${videoUrl}${sep}_t=${Date.now()}`, {
+            cache: "no-store",
+            signal: abortSignal
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const totalBytes = Number(res.headers.get("Content-Length") || 0);
+          if (totalBytes > MAX_JS_BLOB_BYTES) {
+            throw new Error("FILE_TOO_LARGE_FOR_JS_BLOB");
+          }
+          if (!res.body || !res.body.getReader) {
+            return await res.blob();
+          }
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          let lastUi = 0;
+          while (true) {
+            if (abortSignal && abortSignal.aborted) {
+              try { reader.cancel(); } catch (e) {}
+              return null;
+            }
+            const { done, value } = await reader.read();
+            if (done) break;
+            received += value.byteLength;
+            if (received > MAX_JS_BLOB_BYTES) {
+              try { reader.cancel(); } catch (e) {}
+              throw new Error("FILE_TOO_LARGE_FOR_JS_BLOB");
+            }
+            chunks.push(value);
+            const now = Date.now();
+            if (onProgress && now - lastUi >= 350) {
+              lastUi = now;
+              const pct = totalBytes > 0 ? Math.min(99, Math.round((received / totalBytes) * 100)) : 50;
+              onProgress(pct, received, totalBytes);
+            }
+          }
+          return new Blob(chunks, { type: "video/mp4" });
+        } catch (err) {
+          if (err && (err.name === "AbortError" || err.message === "FILE_TOO_LARGE_FOR_JS_BLOB")) {
+            throw err;
+          }
+          if (attempt >= maxRetries) throw err;
+          await new Promise(r => setTimeout(r, 1000 * attempt));
+        }
+      }
+      return null;
+    }
+
+    function renderEditableTranscript() {
+      const box = document.getElementById("transcriptBox");
+      if (!box) return;
+      if (!currentEditingSegments || currentEditingSegments.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">Không có phụ đề hội thoại.</div>`;
+        return;
+      }
+      box.innerHTML = currentEditingSegments.map((s, idx) => {
+        const tStart = formatDurationClock(s.start || 0);
+        const tEnd = formatDurationClock(s.end || 0);
+        const roleTag = s.role ? `<span>• ${escapeHtml(s.role)}</span>` : "";
+        const mimicTag = s.mimic_badge ? `<span class="mimic-tag-pill">${escapeHtml(s.mimic_badge)}</span>` : "";
+        return `
+          <div class="seg-item">
+            <div class="seg-time">
+              <span>#${idx + 1} (${tStart} → ${tEnd})</span>
+              ${roleTag}
+              ${mimicTag}
+            </div>
+            <div class="seg-orig">${escapeHtml(s.orig || "")}</div>
+            <input type="text" class="seg-edit-input" value="${escapeHtml(s.trans || s.orig || "")}" oninput="onSegmentTextEdit(${idx}, this.value)" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onSegmentTextEdit(idx, newVal) {
+      if (currentEditingSegments[idx]) {
+        currentEditingSegments[idx].trans = newVal;
+        markSubtitleNeedsReRender();
+      }
+    }
+
+    async function applyEditedSubtitles() {
+      if (!focusedJobId) return;
+      const url = getBaseUrl();
+      if (!url) {
+        openDrawer("settings");
+        return showNoticeToast("⚠️ Chưa kết nối Colab", "Hãy kết nối Token Colab để cập nhật phụ đề lên video.", "warn");
+      }
+      const btn = document.getElementById("reRenderSubBtn");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang gắn lại phụ đề...";
+      try {
+        const subStyle = document.getElementById("subStyleSelect")?.value || "mac_dinh";
+        const burnSub = Boolean(document.getElementById("optBurnSub")?.checked);
+        const resp = await postSimpleJsonWithRetry(`${url}/api/re_render/${focusedJobId}`, {
+          segments: currentEditingSegments,
+          sub_style: subStyle,
+          burn_sub: burnSub
+        }, 2);
+        if (resp.status < 200 || resp.status >= 300) {
+          throw new Error(`Mã lỗi ${resp.status}`);
+        }
+        cachedVideoBlob = null;
+        await deleteMediaFromDB(focusedJobId);
+        upsertJob({ job_id: focusedJobId, segments: currentEditingSegments });
+        const job = jobHistory.find(j => j.job_id === focusedJobId);
+        await finalizeResult(url, focusedJobId, currentEditingSegments, job?.file_name || cachedFileName, false, job?.ai_engine || "", job?.duration_str || "");
+        showNoticeToast("✅ Đã cập nhật phụ đề!", "Video đã được gắn lại phụ đề mới sắc nét.", "ok");
+      } catch (e) {
+        showNoticeToast("🔴 Lỗi cập nhật phụ đề", e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    }
+
+    async function finalizeResult(baseUrl, jobId, segments, origFileName, fromHistory = false, aiEngine = "", durationStr = "") {
+      if (activeFinalizeAbort) {
+        try { activeFinalizeAbort.abort(); } catch (e) {}
+      }
+      const myAbort = new AbortController();
+      activeFinalizeAbort = myAbort;
+
+      const baseName = (origFileName || "video_da_dich").replace(/\.[^/.]+$/, "");
+      cachedFileName = `${baseName}_nda_tool.mp4`;
+      cachedSrtName = `${baseName}_nda_tool.srt`;
+      currentEditingSegments = Array.isArray(segments) ? segments.map(s => ({ ...s })) : [];
+
+      let vBlob = null;
+      let sBlob = null;
+      const localMedia = await getMediaFromDB(jobId);
+      if (localMedia && localMedia.videoBlob) {
+        vBlob = localMedia.videoBlob;
+        sBlob = localMedia.srtBlob || null;
+      }
+
+      const remoteVideoUrl = baseUrl ? `${baseUrl}/api/download/${jobId}/video` : "";
+      const remoteSrtUrl = baseUrl ? `${baseUrl}/api/download/${jobId}/srt` : "";
+      activeVideoDirectUrl = remoteVideoUrl;
+      cachedVideoBlob = vBlob;
+      cachedSrtBlob = sBlob;
+
+      document.getElementById("section4Card").style.display = "flex";
+      document.getElementById("circularProgressBox").style.display = "none";
+      document.getElementById("completedShowcase").style.display = "flex";
+      document.getElementById("sec4Badge").textContent = durationStr ? `Hoàn thành • ⏱ ${durationStr}` : "Hoàn thành";
+      document.getElementById("sec4Badge").className = "badge online";
+      document.getElementById("resultTitle").textContent = cachedFileName;
+      document.getElementById("resultAiEngineTag").textContent = aiEngine ? `🤖 Dịch bởi: ${aiEngine}` : "";
+
+      const resVideo = document.getElementById("resultVideo");
+      if (activeVideoObjectUrl) {
+        try {
+          URL.revokeObjectURL(activeVideoObjectUrl);
+        } catch (e) {}
+        activeVideoObjectUrl = null;
+      }
+      if (cachedVideoBlob) {
+        activeVideoObjectUrl = URL.createObjectURL(cachedVideoBlob);
+        resVideo.src = activeVideoObjectUrl;
+      } else if (activeVideoDirectUrl) {
+        resVideo.src = `${activeVideoDirectUrl}?inline=1&_t=${Date.now()}`;
+      }
+
+      setResultActionButtonsDisabled(false);
+      document.getElementById("reRenderSubBtn").style.display = "none";
+      renderEditableTranscript();
+      document.getElementById("completedShowcase").scrollIntoView({ behavior: "smooth" });
+
+      if (!sBlob && remoteSrtUrl) {
+        fetch(remoteSrtUrl, { cache: "no-store", signal: myAbort.signal })
+          .then(r => (r.ok ? r.blob() : null))
+          .then(sb => {
+            if (sb && !myAbort.signal.aborted) cachedSrtBlob = sb;
+          })
+          .catch(() => {});
+      }
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+    }
+
+    function triggerDirectUrlDownload(directUrl, filename) {
+      const a = document.createElement("a");
+      a.href = directUrl;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function downloadVideoFile() {
+      if (cachedVideoBlob) return triggerBlobDownload(cachedVideoBlob, cachedFileName);
+      if (!activeVideoDirectUrl) {
+        return showNoticeToast("⚠️ Không có link tải", "Video không còn trên bộ nhớ tạm. Hãy xử lý lại hoặc kiểm tra Colab.", "warn");
+      }
+      if (isDownloadingVideo) {
+        return showNoticeToast("⏳ Đang tải video", "Video đang được tải về máy, vui lòng đợi giây lát...", "warn");
+      }
+
+      isDownloadingVideo = true;
+      const dlBtn = document.getElementById("downloadVideoBtn");
+      const origLabel = dlBtn ? dlBtn.textContent : "⬇ Tải Video (.MP4)";
+      if (dlBtn) dlBtn.disabled = true;
+
+      try {
+        const fetched = await fetchVideoBlobWithRetry(activeVideoDirectUrl, (pct, recB, totB) => {
+          if (dlBtn) {
+            const recMb = (recB / 1048576).toFixed(1);
+            dlBtn.textContent = totB > 0
+              ? `⏳ Đang tải ${recMb}/${(totB / 1048576).toFixed(1)} MB (${pct}%)`
+              : `⏳ Đang tải ${recMb} MB...`;
+          }
+        }, null, 2);
+
+        if (fetched) {
+          cachedVideoBlob = fetched;
+          if (focusedJobId) await saveMediaToDB(focusedJobId, fetched, cachedSrtBlob);
+          triggerBlobDownload(fetched, cachedFileName);
+          return;
+        }
+      } catch (e) {
+        triggerDirectUrlDownload(activeVideoDirectUrl, cachedFileName);
+        showNoticeToast("⬇️ Đang tải qua trình duyệt", "Video dung lượng lớn đang được tải trực tiếp về mục Tệp (Downloads) của máy.", "ok", 6000);
+      } finally {
+        isDownloadingVideo = false;
+        if (dlBtn) {
+          dlBtn.disabled = false;
+          dlBtn.textContent = origLabel;
+        }
+      }
+    }
+
+    function buildSrtTextFromSegments(segs) {
+      const fmtSrt = sec => {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        const ms = Math.round((sec - Math.floor(sec)) * 1000);
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+      };
+      return (segs || []).map((s, i) => `${i + 1}\n${fmtSrt(s.start)} --> ${fmtSrt(s.end)}\n${(s.trans || s.orig || "").trim()}\n`).join("\n");
+    }
+
+    async function downloadSrtFile() {
+      if (currentEditingSegments && currentEditingSegments.length > 0) {
+        const blob = new Blob([buildSrtTextFromSegments(currentEditingSegments)], { type: "text/plain;charset=utf-8" });
+        return triggerBlobDownload(blob, cachedSrtName);
+      }
+      if (cachedSrtBlob) return triggerBlobDownload(cachedSrtBlob, cachedSrtName);
+    }
+
+    async function saveToLibrary() {
+      if (!cachedVideoBlob && activeVideoDirectUrl) {
+        if (isDownloadingVideo) {
+          return showNoticeToast("⏳ Đang tải video", "Video đang được chuẩn bị, vui lòng đợi giây lát...", "warn");
+        }
+        isDownloadingVideo = true;
+        const saveBtn = document.getElementById("saveLibraryBtn");
+        const origLabel = saveBtn ? saveBtn.textContent : "📲 Lưu vào Thư viện";
+        if (saveBtn) saveBtn.disabled = true;
+
+        try {
+          const fetched = await fetchVideoBlobWithRetry(activeVideoDirectUrl, (pct, recB, totB) => {
+            if (saveBtn) {
+              const recMb = (recB / 1048576).toFixed(1);
+              saveBtn.textContent = totB > 0
+                ? `⏳ Chuẩn bị ${recMb}/${(totB / 1048576).toFixed(1)} MB (${pct}%)`
+                : `⏳ Chuẩn bị ${recMb} MB...`;
+            }
+          }, null, 2);
+          if (fetched) {
+            cachedVideoBlob = fetched;
+            if (focusedJobId) await saveMediaToDB(focusedJobId, fetched, cachedSrtBlob);
+          }
+        } catch (e) {
+          isDownloadingVideo = false;
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = origLabel;
+          }
+          triggerDirectUrlDownload(activeVideoDirectUrl, cachedFileName);
+          showNoticeToast("📲 Đang tải video lớn", "Mở mục Tệp Tải Về trên Safari và chọn 'Lưu Video' để đưa vào Ảnh.", "ok", 6500);
+          return;
+        } finally {
+          isDownloadingVideo = false;
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = origLabel;
+          }
+        }
+      }
+      if (!cachedVideoBlob) return downloadVideoFile();
+
+      try {
+        const file = new File([cachedVideoBlob], cachedFileName, { type: "video/mp4" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: cachedFileName });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+
+      triggerBlobDownload(cachedVideoBlob, cachedFileName);
+      showNoticeToast("📲 Đã tải video", "Trên iPhone/Safari, mở mục Tệp Tải Về và bấm 'Lưu Video' để đưa vào Ảnh.", "ok", 6000);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyAppIcon(localStorage.getItem(APP_ICON_KEY));
+      updateAuthUI();
+      loadCustomVoices();
+      loadDisplayPrefs();
+      loadAiKeys();
+      loadHistory();
+      initAntiSleep();
+      setupOverlayCanvasEvents();
+
+      const savedToken = getBaseUrl();
+      if (savedToken) checkServer(false);
+      if (jobHistory.some(j => isActiveStatus(j.status))) ensureBackgroundPoller();
+    });
+  </script>
+</body>
+</html
