@@ -1535,12 +1535,26 @@
       background: #000;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      position: relative;
     }
 
     .done-video-frame video {
       width: 100%;
       display: block;
       max-height: 460px;
+    }
+
+    .video-fetch-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(59, 130, 246, 0.15);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 0.78rem;
+      color: #93c5fd;
+      font-weight: 600;
     }
 
     .transcript-box {
@@ -1837,6 +1851,7 @@
 
       <div class="row">
         <button type="button" id="btnToggleDraw" class="btn-outline" style="display:none; flex:1;" onclick="toggleDrawMode()">Khoanh logo: Tắt</button>
+        <button type="button" id="btnQuickTopRightLogo" class="btn-outline" style="display:none;" onclick="addPresetCornerLogo('top_right')">🎯 Góc phải trên</button>
         <button type="button" id="btnUndoBox" class="btn-outline" style="display:none;" onclick="undoLastBox()">↩ Hoàn tác</button>
         <button type="button" id="btnClearBoxes" class="btn-danger" style="display:none;" onclick="clearBoxes()">Xóa khung logo</button>
       </div>
@@ -1874,7 +1889,7 @@
       <div class="col">
         <label>Chế độ xử lý chữ phụ đề gốc trên video</label>
         <select id="eraseModeSelect" onchange="saveDisplayPrefs()">
-          <option value="xoa_ai_lama">✨ AI xóa sạch chữ gốc sắc nét 1:1 (Không lộ chữ, không nhoè)</option>
+          <option value="xoa_ai_lama">✨ AI xóa sạch chữ gốc sắc nét 1:1 (Siêu nhạy cả chữ ngắn & nền sáng)</option>
           <option value="tat">🚫 Giữ nguyên video gốc (Không tẩy chữ)</option>
         </select>
       </div>
@@ -2133,6 +2148,9 @@
         </div>
 
         <div class="done-video-frame" id="doneVideoFrame">
+          <div class="video-fetch-banner" id="videoFetchBanner">
+            <span id="videoFetchBannerText">⏳ Đang nạp video thành phẩm vào bộ nhớ máy (0%)...</span>
+          </div>
           <video id="resultVideo" controls playsinline preload="metadata"></video>
         </div>
 
@@ -2222,6 +2240,8 @@
     let activeVideoObjectUrl = null;
     let activeFinalizeAbort = null;
     let isDownloadingVideo = false;
+    let isShareSheetOpening = false;
+    const videoBlobFetchPromises = new Map();
     let cachedFileName = "video_da_dich.mp4";
     let cachedSrtName = "phu_de.srt";
     let currentEditingSegments = [];
@@ -2818,6 +2838,7 @@
     }
 
     async function deleteMediaFromDB(jobId) {
+      videoBlobFetchPromises.delete(jobId);
       try {
         const db = await openMediaDB();
         await new Promise(resolve => {
@@ -4926,6 +4947,7 @@
       stage.style.display = "block";
       document.getElementById("drawHint").style.display = "block";
       document.getElementById("btnToggleDraw").style.display = "inline-flex";
+      document.getElementById("btnQuickTopRightLogo").style.display = "inline-flex";
       document.getElementById("btnUndoBox").style.display = "inline-flex";
       document.getElementById("btnClearBoxes").style.display = "inline-flex";
 
@@ -4973,6 +4995,22 @@
     function clearBoxes() {
       logoBoxes = [];
       redrawLogoBoxes();
+    }
+
+    function addPresetCornerLogo(corner) {
+      const presets = {
+        top_right: { x: 0.78, y: 0.02, w: 0.20, h: 0.09 },
+        top_left: { x: 0.02, y: 0.02, w: 0.20, h: 0.09 },
+        bottom_right: { x: 0.78, y: 0.88, w: 0.20, h: 0.10 },
+        bottom_left: { x: 0.02, y: 0.88, w: 0.20, h: 0.10 }
+      };
+      const box = presets[corner] || presets.top_right;
+      const exists = logoBoxes.some(b => Math.abs(b.x - box.x) < 0.03 && Math.abs(b.y - box.y) < 0.03);
+      if (!exists) {
+        logoBoxes.push({ ...box });
+        redrawLogoBoxes();
+        showNoticeToast("🎯 Đã khoanh vùng Logo", "Đã thêm khung xóa watermark góc trên bên phải.", "ok", 2800);
+      }
     }
 
     function redrawLogoBoxes(tempBox = null) {
@@ -5267,7 +5305,7 @@
       ].join(";");
       wrap.innerHTML = `
         <div style="font-size:0.86rem; color:#ecfdf5; font-weight:700;">
-          📲 Video đã nạp xong! Chạm nút bên dưới để mở bảng Lưu vào Thư viện Ảnh:
+          📲 Video đã sẵn sàng! Chạm nút bên dưới để mở bảng Lưu vào Thư viện Ảnh:
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" id="btnConfirmNativeShare" class="btn-success" style="flex:1; border-radius:999px; padding:11px 14px; font-size:0.88rem;">
@@ -5314,7 +5352,7 @@
           if (!res.body || !res.body.getReader) {
             const b = await res.blob();
             if (b.size > MAX_JS_BLOB_BYTES) throw new Error("FILE_TOO_LARGE_FOR_BLOB");
-            return b;
+            return new Blob([b], { type: "video/mp4" });
           }
 
           const reader = res.body.getReader();
@@ -5352,6 +5390,51 @@
         }
       }
       throw lastErr || new Error("Không thể tải video từ máy chủ");
+    }
+
+    /**
+     * Tải duy nhất 1 lần cho mỗi jobId (chống tải lặp đi lặp lại trên mọi nút bấm & trình phát)
+     */
+    function ensureSingleVideoBlobFetch(jobId, videoUrl, onProgress = null) {
+      if (cachedVideoBlob && focusedJobId === jobId) {
+        return Promise.resolve(cachedVideoBlob);
+      }
+      if (videoBlobFetchPromises.has(jobId)) {
+        return videoBlobFetchPromises.get(jobId);
+      }
+
+      const fetchTask = (async () => {
+        isDownloadingVideo = true;
+        try {
+          const localRec = await getMediaFromDB(jobId);
+          if (localRec && localRec.videoBlob && localRec.videoBlob.size > 100) {
+            const mp4B = localRec.videoBlob.type === "video/mp4"
+              ? localRec.videoBlob
+              : new Blob([localRec.videoBlob], { type: "video/mp4" });
+            if (focusedJobId === jobId) cachedVideoBlob = mp4B;
+            return mp4B;
+          }
+
+          if (!videoUrl) return null;
+          const fetched = await fetchVideoBlobWithRetry(videoUrl, (pct, recB, totB) => {
+            if (onProgress) onProgress(pct, recB, totB);
+          }, null, 2);
+
+          if (fetched && fetched.size > 100) {
+            const mp4B = new Blob([fetched], { type: "video/mp4" });
+            if (focusedJobId === jobId) cachedVideoBlob = mp4B;
+            await saveMediaToDB(jobId, mp4B, cachedSrtBlob);
+            return mp4B;
+          }
+          return null;
+        } finally {
+          isDownloadingVideo = false;
+          videoBlobFetchPromises.delete(jobId);
+        }
+      })();
+
+      videoBlobFetchPromises.set(jobId, fetchTask);
+      return fetchTask;
     }
 
     function seekResultVideoTo(sec) {
@@ -5398,6 +5481,7 @@
       document.getElementById("videoStage").style.display = "none";
       document.getElementById("drawHint").style.display = "none";
       document.getElementById("btnToggleDraw").style.display = "none";
+      document.getElementById("btnQuickTopRightLogo").style.display = "none";
       document.getElementById("btnUndoBox").style.display = "none";
       document.getElementById("btnClearBoxes").style.display = "none";
       document.getElementById("section4Card").style.display = "none";
@@ -5492,7 +5576,7 @@
       let vBlob = null;
       let sBlob = null;
       const localMedia = await getMediaFromDB(jobId);
-      if (localMedia && localMedia.videoBlob) {
+      if (localMedia && localMedia.videoBlob && localMedia.videoBlob.size > 100) {
         vBlob = localMedia.videoBlob;
         sBlob = localMedia.srtBlob || null;
       }
@@ -5512,28 +5596,19 @@
       document.getElementById("resultAiEngineTag").textContent = aiEngine ? `🤖 Dịch bởi: ${aiEngine}` : "";
 
       const resVideo = document.getElementById("resultVideo");
+      const fetchBanner = document.getElementById("videoFetchBanner");
+      const fetchBannerTxt = document.getElementById("videoFetchBannerText");
+      const saveBtn = document.getElementById("saveLibraryBtn");
+
       if (activeVideoObjectUrl) {
-        try {
-          URL.revokeObjectURL(activeVideoObjectUrl);
-        } catch (e) {}
+        try { URL.revokeObjectURL(activeVideoObjectUrl); } catch (e) {}
         activeVideoObjectUrl = null;
-      }
-      if (cachedVideoBlob) {
-        activeVideoObjectUrl = URL.createObjectURL(cachedVideoBlob);
-        resVideo.src = activeVideoObjectUrl;
-      } else if (activeVideoDirectUrl) {
-        resVideo.src = `${activeVideoDirectUrl}?inline=1&_t=${Date.now()}`;
       }
 
       setResultActionButtonsDisabled(false);
       document.getElementById("reRenderSubBtn").style.display = "none";
       renderEditableTranscript();
       document.getElementById("completedShowcase").scrollIntoView({ behavior: "smooth" });
-
-      const saveBtn = document.getElementById("saveLibraryBtn");
-      if (saveBtn) {
-        saveBtn.textContent = cachedVideoBlob ? "📲 Lưu vào Thư viện Ảnh" : "📲 Lưu vào Thư viện";
-      }
 
       if (!sBlob && remoteSrtUrl) {
         fetch(remoteSrtUrl, { cache: "no-store", signal: myAbort.signal })
@@ -5547,27 +5622,48 @@
           .catch(() => {});
       }
 
-      if (!vBlob && remoteVideoUrl && !isDownloadingVideo) {
-        isDownloadingVideo = true;
-        if (saveBtn) saveBtn.textContent = "⏳ Đang nạp cho Thư viện (0%)...";
-        fetchVideoBlobWithRetry(remoteVideoUrl, (pct) => {
-          if (saveBtn && !myAbort.signal.aborted && pct > 0) {
-            saveBtn.textContent = `⏳ Đang nạp cho Thư viện (${pct}%)...`;
-          }
-        }, myAbort.signal, 2)
-          .then(async fetchedBlob => {
-            if (fetchedBlob && !myAbort.signal.aborted) {
-              cachedVideoBlob = fetchedBlob;
-              await saveMediaToDB(jobId, fetchedBlob, cachedSrtBlob);
-              if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện Ảnh";
-            }
-          })
-          .catch(() => {
-            if (saveBtn && !myAbort.signal.aborted) saveBtn.textContent = "📲 Lưu vào Thư viện";
-          })
-          .finally(() => {
-            isDownloadingVideo = false;
+      if (cachedVideoBlob) {
+        if (fetchBanner) fetchBanner.style.display = "none";
+        activeVideoObjectUrl = URL.createObjectURL(cachedVideoBlob);
+        resVideo.src = activeVideoObjectUrl;
+        if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện Ảnh";
+        return;
+      }
+
+      // Tải video 1 lần duy nhất vào RAM/IndexedDB, sau đó phát trực tiếp từ Blob nội bộ (không bao giờ tải lặp lại)
+      if (remoteVideoUrl) {
+        if (fetchBanner) {
+          fetchBanner.style.display = "flex";
+          fetchBannerTxt.textContent = "⏳ Đang nạp video thành phẩm vào máy (0%)...";
+        }
+        if (saveBtn) saveBtn.textContent = "⏳ Đang nạp video (0%)...";
+
+        try {
+          const downloadedBlob = await ensureSingleVideoBlobFetch(jobId, remoteVideoUrl, (pct, recB, totB) => {
+            if (myAbort.signal.aborted || focusedJobId !== jobId) return;
+            const recMb = (recB / 1048576).toFixed(1);
+            const label = totB > 0
+              ? `⏳ Đang nạp video thành phẩm: ${recMb}/${(totB / 1048576).toFixed(1)} MB (${pct}%)...`
+              : `⏳ Đang nạp video thành phẩm: ${recMb} MB...`;
+            if (fetchBannerTxt) fetchBannerTxt.textContent = label;
+            if (saveBtn && pct > 0) saveBtn.textContent = `⏳ Đang nạp (${pct}%)...`;
           });
+
+          if (downloadedBlob && focusedJobId === jobId) {
+            cachedVideoBlob = downloadedBlob;
+            if (activeVideoObjectUrl) {
+              try { URL.revokeObjectURL(activeVideoObjectUrl); } catch (e) {}
+            }
+            activeVideoObjectUrl = URL.createObjectURL(downloadedBlob);
+            resVideo.src = activeVideoObjectUrl;
+            if (fetchBanner) fetchBanner.style.display = "none";
+            if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện Ảnh";
+          }
+        } catch (err) {
+          if (fetchBanner) fetchBanner.style.display = "none";
+          if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện";
+          resVideo.src = `${remoteVideoUrl}?inline=1&_t=${Date.now()}`;
+        }
       }
     }
 
@@ -5595,40 +5691,38 @@
     }
 
     async function downloadVideoFile() {
-      if (cachedVideoBlob) return triggerBlobDownload(cachedVideoBlob, cachedFileName);
+      if (cachedVideoBlob) {
+        return triggerBlobDownload(cachedVideoBlob, cachedFileName);
+      }
       if (!activeVideoDirectUrl) {
         return showNoticeToast("⚠️ Không có link tải", "Video không còn trên bộ nhớ tạm. Hãy xử lý lại hoặc kiểm tra Colab.", "warn");
       }
-      if (isDownloadingVideo) {
-        return showNoticeToast("⏳ Đang tải video", "Video đang được tải về máy, vui lòng đợi giây lát...", "warn");
-      }
 
-      isDownloadingVideo = true;
       const dlBtn = document.getElementById("downloadVideoBtn");
       const origLabel = dlBtn ? dlBtn.textContent : "⬇ Tải Video (.MP4)";
-      if (dlBtn) dlBtn.disabled = true;
+      if (dlBtn) {
+        dlBtn.disabled = true;
+        dlBtn.textContent = "⏳ Đang chuẩn bị file MP4...";
+      }
 
       try {
-        const fetched = await fetchVideoBlobWithRetry(activeVideoDirectUrl, (pct, recB, totB) => {
+        const blob = await ensureSingleVideoBlobFetch(focusedJobId, activeVideoDirectUrl, (pct, recB, totB) => {
           if (dlBtn) {
             const recMb = (recB / 1048576).toFixed(1);
             dlBtn.textContent = totB > 0
               ? `⏳ Đang tải ${recMb}/${(totB / 1048576).toFixed(1)} MB (${pct}%)`
               : `⏳ Đang tải ${recMb} MB...`;
           }
-        }, null, 2);
-
-        if (fetched) {
-          cachedVideoBlob = fetched;
-          if (focusedJobId) await saveMediaToDB(focusedJobId, fetched, cachedSrtBlob);
-          triggerBlobDownload(fetched, cachedFileName);
+        });
+        if (blob) {
+          cachedVideoBlob = blob;
+          triggerBlobDownload(blob, cachedFileName);
           return;
         }
       } catch (e) {
         triggerDirectUrlDownload(activeVideoDirectUrl, cachedFileName);
         showNoticeToast("⬇️ Đang tải qua trình duyệt", "Video dung lượng lớn đang được tải trực tiếp về mục Tệp (Downloads) của máy.", "ok", 6000);
       } finally {
-        isDownloadingVideo = false;
         if (dlBtn) {
           dlBtn.disabled = false;
           dlBtn.textContent = origLabel;
@@ -5656,60 +5750,55 @@
     }
 
     async function saveToLibrary() {
+      if (isShareSheetOpening) return;
       const cleanShareName = cachedFileName.replace(/[^a-zA-Z0-9._-]/g, "_") || "video_nda_tool.mp4";
 
+      // Nếu video đã có sẵn trong RAM/IndexedDB -> mở bảng Lưu vào Ảnh ngay lập tức (0ms, không tải lại!)
       if (cachedVideoBlob) {
-        try {
-          const mp4Blob = cachedVideoBlob.type === "video/mp4"
-            ? cachedVideoBlob
-            : new Blob([cachedVideoBlob], { type: "video/mp4" });
-          const file = new File([mp4Blob], cleanShareName, { type: "video/mp4" });
-          if (navigator.share) {
+        const mp4Blob = cachedVideoBlob.type === "video/mp4"
+          ? cachedVideoBlob
+          : new Blob([cachedVideoBlob], { type: "video/mp4" });
+        const file = new File([mp4Blob], cleanShareName, { type: "video/mp4" });
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          isShareSheetOpening = true;
+          try {
             await navigator.share({ files: [file] });
             showNoticeToast("✅ Đã mở bảng Lưu Thư viện!", "Chọn 'Lưu Video' (Save Video) để lưu thẳng vào Ảnh.", "ok", 4500);
-            return;
+          } catch (e) {
+            if (e && e.name !== "AbortError") {
+              triggerBlobDownload(mp4Blob, cachedFileName);
+              showNoticeToast("📲 Đã lưu vào Tệp", "Chọn video trong Tệp → Chia sẻ → Lưu Video để đưa vào Ảnh.", "warn", 5500);
+            }
+          } finally {
+            setTimeout(() => { isShareSheetOpening = false; }, 600);
           }
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
+          return;
         }
-        triggerBlobDownload(cachedVideoBlob, cachedFileName);
-        showNoticeToast("📲 Đã lưu về thiết bị", "Trình duyệt này không hỗ trợ mở thẳng Thư viện Ảnh nên đã lưu vào Tệp.", "warn", 5000);
+
+        triggerBlobDownload(mp4Blob, cachedFileName);
+        showNoticeToast("📲 Đã lưu về thiết bị", "Trình duyệt này đã lưu file MP4 vào thư mục Tải về (Downloads).", "ok", 5000);
         return;
       }
 
+      // Nếu video đang trong quá trình nạp 1 lần duy nhất -> chờ chung tiến trình đó, KHÔNG tạo request tải mới!
       if (activeVideoDirectUrl) {
-        if (isDownloadingVideo) {
-          showNoticeToast("⏳ Đang nạp video vào bộ nhớ", "Đợi thanh % trên nút chạy xong 100% rồi bấm Lưu vào Thư viện Ảnh nhé!", "warn", 4500);
-          return;
-        }
         const saveBtn = document.getElementById("saveLibraryBtn");
-        const origLabel = saveBtn ? saveBtn.textContent : "📲 Lưu vào Thư viện";
-        isDownloadingVideo = true;
-        if (saveBtn) {
-          saveBtn.disabled = true;
-          saveBtn.textContent = "⏳ Đang nạp video (0%)...";
-        }
+        if (saveBtn) saveBtn.disabled = true;
         try {
-          const fetched = await fetchVideoBlobWithRetry(activeVideoDirectUrl, (pct) => {
-            if (saveBtn && pct > 0) saveBtn.textContent = `⏳ Đang nạp video (${pct}%)...`;
-          }, null, 2);
+          const fetched = await ensureSingleVideoBlobFetch(focusedJobId, activeVideoDirectUrl, (pct) => {
+            if (saveBtn && pct > 0) saveBtn.textContent = `⏳ Đang nạp (${pct}%)...`;
+          });
           if (fetched) {
-            cachedVideoBlob = new Blob([fetched], { type: "video/mp4" });
-            if (focusedJobId) await saveMediaToDB(focusedJobId, cachedVideoBlob, cachedSrtBlob);
+            cachedVideoBlob = fetched;
             if (saveBtn) saveBtn.textContent = "📲 Lưu vào Thư viện Ảnh";
             showDirectSharePromptBanner();
-            return;
           }
         } catch (e) {
           triggerDirectUrlDownload(activeVideoDirectUrl, cachedFileName);
-          showNoticeToast("⬇️ Đang tải qua trình duyệt", "Video quá lớn để nạp RAM nên trình duyệt đang tải trực tiếp về Tệp.", "warn", 6000);
+          showNoticeToast("⬇️ Đang tải qua trình duyệt", "Video dung lượng lớn đang được tải trực tiếp về Tệp.", "warn", 6000);
         } finally {
-          isDownloadingVideo = false;
-          if (saveBtn) {
-            saveBtn.disabled = false;
-            if (cachedVideoBlob) saveBtn.textContent = "📲 Lưu vào Thư viện Ảnh";
-            else saveBtn.textContent = origLabel;
-          }
+          if (saveBtn) saveBtn.disabled = false;
         }
         return;
       }
