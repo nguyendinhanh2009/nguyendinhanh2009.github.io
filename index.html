@@ -101,8 +101,32 @@
         }
         .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex-shrink: 0; }
         .dot.connected { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .dot.cpu-warn { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
 
-        .container { max-width: 780px; margin: 0 auto; padding: 14px 12px 116px; display: flex; flex-direction: column; gap: 14px; }
+        .status-badge.gpu-ok {
+            border-color: rgba(16, 185, 129, 0.55) !important;
+            background: rgba(16, 185, 129, 0.16) !important;
+            color: #10b981 !important;
+        }
+        body.dark-theme .status-badge.gpu-ok {
+            color: #34d399 !important;
+        }
+        .status-badge.cpu-warn {
+            border-color: rgba(245, 158, 11, 0.65) !important;
+            background: rgba(245, 158, 11, 0.16) !important;
+            color: #d97706 !important;
+        }
+        body.dark-theme .status-badge.cpu-warn {
+            color: #fbbf24 !important;
+        }
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 116px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
         /* Tab Views */
         .tab-view { display: none; flex-direction: column; gap: 14px; animation: tabFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -128,9 +152,9 @@
             pointer-events: auto;
             position: relative;
             width: 100%;
-            max-width: 480px;
+            max-width: 420px;
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             align-items: center;
             padding: 4px;
             border-radius: 36px;
@@ -261,6 +285,59 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.22);
             text-align: center;
         }
+        .tele-action-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            max-width: 310px;
+            margin: 0 auto 14px;
+        }
+        .tele-id-copy-btn {
+            width: 100%;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(59, 130, 246, 0.18);
+            border: 1.5px solid rgba(96, 165, 250, 0.45);
+            color: #e0f2fe;
+            padding: 10px 14px;
+            border-radius: 13px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .tele-id-copy-btn:active {
+            transform: scale(0.98);
+            background: rgba(59, 130, 246, 0.32);
+        }
+        .tele-forward-btn {
+            width: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            border: 1.5px solid rgba(125, 211, 252, 0.6);
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 13px;
+            font-size: 14.5px;
+            font-weight: 900;
+            text-decoration: none;
+            cursor: pointer;
+            touch-action: manipulation;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .tele-forward-btn:active {
+            transform: scale(0.98);
+            filter: brightness(1.08);
+        }
 
         .card {
             background: var(--bg-card);
@@ -383,7 +460,28 @@
         }
         body.dark-theme .slider-box { background: rgba(15, 23, 42, 0.65); }
         .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-        input[type="range"] { width: 100%; accent-color: var(--primary); }
+        .range-stepper-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+        .step-pm-btn {
+            width: 34px; height: 34px; border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 18px; font-weight: 900; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; user-select: none;
+            transition: transform 0.12s, background 0.15s;
+        }
+        .step-pm-btn:active { transform: scale(0.92); background: rgba(59, 130, 246, 0.22); }
+        input[type="range"] { width: 100%; accent-color: var(--primary); flex: 1; }
+
+        .key-action-bar {
+            display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap;
+        }
+        .key-status-result {
+            margin-top: 6px; padding: 8px 10px; border-radius: 10px;
+            background: var(--bg-soft); border: 1px solid var(--border-color);
+            font-size: 11.5px; display: none;
+        }
 
         /* Subtitle Style Cards */
         .sub-style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
@@ -469,7 +567,10 @@
             border: 1px solid var(--border-color); border-radius: 13px; margin-bottom: 8px;
         }
         .toast-banner {
-            position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            left: 50%;
+            transform: translateX(-50%);
             background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
             color: #fff; padding: 10px 16px; border-radius: 99px;
             font-size: 12.5px; font-weight: 700; z-index: 2500; display: none;
@@ -485,7 +586,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px 16px;
+            padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
             background:
                 radial-gradient(circle at 18% 12%, rgba(59, 130, 246, 0.28), transparent 45%),
                 radial-gradient(circle at 82% 22%, rgba(139, 92, 246, 0.26), transparent 48%),
@@ -633,26 +734,27 @@
 
             <div id="gateErrorMsg" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:12px;text-align:center;"></div>
 
-            <button type="submit" id="gateLoginSubmitBtn" onclick="loginFromGatePage()" class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;border-radius:12px;box-shadow:0 6px 20px rgba(37,99,235,0.4);">
+            <button type="submit" id="gateLoginSubmitBtn" class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;border-radius:12px;box-shadow:0 6px 20px rgba(37,99,235,0.4);">
                 🔓 Đăng Nhập Vào Hệ Thống
             </button>
         </form>
 
         <!-- Khung liên hệ tác giả & Mã QR Telegram -->
         <div style="margin-top:18px;padding:14px 12px;border-radius:16px;background:linear-gradient(145deg, rgba(30,41,59,0.72), rgba(15,23,42,0.78));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.16);text-align:center;">
-            <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;margin-bottom:4px;">
+            <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;margin-bottom:10px;">
                 💬 Liên hệ tác giả để lấy tài khoản:
             </div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:11px;flex-wrap:wrap;">
-                <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.18);border:1px solid rgba(96,165,250,0.45);color:#93c5fd;padding:5px 11px;border-radius:99px;font-size:13px;font-weight:800;text-decoration:none;">
-                    ✈️ Tele : @nguyendinhanh2k9
-                </a>
-                <button type="button" onclick="copyAuthorTelegram()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#cbd5e1;padding:5px 9px;border-radius:99px;font-size:11.5px;font-weight:700;cursor:pointer;">
-                    📋 Copy
+            <div class="tele-action-stack">
+                <button type="button" class="tele-id-copy-btn" onclick="copyAuthorTelegramId()" title="Chạm để sao chép ID Telegram">
+                    <span>✈️ ID Tele: <b>@nguyendinhanh2k9</b></span>
+                    <span style="font-size:11px;background:rgba(255,255,255,0.16);padding:4px 8px;border-radius:8px;">📋 Sao chép</span>
                 </button>
+                <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" onclick="openAuthorTelegram(event)" class="tele-forward-btn">
+                    💬 Chuyển tiếp đến Tele
+                </a>
             </div>
 
-            <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" title="Bấm hoặc quét mã QR Telegram @nguyendinhanh2k9" style="display:inline-block;text-decoration:none;">
+            <div style="display:inline-block;">
                 <div style="background:#ffffff;border-radius:22px;padding:14px 16px 12px;box-shadow:0 10px 26px rgba(0,0,0,0.4);max-width:210px;margin:0 auto;">
                     <div style="position:relative;width:168px;height:168px;margin:0 auto;">
                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&ecc=H&margin=2&data=https%3A%2F%2Ft.me%2Fnguyendinhanh2k9"
@@ -679,9 +781,9 @@
                         @NGUYENDINHANH2K9
                     </div>
                 </div>
-            </a>
+            </div>
             <div style="font-size:11px;color:#94a3b8;margin-top:8px;">
-                Quét mã QR bằng Camera hoặc Telegram để nhắn tin trực tiếp
+                Chạm ID Tele để sao chép • Bấm nút xanh để chuyển tiếp sang Telegram
             </div>
         </div>
     </div>
@@ -781,6 +883,71 @@ function getCurrentAuthUser() {
 
 function isUserAuthenticated() {
     return Boolean(getCurrentAuthUser());
+}
+
+function copyAuthorTelegramId() {
+    const teleId = "@nguyendinhanh2k9";
+    const onDone = () => {
+        if (typeof showNoticeToast === "function") {
+            showNoticeToast("📋 Đã sao chép ID Telegram: @nguyendinhanh2k9");
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teleId).then(onDone).catch(() => {
+            if (typeof fallbackCopyText === "function") {
+                fallbackCopyText(teleId);
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = teleId;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                onDone();
+            }
+        });
+    } else if (typeof fallbackCopyText === "function") {
+        fallbackCopyText(teleId);
+    } else {
+        const ta = document.createElement("textarea");
+        ta.value = teleId;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        onDone();
+    }
+}
+
+function openAuthorTelegram(e) {
+    if (e) e.preventDefault();
+    const webUrl = "https://t.me/nguyendinhanh2k9";
+    const appUrl = "tg://resolve?domain=nguyendinhanh2k9";
+    try {
+        const win = window.open(webUrl, "_blank", "noopener,noreferrer");
+        if (!win) {
+            window.location.href = appUrl;
+            setTimeout(() => {
+                window.location.href = webUrl;
+            }, 450);
+        }
+    } catch (err) {
+        window.location.href = webUrl;
+    }
+}
+
+function closeWelcomeModalNow() {
+    const el = document.getElementById("welcomeModal");
+    if (el) {
+        el.style.display = "none";
+    }
+}
+
+function openWelcomeModalNow() {
+    const el = document.getElementById("welcomeModal");
+    if (el) {
+        el.style.display = "flex";
+    }
 }
 
 function toggleGatePasswordVisibility() {
@@ -904,21 +1071,13 @@ updateAuthUI();
                 </div>
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                    <button type="button" class="btn" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;padding:12px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(37,99,235,0.35);" onclick="scrollToMyVideosOnHome()">
-                        <span>🎬 Video Của Tôi</span><span id="heroVideoCount" style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:900;">0</span>
+                    <button type="button" class="btn" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;padding:12px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(37,99,235,0.35);" onclick="switchTab('features')">
+                        🎬 Bắt Đầu Làm Video
                     </button>
                     <button type="button" class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.24);padding:12px 10px;font-size:12.5px;" onclick="document.getElementById('homeContactSection').scrollIntoView({behavior:'smooth'})">
                         💬 Liên Hệ Admin
                     </button>
                 </div>
-            </section>
-
-            <section class="card" id="homeMyVideosSection">
-                <div class="card-header">
-                    <div class="card-title">🎬 Video Của Tôi <span style="font-size:11px;color:var(--primary);background:rgba(59,130,246,0.12);padding:2px 8px;border-radius:99px;white-space:nowrap;" id="homeVideoCountBadge">0 video</span></div>
-                    <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="syncJobsFromColab(true)">🔄 Đồng bộ Colab</button>
-                </div>
-                <div id="homeMyVideosContainer"></div>
             </section>
 
             <section class="home-contact-card" id="homeContactSection">
@@ -932,17 +1091,18 @@ updateAuthUI();
                     Hỗ trợ đăng ký tài khoản sử dụng tool, hướng dẫn chạy Colab tốc độ cao & giải đáp mọi thắc mắc làm Sub tự động.
                 </div>
 
-                <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-                    <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.22);border:1px solid rgba(96,165,250,0.5);color:#93c5fd;padding:7px 13px;border-radius:99px;font-size:13px;font-weight:800;text-decoration:none;">
-                        ✈️ Tele : @nguyendinhanh2k9
-                    </a>
-                    <button type="button" onclick="copyAuthorTelegram()" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;padding:7px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;">
-                        📋 Copy ID
+                <div class="tele-action-stack">
+                    <button type="button" class="tele-id-copy-btn" onclick="copyAuthorTelegramId()" title="Chạm để sao chép ID Telegram">
+                        <span>✈️ ID Tele: <b>@nguyendinhanh2k9</b></span>
+                        <span style="font-size:11px;background:rgba(255,255,255,0.16);padding:4px 8px;border-radius:8px;">📋 Sao chép</span>
                     </button>
+                    <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" onclick="openAuthorTelegram(event)" class="tele-forward-btn">
+                        💬 Chuyển tiếp đến Tele
+                    </a>
                 </div>
 
-                <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" title="Quét hoặc chạm để nhắn Telegram @nguyendinhanh2k9" style="display:inline-block;text-decoration:none;">
-                    <div style="background:#ffffff;border-radius:20px;padding:12px 14px 10px;box-shadow:0 10px 26px rgba(0,0,0,0.4);max-width:196px;margin:0 auto;">
+                <div style="display:inline-block;">
+                    <div style="background:#ffffff;border-radius:22px;padding:12px 14px 10px;box-shadow:0 10px 26px rgba(0,0,0,0.4);max-width:196px;margin:0 auto;">
                         <div style="position:relative;width:154px;height:154px;margin:0 auto;">
                             <img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&ecc=H&margin=2&data=https%3A%2F%2Ft.me%2Fnguyendinhanh2k9"
                                  alt="QR Telegram @nguyendinhanh2k9"
@@ -957,9 +1117,9 @@ updateAuthUI();
                             @NGUYENDINHANH2K9
                         </div>
                     </div>
-                </a>
+                </div>
                 <div style="font-size:11px;color:#94a3b8;margin-top:8px;">
-                    Quét mã QR hoặc chạm trực tiếp để mở Telegram nhắn tin với tác giả
+                    Chạm ID Tele để sao chép • Bấm nút xanh để chuyển tiếp sang Telegram
                 </div>
             </section>
         </div>
@@ -970,7 +1130,7 @@ updateAuthUI();
                 <div class="card-header">
                     <div class="card-title"><span class="step-num">1</span> Tải Video Lên & Khoanh Vùng Xóa Logo</div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="switchTab('home'); setTimeout(scrollToMyVideosOnHome, 80);">📂 Video của tôi (<span id="featVideoCount">0</span>)</button>
+                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="openHistoryInSettings()">📂 Lịch sử video (<span id="featVideoCount">0</span>)</button>
                         <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;" id="videoMetaBadge">Hỗ trợ MP4, MOV, MKV</span>
                     </div>
                 </div>
@@ -1035,34 +1195,36 @@ updateAuthUI();
                     </div>
 
                     <div class="field">
-                        <label>Chọn chế độ giọng lồng tiếng</label>
+                        <label>Chọn chế độ giọng lồng tiếng (Đã tích hợp sẵn bộ giọng MS Neural trên Web)</label>
                         <select id="voiceMode" onchange="onVoiceModeChange()">
                             <option value="mimic_orig" selected>🎭 Nhại giọng gốc 100% (Khớp Formant & cảm xúc từng nhân vật)</option>
-                            <option value="multi">👥 Phân vai đa nhân vật tự động (Nam / Nữ riêng biệt)</option>
+                            <option value="multi">👥 Phân vai đa nhân vật tự động (Tách biệt Formant Nam / Nữ / Trẻ)</option>
                             <option value="single_auto">🤖 1 Giọng AI tự động theo video</option>
-                            <option value="fem_panda_fast">🐼 Giọng Nữ Panda Review (Nhanh, cuốn hút)</option>
-                            <option value="fem_panda_google">👩 Giọng Nữ Chị Google / Kể chuyện</option>
-                            <option value="fem_review_anime">✨ Giọng Nữ Review Anime / Hoạt hình</option>
-                            <option value="fem_hoaimy">🌸 Giọng Nữ Hoài Mỹ (Truyền cảm chuẩn)</option>
-                            <option value="fem_lannhi">🎀 Giọng Nữ Lan Nhi (Trẻ trung, tươi sáng)</option>
+                            <option value="fem_panda_fast">🐼 Giọng Nữ Panda Review (Nhanh, sắc nét, cuốn hút)</option>
+                            <option value="fem_panda_google">👩 Giọng Nữ Chị Google / Trợ lý AI</option>
+                            <option value="fem_review_anime">✨ Giọng Nữ Review Anime (Cao thanh, dễ thương)</option>
+                            <option value="fem_hoaimy">🌸 Giọng Nữ Hoài Mỹ (Truyền cảm tự nhiên)</option>
+                            <option value="fem_lannhi">🎀 Giọng Nữ Lan Nhi (Trẻ trung, trong trẻo)</option>
                             <option value="fem_thanhthao">🎙️ Giọng Nữ Thanh Thảo (Trầm ấm, sâu lắng)</option>
-                            <option value="male_review_anime">🔥 Giọng Nam Review Phim / Anime (Sôi nổi)</option>
-                            <option value="male_namminh">👔 Giọng Nam Minh (Trầm ấm, tự nhiên)</option>
-                            <option value="male_tranhung">🎬 Giọng Nam Trần Hưng (Trầm hùng, thuyết minh)</option>
-                            <option value="male_minhkhoi">⚡ Giọng Nam Minh Khôi (Trẻ trung, năng động)</option>
+                            <option value="male_review_anime">🔥 Giọng Nam Review Phim / Anime (Sôi nổi, dồn dập)</option>
+                            <option value="male_namminh">👔 Giọng Nam Minh (Trầm ấm, chuẩn mực)</option>
+                            <option value="male_tranhung">🎬 Giọng Nam Trần Hưng (Bass trầm hùng, điện ảnh)</option>
+                            <option value="male_minhkhoi">⚡ Giọng Nam Minh Khôi (Trẻ trung, sáng giọng)</option>
                             <option value="single_female">👩 Chỉ 1 Giọng Nữ chuẩn</option>
                             <option value="single_male">👨 Chỉ 1 Giọng Nam chuẩn</option>
+                            <optgroup label="🧬 Giọng mẫu riêng đã tạo" id="customVoicesOptGroup"></optgroup>
                         </select>
                     </div>
 
                     <div id="mimicOrigInfoBanner" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);font-size:11.5px;font-weight:600;">
-                        🎭 <b>Chế độ Nhại giọng gốc 100%:</b> AI tự trích xuất vân tay âm sắc (Formant & Spectral Envelope) của từng diễn viên gốc và biến đổi giọng lồng tiếng khớp 1:1 theo từng câu thoại.
+                        🎭 <b>Tích hợp sẵn trên Web & Colab:</b> Bộ phát giọng MS Neural (Hoài Mỹ / Nam Minh) & máy phân tích F0 hoạt động trực tiếp trên Web để nghe thử và tạo giọng mẫu ngay lập tức!
                     </div>
 
                     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-outline" id="previewVoiceBtn" style="flex:1;font-size:12px;" onclick="previewSelectedVoice()">🔊 Nghe thử</button>
                         <button type="button" class="btn btn-outline" style="flex:1;font-size:12px;" onclick="openCloneVoiceModal()">🧬 Tạo giọng mẫu riêng</button>
                     </div>
+                    <audio id="voicePreviewAudioEl" controls playsinline webkit-playsinline preload="auto" style="width:100%;height:36px;margin-top:8px;display:none;border-radius:10px;"></audio>
                     <div id="customVoiceTag" style="font-size:11.5px;font-weight:800;color:var(--primary);margin-top:5px;"></div>
 
                     <div class="slider-box">
@@ -1070,7 +1232,11 @@ updateAuthUI();
                             <span>🔊 Âm lượng giọng lồng tiếng (Tối đa 1000%)</span>
                             <span id="dubVolumeVal" style="color:var(--primary);">150%</span>
                         </div>
-                        <input type="range" id="dubVolume" min="0" max="1000" step="5" value="150" oninput="document.getElementById('dubVolumeVal').textContent = this.value + '%'">
+                        <div class="range-stepper-row">
+                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('dubVolume', -5, 'dubVolumeVal')">−</button>
+                            <input type="range" id="dubVolume" min="0" max="1000" step="5" value="150" oninput="document.getElementById('dubVolumeVal').textContent = this.value + '%'">
+                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('dubVolume', 5, 'dubVolumeVal')">+</button>
+                        </div>
                     </div>
 
                     <div class="slider-box">
@@ -1078,7 +1244,11 @@ updateAuthUI();
                             <span>🎵 Âm lượng nhạc nền gốc (Tối đa 1000%)</span>
                             <span id="origVolumeVal" style="color:var(--primary);">70%</span>
                         </div>
-                        <input type="range" id="origVolume" min="0" max="1000" step="5" value="70" oninput="document.getElementById('origVolumeVal').textContent = this.value + '%'">
+                        <div class="range-stepper-row">
+                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('origVolume', -5, 'origVolumeVal')">−</button>
+                            <input type="range" id="origVolume" min="0" max="1000" step="5" value="70" oninput="document.getElementById('origVolumeVal').textContent = this.value + '%'">
+                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('origVolume', 5, 'origVolumeVal')">+</button>
+                        </div>
                     </div>
 
                     <div class="switch-row">
@@ -1148,7 +1318,11 @@ updateAuthUI();
                             <span>🔠 Cỡ chữ phụ đề</span>
                             <span id="subScaleVal" style="color:var(--primary);">100%</span>
                         </div>
-                        <input type="range" id="subScale" min="70" max="160" step="5" value="100" oninput="document.getElementById('subScaleVal').textContent = this.value + '%'; markSubtitleNeedsReRender();">
+                        <div class="range-stepper-row">
+                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('subScale', -5, 'subScaleVal', true)">−</button>
+                            <input type="range" id="subScale" min="70" max="160" step="5" value="100" oninput="document.getElementById('subScaleVal').textContent = this.value + '%'; markSubtitleNeedsReRender();">
+                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('subScale', 5, 'subScaleVal', true)">+</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1218,12 +1392,39 @@ updateAuthUI();
             </section>
         </div>
 
-        <!-- TAB 3: CÀI ĐẶT -->
+        <!-- TAB 3: CÀI ĐẶT (ĐÃ GỘP PHẦN MENU LÊN ĐẦU) -->
         <div id="view-settings" class="tab-view">
+            <section class="card" id="accountSessionCard">
+                <div class="card-header" style="margin-bottom:10px;">
+                    <div class="card-title">👤 Tài Khoản & Quản Lý Phiên</div>
+                    <span style="font-size:11px;font-weight:800;color:var(--success);background:rgba(16,185,129,0.14);padding:3px 9px;border-radius:99px;">Đã lưu đăng nhập</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--bg-soft);border-radius:13px;border:1px solid var(--border-color);margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:11.5px;color:var(--text-muted);">Tài khoản đang đăng nhập</div>
+                        <div style="font-size:16px;font-weight:900;color:var(--primary);" id="menuUserDisplay">nguyendinhanh2009</div>
+                    </div>
+                    <button type="button" class="btn btn-danger-soft" style="padding:8px 12px;font-size:12px;" onclick="logoutLocalUser()">🚪 Đăng xuất</button>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" class="btn btn-outline" style="font-size:12px;" onclick="openWelcomeModal()">✨ Bảng chào mừng</button>
+                    <button type="button" class="btn btn-outline" style="font-size:12px;" onclick="openCloneVoiceModal()">🧬 Giọng mẫu riêng</button>
+                </div>
+            </section>
+
+            <section class="card" id="historySectionCard">
+                <div class="card-header">
+                    <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
+                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="menuHistoryCountBadge">0 video</span>
+                </div>
+                <div id="historyListContainer"></div>
+            </section>
+
             <section class="card">
                 <div class="card-header">
                     <div class="card-title">⚙️ Kết Nối Máy Chủ Colab & Cài Đặt AI</div>
-                    <div class="status-badge" onclick="checkServer(true)">
+                    <div class="status-badge" id="settingsServerBadge" onclick="checkServer(true)">
                         <span class="dot" id="settingsServerDot"></span>
                         <span id="settingsServerText">Kiểm tra</span>
                     </div>
@@ -1233,6 +1434,7 @@ updateAuthUI();
                     <label>🔗 Link máy chủ Google Colab (TryCloudflare URL)</label>
                     <div class="input-group">
                         <input type="text" id="apiUrl" placeholder="https://xxxx.trycloudflare.com">
+                        <button type="button" class="btn btn-outline" style="padding:10px 11px;" onclick="pasteColabUrlFromClipboard()">📋 Dán</button>
                         <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="saveAndCheckServer()">Kết nối</button>
                     </div>
                 </div>
@@ -1256,7 +1458,7 @@ updateAuthUI();
                     <div class="drive-bar-track"><div class="drive-bar-fill" id="driveBarFill"></div></div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
                         <span id="driveAppUsageText">Dữ liệu nđa tool: 0 MB</span>
-                        <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="cleanupColabStorage()">🧹 Dọn tệp tạm</button>
+                        <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupColabStorage()">🧹 Dọn sạch tệp video tạm</button>
                     </div>
                 </div>
             </section>
@@ -1274,14 +1476,25 @@ updateAuthUI();
                         <option value="groq_first">🔄 Ưu tiên Groq → Gemini</option>
                     </select>
                 </div>
-                <div class="field" style="margin-bottom:8px;">
+                <div class="field" style="margin-bottom:10px;">
                     <label>Gemini API Keys (mỗi key 1 dòng hoặc cách nhau dấu phẩy)</label>
-                    <textarea id="geminiKeysInput" rows="2" placeholder="AIzaSy..." oninput="saveAiKeys()"></textarea>
+                    <textarea id="geminiKeysInput" rows="2" placeholder="AQ..."></textarea>
+                    <div class="key-action-bar">
+                        <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="pasteKeyToTextarea('geminiKeysInput')">📋 Dán Key</button>
+                        <button type="button" class="btn btn-primary" style="padding:6px 11px;font-size:11.5px;" onclick="saveAiKeys(true)">💾 Lưu Key</button>
+                        <button type="button" class="btn btn-outline" id="testKeysBtn" style="padding:6px 11px;font-size:11.5px;" onclick="testAllApiKeys()">🧪 Kiểm tra API</button>
+                    </div>
                 </div>
                 <div class="field">
                     <label>Groq API Keys (mỗi key 1 dòng hoặc cách nhau dấu phẩy)</label>
-                    <textarea id="groqKeysInput" rows="2" placeholder="gsk_..." oninput="saveAiKeys()"></textarea>
+                    <textarea id="groqKeysInput" rows="2" placeholder="gsk_..."></textarea>
+                    <div class="key-action-bar">
+                        <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="pasteKeyToTextarea('groqKeysInput')">📋 Dán Key</button>
+                        <button type="button" class="btn btn-primary" style="padding:6px 11px;font-size:11.5px;" onclick="saveAiKeys(true)">💾 Lưu Key</button>
+                        <button type="button" class="btn btn-outline" style="padding:6px 11px;font-size:11.5px;" onclick="testAllApiKeys()">🧪 Kiểm tra API</button>
+                    </div>
                 </div>
+                <div class="key-status-result" id="apiKeyCheckResultBox"></div>
             </section>
 
             <section class="card">
@@ -1296,36 +1509,6 @@ updateAuthUI();
                     <label>🖼️ Đổi ảnh đại diện / Icon ứng dụng</label>
                     <input type="file" accept="image/*" onchange="handleAppIconUpload(event)">
                 </div>
-            </section>
-        </div>
-
-        <!-- TAB 4: MENU -->
-        <div id="view-menu" class="tab-view">
-            <section class="card">
-                <div class="card-header" style="margin-bottom:10px;">
-                    <div class="card-title">👤 Tài Khoản & Quản Lý Phiên</div>
-                    <span style="font-size:11px;font-weight:800;color:var(--success);background:rgba(16,185,129,0.14);padding:3px 9px;border-radius:99px;">Đã lưu đăng nhập</span>
-                </div>
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--bg-soft);border-radius:13px;border:1px solid var(--border-color);margin-bottom:10px;">
-                    <div>
-                        <div style="font-size:11.5px;color:var(--text-muted);">Tài khoản đang đăng nhập</div>
-                        <div style="font-size:16px;font-weight:900;color:var(--primary);" id="menuUserDisplay">nguyendinhanh2009</div>
-                    </div>
-                    <button type="button" class="btn btn-danger-soft" style="padding:8px 12px;font-size:12px;" onclick="logoutLocalUser()">🚪 Đăng xuất</button>
-                </div>
-
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                    <button type="button" class="btn btn-outline" style="font-size:12px;" onclick="openWelcomeModal()">✨ Bảng chào mừng</button>
-                    <button type="button" class="btn btn-outline" style="font-size:12px;" onclick="openCloneVoiceModal()">🧬 Giọng mẫu riêng</button>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-header">
-                    <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
-                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="menuHistoryCountBadge">0 video</span>
-                </div>
-                <div id="historyListContainer"></div>
             </section>
         </div>
     </main>
@@ -1361,25 +1544,16 @@ updateAuthUI();
                 </span>
                 <span class="liquid-nav-label">Cài đặt</span>
             </button>
-
-            <button type="button" class="liquid-nav-btn" data-tab="menu" onclick="switchTab('menu')">
-                <span class="liquid-nav-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
-                    </svg>
-                </span>
-                <span class="liquid-nav-label">Menu</span>
-            </button>
         </nav>
     </div>
 </div>
 
 <!-- BẢNG CHÀO MỪNG SAU KHI ĐĂNG NHẬP -->
-<div class="modal-backdrop" id="welcomeModal">
-    <div class="modal-card" style="max-width:450px;">
+<div class="modal-backdrop" id="welcomeModal" onclick="if (event.target === this) closeWelcomeModalNow();">
+    <div class="modal-card" style="max-width:450px;" onclick="event.stopPropagation();">
         <div class="modal-head" style="margin-bottom:8px;">
             <div class="modal-title">✨ Chào Mừng Trở Lại Studio</div>
-            <button type="button" class="modal-close" onclick="closeModal('welcomeModal')">✕</button>
+            <button type="button" class="modal-close" onclick="closeWelcomeModalNow(); closeModal('welcomeModal');" aria-label="Đóng bảng chào mừng">✕</button>
         </div>
 
         <div class="welcome-hero-banner">
@@ -1414,7 +1588,7 @@ updateAuthUI();
             </div>
         </div>
 
-        <button type="button" class="btn btn-primary" style="width:100%;padding:13px;font-size:14.5px;border-radius:12px;" onclick="closeModal('welcomeModal');">🚀 Vào Web Ngay</button>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:13px;font-size:14.5px;border-radius:12px;" onclick="closeWelcomeModalNow(); closeModal('welcomeModal');">🚀 Vào Web Ngay</button>
     </div>
 </div>
 
@@ -1425,7 +1599,7 @@ updateAuthUI();
             <div class="modal-title">🧬 Tạo Giọng Nhại Từ File Mẫu Riêng</div>
             <button type="button" class="modal-close" onclick="closeModal('cloneVoiceModal')">✕</button>
         </div>
-        <p style="font-size:12px;color:var(--text-muted);margin-top:0;">Tải lên đoạn audio/video giọng nói mẫu (5–20 giây), AI sẽ phân tích cao độ F0 & âm sắc để tạo hồ sơ giọng đọc riêng.</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:0;">Tải lên đoạn audio/video giọng nói mẫu (5–20 giây), hệ thống phân tích cao độ F0 & âm sắc ngay trên Web để tạo hồ sơ giọng đọc riêng.</p>
         <input type="text" id="customVoiceNameInput" placeholder="Đặt tên giọng (VD: Giọng Review Của Tôi)" style="margin-bottom:8px;">
         <input type="file" id="voiceSampleFileInput" accept="audio/*,video/*" style="margin-bottom:10px;">
         <button type="button" class="btn btn-primary" style="width:100%;" id="analyzeVoiceBtn" onclick="analyzeAndSaveCustomVoice()">🔬 Phân tích & Lưu Giọng Mẫu</button>
@@ -1435,7 +1609,7 @@ updateAuthUI();
 
 <div class="toast-banner" id="toastBanner"></div>
 
-<!-- KHỐI MÃ XỬ LÝ LÕI ĐỒNG BỘ VỚI SERVER COLAB & GIAO DIỆN HIỆN TẠI -->
+<!-- KHỐI MÃ XỬ LÝ LÕI ĐỒNG BỘ VỚI SERVER COLAB & BỘ GIỌNG TÍCH HỢP TRÊN WEB -->
 <script>
 const AI_KEYS_STORAGE = "nda_ai_keys_v3";
 const HISTORY_KEY = "nda_job_history_v3";
@@ -1470,6 +1644,11 @@ let currentEditingSegments = [];
 let cachedVideoBlob = null;
 let cachedFileName = "nda_tool_vietsub.mp4";
 let previewAudioObj = null;
+const voicePreviewBlobCache = new Map();
+
+let currentActiveTab = "home";
+const TAB_ORDER = ["home", "features", "settings"];
+let isDraggingLiquidNav = false;
 
 function showNoticeToast(msg, duration = 3400) {
     const el = document.getElementById("toastBanner");
@@ -1494,10 +1673,13 @@ function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
 }
-
-let currentActiveTab = "home";
-const TAB_ORDER = ["home", "features", "settings", "menu"];
-let isDraggingLiquidNav = false;
+function openWelcomeModal() {
+    openWelcomeModalNow();
+}
+function openCloneVoiceModal() {
+    renderSavedCustomVoices();
+    openModal("cloneVoiceModal");
+}
 
 function positionLiquidNavPill(tabKey, immediate = false) {
     const nav = document.getElementById("liquidGlassNav");
@@ -1507,8 +1689,6 @@ function positionLiquidNavPill(tabKey, immediate = false) {
     if (!btn) return;
     if (immediate) {
         pill.style.transition = "none";
-    } else {
-        pill.style.transition = "transform 0.42s cubic-bezier(0.32, 1.38, 0.58, 1), width 0.3s ease";
     }
     pill.style.width = `${btn.offsetWidth}px`;
     pill.style.transform = `translateX(${btn.offsetLeft}px)`;
@@ -1652,6 +1832,9 @@ function switchTab(tabKey) {
         updateAuthUI();
         return;
     }
+    if (tabKey === "menu") {
+        tabKey = "settings";
+    }
     currentActiveTab = tabKey;
 
     document.querySelectorAll(".tab-view").forEach(v => {
@@ -1671,58 +1854,185 @@ function switchTab(tabKey) {
         }, 60);
     } else if (tabKey === "settings") {
         checkServer(false);
-    } else if (tabKey === "menu" || tabKey === "home") {
+        renderHistoryModal();
+        syncJobsFromColab(false);
+    } else if (tabKey === "home") {
         renderHistoryModal();
         syncJobsFromColab(false);
     }
 }
 
+function openHistoryInSettings() {
+    switchTab("settings");
+    setTimeout(() => {
+        const histCard = document.getElementById("historySectionCard");
+        if (histCard) histCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+}
+
 function scrollToMyVideosOnHome() {
-    syncJobsFromColab(false);
-    const sec = document.getElementById("homeMyVideosSection");
-    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    openHistoryInSettings();
 }
 
-function openCloneVoiceModal() {
-    renderSavedCustomVoices();
-    openModal("cloneVoiceModal");
+function adjustRangeSlider(inputId, delta, displayId, triggerSubReRender = false) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const minV = Number(inp.min || 0);
+    const maxV = Number(inp.max || 1000);
+    const curV = Number(inp.value || 0);
+    const nextV = Math.max(minV, Math.min(maxV, curV + delta));
+    inp.value = String(nextV);
+    const disp = document.getElementById(displayId);
+    if (disp) disp.textContent = `${nextV}%`;
+    if (triggerSubReRender) markSubtitleNeedsReRender();
 }
 
-function openWelcomeModal() {
-    const curUser = getCurrentAuthUser();
-    if (!curUser) return;
-    const userEl = document.getElementById("welcomeUserDisplay");
-    if (userEl) userEl.textContent = curUser;
-    openModal("welcomeModal");
-}
-
-function copyAuthorTelegram() {
-    const handle = "@nguyendinhanh2k9";
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(handle).then(() => {
-            showNoticeToast("✅ Đã sao chép Telegram: @nguyendinhanh2k9");
-        }).catch(() => {
-            fallbackCopyText(handle);
-        });
-    } else {
-        fallbackCopyText(handle);
-    }
-}
-
-function fallbackCopyText(text) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.left = "-9999px";
-    document.body.appendChild(ta);
-    ta.select();
+async function pasteColabUrlFromClipboard() {
     try {
-        document.execCommand("copy");
-        showNoticeToast("✅ Đã sao chép: " + text);
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+            const inp = document.getElementById("apiUrl");
+            if (inp) inp.value = text.trim();
+            showNoticeToast("📋 Đã dán link Colab! Đang kết nối...");
+            saveAndCheckServer();
+        } else {
+            showNoticeToast("⚠️ Bộ nhớ tạm đang trống!");
+        }
     } catch (e) {
-        showNoticeToast("Telegram tác giả: @nguyendinhanh2k9");
+        showNoticeToast("⚠️ Trình duyệt chặn đọc Clipboard, hãy nhấn giữ ô nhập và chọn Dán.");
     }
-    document.body.removeChild(ta);
+}
+
+async function pasteKeyToTextarea(textareaId) {
+    try {
+        const text = await navigator.clipboard.readText();
+        const cleaned = String(text || "").trim();
+        if (!cleaned) return showNoticeToast("⚠️ Bộ nhớ tạm đang trống!");
+        const ta = document.getElementById(textareaId);
+        if (!ta) return;
+        const cur = ta.value.trim();
+        ta.value = cur ? `${cur}\n${cleaned}` : cleaned;
+        saveAiKeys(true);
+    } catch (e) {
+        showNoticeToast("⚠️ Trình duyệt chặn đọc Clipboard, hãy nhấn giữ ô nhập và chọn Dán.");
+    }
+}
+
+async function testAllApiKeys() {
+    const geminiCsv = getParsedApiKeysCsv(document.getElementById("geminiKeysInput")?.value);
+    const groqCsv = getParsedApiKeysCsv(document.getElementById("groqKeysInput")?.value);
+    const box = document.getElementById("apiKeyCheckResultBox");
+    const btn = document.getElementById("testKeysBtn");
+
+    if (!geminiCsv && !groqCsv) {
+        showNoticeToast("⚠️ Vui lòng nhập ít nhất 1 Gemini hoặc Groq API Key trước!");
+        return;
+    }
+
+    saveAiKeys(false);
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang kiểm tra...";
+    }
+    if (box) {
+        box.style.display = "block";
+        box.innerHTML = "⏳ Đang kiểm tra kết nối từng API Key...";
+    }
+
+    try {
+        const url = getCleanApiUrl();
+        let summaryLines = [];
+
+        if (url) {
+            const res = await fetch(`${url}/api/test_keys`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ gemini_keys_csv: geminiCsv, groq_keys_csv: groqCsv })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                (data.results?.gemini || []).forEach(k => {
+                    summaryLines.push(`${k.ok ? "✅" : "❌"} Gemini #${k.index} (${escapeHtml(k.masked)}): <b>${escapeHtml(k.detail)}</b>`);
+                });
+                (data.results?.groq || []).forEach(k => {
+                    summaryLines.push(`${k.ok ? "✅" : "❌"} Groq #${k.index} (${escapeHtml(k.masked)}): <b>${escapeHtml(k.detail)}</b>`);
+                });
+                if (box) box.innerHTML = summaryLines.join("<br>");
+                showNoticeToast(`🧪 Hoàn tất kiểm tra: ${data.ok_count}/${data.total_count} key hoạt động!`);
+                return;
+            }
+        }
+
+        const gList = geminiCsv ? geminiCsv.split(",") : [];
+        for (let i = 0; i < gList.length; i++) {
+            const k = gList[i];
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
+                summaryLines.push(`${r.ok ? "✅" : "❌"} Gemini #${i + 1} (${escapeHtml(k.slice(0, 6) + "..." + k.slice(-4))}): <b>${r.ok ? "Hoạt động tốt" : "Key lỗi / hết hạn"}</b>`);
+            } catch (err) {
+                summaryLines.push(`❌ Gemini #${i + 1}: Lỗi mạng`);
+            }
+        }
+        const qList = groqCsv ? groqCsv.split(",") : [];
+        for (let i = 0; i < qList.length; i++) {
+            const k = qList[i];
+            try {
+                const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${k}` } });
+                summaryLines.push(`${r.ok ? "✅" : "❌"} Groq #${i + 1} (${escapeHtml(k.slice(0, 6) + "..." + k.slice(-4))}): <b>${r.ok ? "Hoạt động tốt" : "Key lỗi / hết hạn"}</b>`);
+            } catch (err) {
+                summaryLines.push(`❌ Groq #${i + 1}: Lỗi mạng`);
+            }
+        }
+        if (box) box.innerHTML = summaryLines.join("<br>");
+        showNoticeToast("✅ Đã kiểm tra xong danh sách API Key!");
+    } catch (e) {
+        if (box) box.innerHTML = `❌ Lỗi kiểm tra API: ${escapeHtml(e.message)}`;
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🧪 Kiểm tra API";
+        }
+    }
+}
+
+function toggleDarkMode(isDark) {
+    document.body.classList.toggle("dark-theme", Boolean(isDark));
+    safeStorageSet(DARK_MODE_KEY, isDark ? "1" : "0", 365);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute("content", isDark ? "#0b0f19" : "#eef2f8");
+    }
+}
+
+function applySavedAppIcon() {
+    const saved = safeStorageGet(APP_ICON_KEY);
+    if (!saved) return;
+    ["headerAppIcon", "gateAppIcon"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = `<img src="${saved}" alt="App Icon">`;
+    });
+}
+
+function handleAppIconUpload(evt) {
+    const file = evt.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, 128, 128);
+            const dataUrl = canvas.toDataURL("image/png");
+            safeStorageSet(APP_ICON_KEY, dataUrl, 365);
+            applySavedAppIcon();
+            showNoticeToast("✅ Đã cập nhật ảnh đại diện ứng dụng!");
+        };
+        img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
 }
 
 function saveAndCheckServer() {
@@ -1731,10 +2041,11 @@ function saveAndCheckServer() {
         return;
     }
     const raw = (document.getElementById("apiUrl")?.value || "").trim().replace(/\/+$/, "");
-    if (!raw || !raw.startsWith("http")) {
-        showNoticeToast("⚠️ Vui lòng dán link TryCloudflare hợp lệ (https://...)");
+    if (!raw) {
+        showNoticeToast("⚠️ Vui lòng dán link TryCloudflare của Colab vào!");
         return;
     }
+    document.getElementById("apiUrl").value = raw;
     safeStorageSet(TOKEN_KEY, raw, 365);
     checkServer(true);
 }
@@ -1742,16 +2053,19 @@ function saveAndCheckServer() {
 async function checkServer(manual = false) {
     if (!isUserAuthenticated()) return false;
     const url = getCleanApiUrl();
+    const badgeHome = document.querySelector("#view-home .status-badge");
+    const badgeSet = document.getElementById("settingsServerBadge");
     const dot = document.getElementById("serverDot");
     const txt = document.getElementById("serverStatusText");
     const dotSet = document.getElementById("settingsServerDot");
     const txtSet = document.getElementById("settingsServerText");
 
     if (!url) {
-        if (dot) dot.classList.remove("connected");
+        if (dot) dot.className = "dot";
         if (txt) txt.textContent = "Chưa kết nối";
-        if (dotSet) dotSet.classList.remove("connected");
+        if (dotSet) dotSet.className = "dot";
         if (txtSet) txtSet.textContent = "Chưa nhập link";
+        if (badgeSet) badgeSet.classList.remove("gpu-ok", "cpu-warn");
         return false;
     }
 
@@ -1765,16 +2079,38 @@ async function checkServer(manual = false) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        if (dot) dot.classList.add("connected");
-        if (txt) txt.textContent = "Colab Online";
-        if (dotSet) dotSet.classList.add("connected");
-        if (txtSet) txtSet.textContent = data.gpu ? `Online • ${data.gpu}` : "Colab Online";
+        const gpuStr = String(data.gpu || "");
+        const isGpu = data.has_cuda === true || (gpuStr && !gpuStr.toLowerCase().includes("cpu"));
+
+        if (dot) {
+            dot.className = isGpu ? "dot connected" : "dot cpu-warn";
+        }
+        if (txt) {
+            txt.textContent = isGpu ? "Colab GPU (Xanh)" : "Colab CPU (Vàng)";
+        }
+        if (dotSet) {
+            dotSet.className = isGpu ? "dot connected" : "dot cpu-warn";
+        }
+        if (txtSet) {
+            txtSet.textContent = gpuStr || (isGpu ? "GPU Online" : "CPU Mode");
+        }
+        if (badgeSet) {
+            badgeSet.classList.toggle("gpu-ok", isGpu);
+            badgeSet.classList.toggle("cpu-warn", !isGpu);
+        }
+        if (badgeHome) {
+            badgeHome.style.background = isGpu ? "rgba(16, 185, 129, 0.24)" : "rgba(245, 158, 11, 0.26)";
+            badgeHome.style.borderColor = isGpu ? "rgba(52, 211, 153, 0.65)" : "rgba(251, 191, 36, 0.7)";
+            badgeHome.style.color = isGpu ? "#6ee7b7" : "#fde047";
+        }
 
         if (data.ai_models) renderAiModelsList(data.ai_models);
         if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
         syncJobsFromColab(false);
 
-        if (manual) showNoticeToast("✅ Đã kết nối máy chủ Google Colab thành công!");
+        if (manual) {
+            showNoticeToast(isGpu ? `✅ Đã kết nối GPU thành công (${gpuStr})!` : "⚠️ Đã kết nối Colab nhưng đang chạy CPU (màu vàng) — nên bật GPU T4 trên Colab!");
+        }
 
         clearInterval(aiModelPollerTimer);
         if (data.ai_models && data.ai_models.is_loading) {
@@ -1782,10 +2118,16 @@ async function checkServer(manual = false) {
         }
         return true;
     } catch (e) {
-        if (dot) dot.classList.remove("connected");
+        if (dot) dot.className = "dot";
         if (txt) txt.textContent = "Mất kết nối";
-        if (dotSet) dotSet.classList.remove("connected");
+        if (dotSet) dotSet.className = "dot";
         if (txtSet) txtSet.textContent = "Không phản hồi";
+        if (badgeSet) badgeSet.classList.remove("gpu-ok", "cpu-warn");
+        if (badgeHome) {
+            badgeHome.style.background = "rgba(255,255,255,0.14)";
+            badgeHome.style.borderColor = "rgba(255,255,255,0.22)";
+            badgeHome.style.color = "#fff";
+        }
         if (manual) showNoticeToast("❌ Không kết nối được tới Colab! Hãy kiểm tra lại link TryCloudflare.");
         return false;
     }
@@ -1797,110 +2139,126 @@ async function pollAiModelsOnly() {
     try {
         const res = await fetch(`${url}/api/ai_models?_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
-        const payload = await res.json();
-        renderAiModelsList(payload);
-        if (!payload.is_loading) {
+        const aiData = await res.json();
+        renderAiModelsList(aiData);
+        if (!aiData.is_loading) {
             clearInterval(aiModelPollerTimer);
         }
     } catch (e) {}
 }
 
 function renderAiModelsList(aiData) {
-    const pct = Number(aiData.overall_percent || 0);
-    const readyCnt = Number(aiData.ready_count || 0);
-    const totalCnt = Number(aiData.total_count || 5);
-
+    if (!aiData) return;
     const pctEl = document.getElementById("aiMonitorOverallPct");
     const fillEl = document.getElementById("aiMonitorFill");
     const actEl = document.getElementById("aiMonitorAction");
     const pkgEl = document.getElementById("aiPackagesList");
     const listEl = document.getElementById("aiModelsList");
 
-    if (pctEl) pctEl.textContent = `${pct}% (${readyCnt}/${totalCnt})`;
+    const pct = Number(aiData.overall_percent || 0);
+    if (pctEl) pctEl.textContent = `${pct}% (${aiData.ready_count || 0}/${aiData.total_count || 5})`;
     if (fillEl) fillEl.style.width = `${pct}%`;
     if (actEl) actEl.textContent = aiData.current_action || "Sẵn sàng xử lý";
 
-    if (pkgEl) {
-        const pkgs = Array.isArray(aiData.packages) ? aiData.packages : [];
-        pkgEl.innerHTML = pkgs.map(p => {
-            const st = p.status || "pending";
-            const cls = st === "ready" ? "ok" : (st === "installing" ? "busy" : "");
-            const ic = st === "ready" ? "✓" : (st === "installing" ? "⏳" : "•");
-            return `<span class="pkg-mini-pill ${cls}" title="${escapeAttr(p.detail || "")}">${ic} ${escapeHtml(p.name || "")}</span>`;
+    if (pkgEl && Array.isArray(aiData.packages)) {
+        pkgEl.innerHTML = aiData.packages.map(p => {
+            const ok = p.status === "ready";
+            return `<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:${ok ? "rgba(16,185,129,0.14)" : "var(--bg-card)"};color:${ok ? "var(--success)" : "var(--text-muted)"};border:1px solid var(--border-color);font-weight:700;">${ok ? "✓" : "⏳"} ${escapeHtml(p.name)}</span>`;
         }).join("");
     }
 
-    if (!listEl) return;
-    const models = Array.isArray(aiData.models) ? aiData.models : [];
-    listEl.innerHTML = models.map(m => {
-        const st = m.status || "pending";
-        const mPct = Math.max(0, Math.min(100, Number(m.percent || 0)));
-        const badgeCls = st === "ready" ? "ready" : (st === "error" ? "error" : ((st === "loading" || st === "downloading") ? "loading" : "pending"));
-        const badgeTxt = st === "ready" ? `✓ ${m.size || "100%"}` : `${mPct}%`;
-        return `
-            <div class="ai-model-row">
-                <div class="ai-model-top">
-                    <div style="min-width:0;flex:1;">
-                        <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name || "")}</div>
-                        <div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(m.device || "")} • ${escapeHtml(m.source || "")}</div>
+    if (listEl && Array.isArray(aiData.models)) {
+        listEl.innerHTML = aiData.models.map(m => {
+            const st = m.status || "pending";
+            const badgeCls = st === "ready" ? "ready" : (st === "error" ? "error" : ((st === "loading" || st === "downloading") ? "loading" : "pending"));
+            const badgeTxt = st === "ready" ? "✓ Sẵn sàng" : (st === "error" ? "Lỗi" : `${m.percent || 0}%`);
+            return `
+                <div class="ai-model-row">
+                    <div class="ai-model-top">
+                        <div>
+                            <div style="font-weight:800;">${escapeHtml(m.name)} <span style="font-size:10px;color:var(--text-muted);font-weight:600;">(${escapeHtml(m.size || "")})</span></div>
+                            <div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(m.detail || m.role || "")}</div>
+                        </div>
+                        <span class="ai-model-badge ${badgeCls}">${badgeTxt}</span>
                     </div>
-                    <span class="ai-model-badge ${badgeCls}">${escapeHtml(badgeTxt)}</span>
                 </div>
-                <div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(m.detail || m.role || "")}</div>
-                <div class="ai-model-bar"><div class="ai-model-bar-fill" style="width:${mPct}%;"></div></div>
-            </div>
-        `;
-    }).join("");
+            `;
+        }).join("");
+    }
 }
 
 function updateDriveStorageUI(st) {
-    const txtEl = document.getElementById("driveStorageText");
-    const fillEl = document.getElementById("driveBarFill");
-    const appEl = document.getElementById("driveAppUsageText");
     if (!st) return;
-    if (txtEl) txtEl.textContent = `${st.used_gb} / ${st.total_gb} GB (${st.percent}%)`;
-    if (fillEl) {
-        fillEl.style.width = `${Math.min(100, st.percent || 0)}%`;
-        fillEl.classList.toggle("warn", Number(st.percent || 0) >= 82);
+    const txt = document.getElementById("driveStorageText");
+    const bar = document.getElementById("driveBarFill");
+    const appTxt = document.getElementById("driveAppUsageText");
+    if (txt) txt.textContent = `${st.used_gb} GB / ${st.total_gb} GB (${st.percent}%)`;
+    if (bar) {
+        bar.style.width = `${Math.min(100, Number(st.percent || 0))}%`;
+        bar.classList.toggle("warn", Number(st.percent || 0) >= 85);
     }
-    if (appEl) appEl.textContent = `Dữ liệu nđa tool: ${st.app_mb || 0} MB`;
+    if (appTxt) appTxt.textContent = `Dữ liệu nđa tool: ${st.app_mb} MB • Trống: ${st.free_gb} GB`;
 }
 
 async function cleanupColabStorage() {
     const url = getCleanApiUrl();
     if (!url) return showNoticeToast("⚠️ Vui lòng kết nối máy chủ Colab trước!");
+    const btn = document.getElementById("cleanupStorageBtn");
     try {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "⏳ Đang dọn dữ liệu...";
+        }
         const res = await fetch(`${url}/api/drive/cleanup`, { method: "POST" });
         const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi dọn tệp tạm");
+
+        safeStorageRemove(HISTORY_KEY);
+        jobHistory = [];
+        cachedVideoBlob = null;
+        currentEditingSegments = [];
+        focusedJobId = null;
+        const sec4 = document.getElementById("section4Card");
+        if (sec4) sec4.style.display = "none";
+        renderHistoryModal();
+
         if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-        showNoticeToast(`🧹 Đã dọn sạch ${data.freed_mb || 0} MB tệp tạm trên Colab!`);
+        showNoticeToast(`🧹 Đã xóa sạch ${data.deleted_jobs || 0} thư mục video tạm (${data.freed_mb || 0} MB) và giữ nguyên toàn bộ mô hình AI!`);
     } catch (e) {
-        showNoticeToast("❌ Không thể dọn bộ nhớ Colab lúc này.");
+        showNoticeToast("❌ Không thể dọn bộ nhớ Colab: " + e.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🧹 Dọn sạch tệp video tạm";
+        }
     }
 }
 
-function saveAiKeys() {
+function saveAiKeys(showToast = false) {
     const payload = {
         provider: document.getElementById("aiProviderSelect")?.value || "auto",
         gemini: document.getElementById("geminiKeysInput")?.value || "",
         groq: document.getElementById("groqKeysInput")?.value || ""
     };
     safeStorageSet(AI_KEYS_STORAGE, JSON.stringify(payload), 365);
+    if (showToast) {
+        showNoticeToast("💾 Đã lưu API Key vào bộ nhớ trình duyệt!");
+    }
 }
 
 function loadAiKeys() {
     try {
         const raw = safeStorageGet(AI_KEYS_STORAGE);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.provider && document.getElementById("aiProviderSelect")) {
-            document.getElementById("aiProviderSelect").value = parsed.provider;
+        const data = JSON.parse(raw);
+        if (data.provider && document.getElementById("aiProviderSelect")) {
+            document.getElementById("aiProviderSelect").value = data.provider;
         }
-        if (parsed.gemini !== undefined && document.getElementById("geminiKeysInput")) {
-            document.getElementById("geminiKeysInput").value = parsed.gemini;
+        if (data.gemini && document.getElementById("geminiKeysInput")) {
+            document.getElementById("geminiKeysInput").value = data.gemini;
         }
-        if (parsed.groq !== undefined && document.getElementById("groqKeysInput")) {
-            document.getElementById("groqKeysInput").value = parsed.groq;
+        if (data.groq && document.getElementById("groqKeysInput")) {
+            document.getElementById("groqKeysInput").value = data.groq;
         }
     } catch (e) {}
 }
@@ -1908,71 +2266,32 @@ function loadAiKeys() {
 function getParsedApiKeysCsv(rawText) {
     return String(rawText || "")
         .split(/[\n,;]+/)
-        .map(k => k.trim())
+        .map(x => x.trim())
         .filter(Boolean)
         .join(",");
 }
 
-function toggleDarkMode(isDark) {
-    document.body.classList.toggle("dark-theme", Boolean(isDark));
-    safeStorageSet(DARK_MODE_KEY, isDark ? "1" : "0", 365);
-}
-
-function applySavedAppIcon() {
-    const dataUrl = safeStorageGet(APP_ICON_KEY);
-    if (!dataUrl) return;
-    ["gateAppIcon", "headerAppIcon"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = `<img src="${dataUrl}" alt="App Icon">`;
-    });
-}
-
-function handleAppIconUpload(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-            const c = document.createElement("canvas");
-            c.width = 128;
-            c.height = 128;
-            const ctx = c.getContext("2d");
-            ctx.drawImage(img, 0, 0, 128, 128);
-            const compressed = c.toDataURL("image/jpeg", 0.85);
-            safeStorageSet(APP_ICON_KEY, compressed, 365);
-            applySavedAppIcon();
-            showNoticeToast("✅ Đã cập nhật biểu tượng ứng dụng!");
-        };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-
-function handleVideoSelected(event) {
-    const file = event.target.files?.[0];
+function handleVideoSelected(evt) {
+    const file = evt.target?.files?.[0];
     if (!file) return;
     selectedFile = file;
     logoBoxes = [];
-    updateLogoBoxCounter();
+    updateLogoBoxCount();
 
     const vid = document.getElementById("previewVideo");
     const stage = document.getElementById("videoStage");
-    const metaBadge = document.getElementById("videoMetaBadge");
+    const badge = document.getElementById("videoMetaBadge");
 
-    const objUrl = URL.createObjectURL(file);
-    vid.src = objUrl;
-    stage.style.display = "flex";
-
-    const mb = (file.size / (1024 * 1024)).toFixed(1);
-    if (metaBadge) metaBadge.textContent = `${file.name} (${mb} MB)`;
-
-    vid.onloadedmetadata = () => {
-        setTimeout(() => {
+    if (vid) {
+        vid.src = URL.createObjectURL(file);
+        vid.onloadedmetadata = () => {
+            const mb = (file.size / (1024 * 1024)).toFixed(1);
+            if (badge) badge.textContent = `${vid.videoWidth}x${vid.videoHeight} • ${mb} MB`;
             resizeOverlayCanvas();
             redrawLogoBoxes();
-        }, 80);
-    };
+        };
+    }
+    if (stage) stage.style.display = "flex";
 }
 
 function resizeOverlayCanvas() {
@@ -1981,26 +2300,9 @@ function resizeOverlayCanvas() {
     if (!vid || !cvs) return;
     const rect = vid.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-        cvs.width = rect.width;
-        cvs.height = rect.height;
+        cvs.width = Math.round(rect.width);
+        cvs.height = Math.round(rect.height);
     }
-}
-
-function updateLogoBoxCounter() {
-    const el = document.getElementById("logoBoxCount");
-    if (el) el.textContent = String(logoBoxes.length);
-}
-
-function undoLastLogoBox() {
-    logoBoxes.pop();
-    updateLogoBoxCounter();
-    redrawLogoBoxes();
-}
-
-function clearAllLogoBoxes() {
-    logoBoxes = [];
-    updateLogoBoxCounter();
-    redrawLogoBoxes();
 }
 
 function redrawLogoBoxes() {
@@ -2009,23 +2311,21 @@ function redrawLogoBoxes() {
     const ctx = cvs.getContext("2d");
     ctx.clearRect(0, 0, cvs.width, cvs.height);
 
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ef4444";
+    ctx.fillStyle = "rgba(239, 68, 68, 0.24)";
+
     logoBoxes.forEach((b, i) => {
-        const rx = b.x * cvs.width;
-        const ry = b.y * cvs.height;
-        const rw = b.w * cvs.width;
-        const rh = b.h * cvs.height;
-
-        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
-        ctx.fillRect(rx, ry, rw, rh);
-        ctx.strokeStyle = "#ef4444";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(rx, ry, rw, rh);
-
+        const x = b.x * cvs.width;
+        const y = b.y * cvs.height;
+        const w = b.w * cvs.width;
+        const h = b.h * cvs.height;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
         ctx.fillStyle = "#ef4444";
-        ctx.fillRect(rx, Math.max(0, ry - 18), 54, 18);
-        ctx.fillStyle = "#ffffff";
         ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`Logo #${i + 1}`, rx + 5, Math.max(13, ry - 5));
+        ctx.fillText(`Logo #${i + 1}`, x + 4, Math.max(13, y + 13));
+        ctx.fillStyle = "rgba(239, 68, 68, 0.24)";
     });
 
     if (isDrawingBox) {
@@ -2033,14 +2333,28 @@ function redrawLogoBoxes() {
         const y = Math.min(drawStartY, drawCurY);
         const w = Math.abs(drawCurX - drawStartX);
         const h = Math.abs(drawCurY - drawStartY);
+        ctx.strokeStyle = "#3b82f6";
         ctx.fillStyle = "rgba(59, 130, 246, 0.25)";
         ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = "#3b82f6";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 3]);
         ctx.strokeRect(x, y, w, h);
-        ctx.setLineDash([]);
     }
+}
+
+function updateLogoBoxCount() {
+    const el = document.getElementById("logoBoxCount");
+    if (el) el.textContent = String(logoBoxes.length);
+}
+
+function undoLastLogoBox() {
+    logoBoxes.pop();
+    updateLogoBoxCount();
+    redrawLogoBoxes();
+}
+
+function clearAllLogoBoxes() {
+    logoBoxes = [];
+    updateLogoBoxCount();
+    redrawLogoBoxes();
 }
 
 function initLogoCanvasEvents() {
@@ -2052,8 +2366,8 @@ function initLogoCanvasEvents() {
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         return {
-            x: Math.max(0, Math.min(cvs.width, clientX - rect.left)),
-            y: Math.max(0, Math.min(cvs.height, clientY - rect.top))
+            x: Math.max(0, Math.min(cvs.width, (clientX - rect.left) * (cvs.width / Math.max(1, rect.width)))),
+            y: Math.max(0, Math.min(cvs.height, (clientY - rect.top) * (cvs.height / Math.max(1, rect.height))))
         };
     };
 
@@ -2064,6 +2378,7 @@ function initLogoCanvasEvents() {
         isDrawingBox = true;
         drawStartX = drawCurX = p.x;
         drawStartY = drawCurY = p.y;
+        redrawLogoBoxes();
     };
 
     const moveDraw = (e) => {
@@ -2082,15 +2397,14 @@ function initLogoCanvasEvents() {
         const y = Math.min(drawStartY, drawCurY);
         const w = Math.abs(drawCurX - drawStartX);
         const h = Math.abs(drawCurY - drawStartY);
-
-        if (w >= 12 && h >= 10 && cvs.width > 0 && cvs.height > 0) {
+        if (w > 8 && h > 8 && cvs.width > 0 && cvs.height > 0) {
             logoBoxes.push({
                 x: Number((x / cvs.width).toFixed(4)),
                 y: Number((y / cvs.height).toFixed(4)),
                 w: Number((w / cvs.width).toFixed(4)),
                 h: Number((h / cvs.height).toFixed(4))
             });
-            updateLogoBoxCounter();
+            updateLogoBoxCount();
         }
         redrawLogoBoxes();
     };
@@ -2098,10 +2412,17 @@ function initLogoCanvasEvents() {
     cvs.addEventListener("mousedown", startDraw);
     cvs.addEventListener("mousemove", moveDraw);
     window.addEventListener("mouseup", endDraw);
-
     cvs.addEventListener("touchstart", startDraw, { passive: false });
     cvs.addEventListener("touchmove", moveDraw, { passive: false });
-    window.addEventListener("touchend", endDraw);
+    cvs.addEventListener("touchend", endDraw);
+}
+
+function selectSubStyle(styleKey) {
+    selectedSubStyle = styleKey;
+    document.querySelectorAll(".sub-style-card").forEach(el => {
+        el.classList.toggle("active", el.dataset.style === styleKey);
+    });
+    markSubtitleNeedsReRender();
 }
 
 function onVoiceModeChange() {
@@ -2110,62 +2431,403 @@ function onVoiceModeChange() {
     if (banner) {
         banner.style.display = mode === "mimic_orig" ? "block" : "none";
     }
-    if (mode !== "custom") {
-        selectedCustomVoice = null;
-        const tag = document.getElementById("customVoiceTag");
-        if (tag) tag.textContent = "";
+    const tag = document.getElementById("customVoiceTag");
+    if (mode.startsWith("custom_idx_")) {
+        const idx = Number(mode.replace("custom_idx_", ""));
+        const list = getSavedCustomVoices();
+        if (list[idx]) {
+            selectedCustomVoice = list[idx];
+            if (tag) tag.textContent = `🧬 Đang chọn giọng mẫu: ${list[idx].name} (${list[idx].orig_f0}Hz) — Sẽ dùng giọng này để lồng tiếng`;
+            return;
+        }
     }
+    selectedCustomVoice = null;
+    if (tag) tag.textContent = "";
+}
+
+// ==============================================================================
+// BỘ TỔNG HỢP GIỌNG MS NEURAL & PHÂN TÍCH CAO ĐỘ F0 TÍCH HỢP TRỰC TIẾP TRÊN WEB
+// ==============================================================================
+let _sharedAudioCtx = null;
+let _cachedSystemVoices = [];
+
+function _refreshBrowserVoices() {
+    if (!("speechSynthesis" in window)) return [];
+    const list = window.speechSynthesis.getVoices() || [];
+    if (list.length > 0) _cachedSystemVoices = list;
+    return _cachedSystemVoices;
+}
+
+if ("speechSynthesis" in window) {
+    _refreshBrowserVoices();
+    window.speechSynthesis.onvoiceschanged = _refreshBrowserVoices;
+}
+
+function unlockMobileAudioPlayback() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+            if (!_sharedAudioCtx) _sharedAudioCtx = new AudioCtx();
+            if (_sharedAudioCtx.state === "suspended") {
+                _sharedAudioCtx.resume().catch(() => {});
+            }
+            const osc = _sharedAudioCtx.createOscillator();
+            const gain = _sharedAudioCtx.createGain();
+            gain.gain.value = 0.0001;
+            osc.connect(gain);
+            gain.connect(_sharedAudioCtx.destination);
+            osc.start(0);
+            osc.stop(0.02);
+        }
+    } catch (e) {}
+}
+
+function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+function _pickBestMsNeuralVoice(tgtLang, isMale) {
+    const voices = _refreshBrowserVoices();
+    const langMap = { "vi": "vi", "en": "en", "zh-cn": "zh", "ja": "ja", "ko": "ko" };
+    const prefix = langMap[tgtLang] || "vi";
+    const matching = voices.filter(v => (v.lang || "").toLowerCase().startsWith(prefix));
+    if (!matching.length) return null;
+
+    const msMaleRx = /namminh|nam minh|guy|yunxi|keita|injoon|minh|an\b|nam/i;
+    const msFemaleRx = /hoaimy|hoài mỹ|hoai my|jenny|aria|xiaoxiao|nanami|sunhi|linh|lan|thao|mai|nữ|nu/i;
+
+    const targetRx = isMale ? msMaleRx : msFemaleRx;
+    const oppositeRx = isMale ? msFemaleRx : msMaleRx;
+
+    // Ưu tiên giọng đúng giới tính & tên Neural/MS/Google/Apple
+    let v = matching.find(x => targetRx.test(x.name));
+    if (v) return v;
+
+    // Nếu máy chỉ có 1 giọng tiếng Việt/ngôn ngữ đó, tránh chọn nhầm giọng rõ ràng ngược giới tính nếu có giọng khác
+    const nonOpposite = matching.filter(x => !oppositeRx.test(x.name));
+    if (nonOpposite.length > 0) {
+        return nonOpposite[0];
+    }
+    return matching[0];
+}
+
+function _speakUtterancePromise(text, tgtLang, isMale, rate, pitch) {
+    return new Promise((resolve) => {
+        const utter = new SpeechSynthesisUtterance(text);
+        const bcpMap = { "vi": "vi-VN", "en": "en-US", "zh-cn": "zh-CN", "ja": "ja-JP", "ko": "ko-KR" };
+        utter.lang = bcpMap[tgtLang] || "vi-VN";
+        const chosen = _pickBestMsNeuralVoice(tgtLang, isMale);
+        if (chosen) {
+            utter.voice = chosen;
+            // Nếu hệ thống chỉ có 1 giọng duy nhất (ví dụ 1 giọng nữ), đẩy pitch lệch rõ ràng hơn để phân biệt Nam/Nữ
+            const nameLower = (chosen.name || "").toLowerCase();
+            const isMaleVoice = /namminh|nam minh|guy|yunxi|keita|injoon|male/i.test(nameLower);
+            if (isMale && !isMaleVoice) {
+                pitch = Math.min(pitch, 0.72);
+                rate = rate * 0.95;
+            } else if (!isMale && isMaleVoice) {
+                pitch = Math.max(pitch, 1.24);
+                rate = rate * 1.06;
+            }
+        }
+        utter.rate = Math.max(0.68, Math.min(1.55, rate));
+        utter.pitch = Math.max(0.55, Math.min(1.48, pitch));
+        utter.volume = 1.0;
+        utter.onend = () => resolve(chosen ? chosen.name : "MS Neural Web");
+        utter.onerror = () => resolve("");
+        window.speechSynthesis.speak(utter);
+    });
+}
+
+async function playBrowserBuiltInMsVoicePreview(voiceMode, tgtLang, text) {
+    if (!("speechSynthesis" in window)) {
+        showNoticeToast("⚠️ Trình duyệt này không hỗ trợ phát giọng nói trực tiếp.");
+        return;
+    }
+    window.speechSynthesis.cancel();
+
+    const presetTuning = {
+        "fem_panda_fast":    { isMale: false, rate: 1.24, pitch: 1.12, label: "Panda Review (Nữ nhanh)" },
+        "fem_panda_google":  { isMale: false, rate: 1.04, pitch: 0.98, label: "Chị Google / Trợ lý AI" },
+        "fem_review_anime":  { isMale: false, rate: 1.14, pitch: 1.26, label: "Nữ Review Anime" },
+        "fem_hoaimy":        { isMale: false, rate: 1.00, pitch: 1.02, label: "MS Hoài Mỹ (Nữ tự nhiên)" },
+        "fem_lannhi":        { isMale: false, rate: 1.07, pitch: 1.18, label: "Nữ Lan Nhi" },
+        "fem_thanhthao":     { isMale: false, rate: 0.93, pitch: 0.86, label: "Nữ Thanh Thảo (Trầm ấm)" },
+        "male_review_anime": { isMale: true,  rate: 1.18, pitch: 0.92, label: "Nam Review Anime" },
+        "male_namminh":      { isMale: true,  rate: 0.98, pitch: 0.82, label: "MS Nam Minh (Nam chuẩn)" },
+        "male_tranhung":     { isMale: true,  rate: 0.90, pitch: 0.68, label: "Nam Trần Hưng (Bass trầm)" },
+        "male_minhkhoi":     { isMale: true,  rate: 1.06, pitch: 0.98, label: "Nam Minh Khôi" },
+        "single_male":       { isMale: true,  rate: 0.98, pitch: 0.82, label: "Giọng Nam chuẩn" },
+        "single_female":     { isMale: false, rate: 1.00, pitch: 1.02, label: "Giọng Nữ chuẩn" },
+        "single_auto":       { isMale: false, rate: 1.05, pitch: 1.03, label: "Giọng AI tự động" }
+    };
+
+    if (voiceMode === "mimic_orig" || voiceMode === "multi") {
+        const line1 = tgtLang === "vi" ? "Xin chào, đây là giọng nhân vật nữ thanh thoát." : "Hello, this is a clear female voice.";
+        const line2 = tgtLang === "vi" ? "Còn đây là giọng nhân vật nam trầm ấm tách biệt." : "And this is a distinct deeper male voice.";
+        showNoticeToast("🎭 Đang phát thử phân vai Nữ & Nam trên Web...");
+        await _speakUtterancePromise(line1, tgtLang, false, 1.03, 1.10);
+        await _speakUtterancePromise(line2, tgtLang, true, 0.97, 0.78);
+        return;
+    }
+
+    if (selectedCustomVoice) {
+        const isMale = selectedCustomVoice.gender === "male";
+        const baseF0 = isMale ? 128 : 215;
+        const ratio = Math.max(0.78, Math.min(1.28, Number(selectedCustomVoice.orig_f0 || baseF0) / baseF0));
+        const rate = 1.0 + (Number(selectedCustomVoice.rate_pct || 0) / 130.0);
+        showNoticeToast(`🧬 Đang phát giọng mẫu "${selectedCustomVoice.name}" (${selectedCustomVoice.orig_f0}Hz) trên Web...`);
+        await _speakUtterancePromise(text, tgtLang, isMale, rate, ratio);
+        return;
+    }
+
+    const tune = presetTuning[voiceMode] || presetTuning.fem_hoaimy;
+    showNoticeToast(`🔊 Đang phát trên Web: ${tune.label}`);
+    await _speakUtterancePromise(text, tgtLang, tune.isMale, tune.rate, tune.pitch);
 }
 
 async function previewSelectedVoice() {
-    const url = getCleanApiUrl();
-    if (!url) {
-        showNoticeToast("⚠️ Vui lòng kết nối máy chủ Colab trong mục Cài đặt trước!");
-        switchTab("settings");
-        return;
-    }
+    unlockMobileAudioPlayback();
+
     const btn = document.getElementById("previewVoiceBtn");
-    const voiceMode = document.getElementById("voiceMode")?.value || "fem_panda_fast";
+    const audioEl = document.getElementById("voicePreviewAudioEl");
+    const rawVoiceMode = document.getElementById("voiceMode")?.value || "mimic_orig";
     const tgtLang = document.getElementById("tgtLang")?.value || "vi";
 
+    if (rawVoiceMode.startsWith("custom_idx_")) {
+        const idx = Number(rawVoiceMode.replace("custom_idx_", ""));
+        const list = getSavedCustomVoices();
+        if (list[idx]) selectedCustomVoice = list[idx];
+    }
+
+    const effectiveMode = selectedCustomVoice ? "custom" : rawVoiceMode;
+    const url = getCleanApiUrl();
+
     const sampleTexts = {
-        "vi": "Xin chào, đây là giọng đọc thử nghiệm trên hệ thống nđa tool Pro Max.",
-        "en": "Hello, this is a voice preview from nđa tool Pro Max studio.",
-        "zh-cn": "你好，这是来自系统配音工作室的语音试听。",
-        "ja": "こんにちは，これは音声プレビューのテストです。",
+        "vi": "Xin chào, đây là bản nghe thử giọng đọc trên hệ thống nđa tool Pro Max.",
+        "en": "Hello, this is a voice preview on nđa tool Pro Max.",
+        "zh-cn": "你好，这是配音工作室的语音试听。",
+        "ja": "こんにちは、音声プレビューのテストです。",
         "ko": "안녕하세요, 음성 미리듣기 테스트입니다."
     };
+    const sampleText = sampleTexts[tgtLang] || sampleTexts.vi;
+
+    if (previewAudioObj) {
+        try { previewAudioObj.pause(); } catch (e) {}
+        previewAudioObj = null;
+    }
+    if (audioEl) {
+        try { audioEl.pause(); } catch (e) {}
+    }
+
+    // Luôn ưu tiên phát trực tiếp mượt mà trên Web trước khi gọi server để không bị trễ
+    if (!url) {
+        await playBrowserBuiltInMsVoicePreview(rawVoiceMode, tgtLang, sampleText);
+        return;
+    }
+
+    const cacheKey = `v4|${url}|${effectiveMode}|${tgtLang}|${JSON.stringify(selectedCustomVoice || {})}`;
 
     try {
+        if (voicePreviewBlobCache.has(cacheKey)) {
+            const cachedDataUrl = voicePreviewBlobCache.get(cacheKey);
+            if (audioEl) {
+                audioEl.src = cachedDataUrl;
+                audioEl.style.display = "block";
+                audioEl.currentTime = 0;
+                await audioEl.play();
+            } else {
+                previewAudioObj = new Audio(cachedDataUrl);
+                await previewAudioObj.play();
+            }
+            return;
+        }
+
         if (btn) {
             btn.disabled = true;
             btn.textContent = "⏳ Đang tạo mẫu...";
         }
-        if (previewAudioObj) {
-            previewAudioObj.pause();
-            previewAudioObj = null;
-        }
+
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3500);
         const res = await fetch(`${url}/api/preview_voice`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
             body: JSON.stringify({
-                voice_mode: voiceMode,
+                voice_mode: effectiveMode,
                 tgt_lang: tgtLang,
-                text: sampleTexts[tgtLang] || sampleTexts.vi,
+                text: sampleText,
                 custom_voice: selectedCustomVoice
             })
         });
-        if (!res.ok) throw new Error("Không tạo được giọng mẫu");
+        clearTimeout(tid);
+        if (!res.ok) throw new Error("Colab đang bận");
+
         const blob = await res.blob();
-        const audioUrl = URL.createObjectURL(blob);
-        previewAudioObj = new Audio(audioUrl);
-        await previewAudioObj.play();
+        if (!blob || blob.size < 120) throw new Error("Dữ liệu âm thanh rỗng");
+
+        const dataUrl = await blobToDataUrl(blob);
+        voicePreviewBlobCache.set(cacheKey, dataUrl);
+
+        if (audioEl) {
+            audioEl.src = dataUrl;
+            audioEl.style.display = "block";
+            audioEl.load();
+            try {
+                await audioEl.play();
+            } catch (playErr) {
+                showNoticeToast("▶️ Đã tải xong giọng mẫu! Bấm nút Play ngay bên dưới để nghe.");
+            }
+        } else {
+            previewAudioObj = new Audio(dataUrl);
+            await previewAudioObj.play();
+        }
     } catch (e) {
-        showNoticeToast("❌ Không phát được giọng thử nghiệm: " + e.message);
+        await playBrowserBuiltInMsVoicePreview(rawVoiceMode, tgtLang, sampleText);
     } finally {
         if (btn) {
             btn.disabled = false;
             btn.textContent = "🔊 Nghe thử";
+        }
+    }
+}
+
+// Máy phân tích cao độ F0 (Autocorrelation) & âm sắc tích hợp trực tiếp trên Web
+async function analyzeVoiceFileInBrowser(file) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error("Trình duyệt không hỗ trợ Web Audio API");
+    const ctx = new AudioCtx();
+    try {
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await ctx.decodeAudioData(arrayBuf);
+        const sr = audioBuf.sampleRate;
+        const ch0 = audioBuf.getChannelData(0);
+        const maxSamples = Math.min(ch0.length, sr * 18);
+
+        const frameSize = 2048;
+        const hopSize = 1024;
+        const minLag = Math.max(20, Math.floor(sr / 420));
+        const maxLag = Math.min(frameSize - 1, Math.floor(sr / 75));
+        const f0Samples = [];
+        let zcrSum = 0;
+        let activeFrames = 0;
+
+        for (let start = 0; start + frameSize < maxSamples; start += hopSize) {
+            let energy = 0;
+            let zcr = 0;
+            for (let i = 0; i < frameSize; i++) {
+                const v = ch0[start + i];
+                energy += v * v;
+                if (i > 0 && ((v >= 0) !== (ch0[start + i - 1] >= 0))) zcr++;
+            }
+            const rms = Math.sqrt(energy / frameSize);
+            if (rms < 0.012) continue;
+
+            activeFrames++;
+            zcrSum += zcr / frameSize;
+
+            let bestLag = -1;
+            let bestCorr = 0.35;
+            for (let lag = minLag; lag <= maxLag; lag++) {
+                let num = 0;
+                let den1 = 0;
+                let den2 = 0;
+                for (let i = 0; i < frameSize - lag; i += 2) {
+                    const a = ch0[start + i];
+                    const b = ch0[start + i + lag];
+                    num += a * b;
+                    den1 += a * a;
+                    den2 += b * b;
+                }
+                const normCorr = num / (Math.sqrt(den1 * den2) + 1e-8);
+                if (normCorr > bestCorr) {
+                    bestCorr = normCorr;
+                    bestLag = lag;
+                }
+            }
+            if (bestLag > 0) {
+                f0Samples.push(sr / bestLag);
+            }
+        }
+
+        f0Samples.sort((a, b) => a - b);
+        const f0Med = f0Samples.length > 0 ? f0Samples[Math.floor(f0Samples.length * 0.5)] : 195.0;
+        const gender = f0Med < 160.0 ? "male" : "female";
+        const refF0 = gender === "male" ? 128.0 : 215.0;
+        const formantRatio = Number(Math.max(0.85, Math.min(1.18, Math.pow(f0Med / refF0, 0.5))).toFixed(3));
+        const pitchHz = Math.round(Math.max(-26, Math.min(26, (f0Med - refF0 * formantRatio) * 0.72)));
+        const avgZcr = activeFrames > 0 ? (zcrSum / activeFrames) : 0.06;
+        const eqGain = Number(Math.max(-4.0, Math.min(4.0, (avgZcr - 0.065) * 45.0)).toFixed(1));
+
+        return {
+            gender,
+            orig_f0: Number(f0Med.toFixed(1)),
+            formant_ratio: formantRatio,
+            pitch_hz: pitchHz,
+            rate_pct: 4,
+            eq_gain: eqGain
+        };
+    } finally {
+        ctx.close().catch(() => {});
+    }
+}
+
+async function analyzeAndSaveCustomVoice() {
+    const url = getCleanApiUrl();
+    const nameInp = document.getElementById("customVoiceNameInput");
+    const fileInp = document.getElementById("voiceSampleFileInput");
+    const btn = document.getElementById("analyzeVoiceBtn");
+    const vName = (nameInp?.value || "").trim() || "Giọng mẫu riêng";
+    const file = fileInp?.files?.[0];
+    if (!file) return showNoticeToast("⚠️ Vui lòng chọn file âm thanh hoặc video mẫu!");
+
+    try {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "⏳ Đang phân tích cao độ F0...";
+        }
+
+        let profile = null;
+        if (url) {
+            try {
+                const fd = new FormData();
+                fd.append("sample_audio", file);
+                const res = await fetch(`${url}/api/analyze_voice_sample`, { method: "POST", body: fd });
+                const data = await res.json();
+                if (res.ok && data.profile) profile = data.profile;
+            } catch (e) {}
+        }
+
+        // Phân tích trực tiếp ngay trên Web nếu chưa kết nối Colab
+        if (!profile) {
+            profile = await analyzeVoiceFileInBrowser(file);
+        }
+
+        const saved = getSavedCustomVoices();
+        const newVoice = { name: vName, ...profile };
+        saved.push(newVoice);
+        safeStorageSet(CUSTOM_VOICES_KEY, JSON.stringify(saved), 365);
+
+        selectedCustomVoice = newVoice;
+        const tag = document.getElementById("customVoiceTag");
+        if (tag) tag.textContent = `🧬 Đang dùng giọng mẫu riêng: ${newVoice.name} (${newVoice.orig_f0}Hz • Formant ${newVoice.formant_ratio || 1.0}x)`;
+
+        renderSavedCustomVoices();
+        const sel = document.getElementById("voiceMode");
+        if (sel) sel.value = `custom_idx_${saved.length - 1}`;
+        showNoticeToast(`✅ Đã lưu & chọn giọng mẫu "${vName}" (${newVoice.orig_f0}Hz)! Bấm Nghe thử để kiểm tra.`);
+    } catch (e) {
+        showNoticeToast("❌ Lỗi phân tích giọng: " + e.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🔬 Phân tích & Lưu Giọng Mẫu";
         }
     }
 }
@@ -2178,7 +2840,21 @@ function getSavedCustomVoices() {
     }
 }
 
+function syncCustomVoicesToDropdown() {
+    const optGroup = document.getElementById("customVoicesOptGroup");
+    if (!optGroup) return;
+    const list = getSavedCustomVoices();
+    if (!list.length) {
+        optGroup.innerHTML = `<option value="" disabled>Chưa có giọng mẫu riêng (Bấm Tạo giọng mẫu)</option>`;
+        return;
+    }
+    optGroup.innerHTML = list.map((v, idx) =>
+        `<option value="custom_idx_${idx}">🧬 Giọng mẫu: ${escapeHtml(v.name)} (${v.gender === "male" ? "Nam" : "Nữ"} • ${v.orig_f0}Hz)</option>`
+    ).join("");
+}
+
 function renderSavedCustomVoices() {
+    syncCustomVoicesToDropdown();
     const listEl = document.getElementById("savedCustomVoicesList");
     if (!listEl) return;
     const list = getSavedCustomVoices();
@@ -2190,7 +2866,7 @@ function renderSavedCustomVoices() {
         <div class="history-item" style="margin-bottom:6px;">
             <div>
                 <div style="font-weight:800;font-size:12.5px;">🧬 ${escapeHtml(v.name)}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${v.gender === "male" ? "Nam" : "Nữ"} • F0: ${v.orig_f0}Hz • Pitch: ${v.pitch_hz >= 0 ? "+" : ""}${v.pitch_hz}Hz</div>
+                <div style="font-size:11px;color:var(--text-muted);">${v.gender === "male" ? "Nam" : "Nữ"} • F0: ${v.orig_f0}Hz • Formant: ${v.formant_ratio || 1.0}x</div>
             </div>
             <div style="display:flex;gap:5px;">
                 <button type="button" class="btn btn-primary" style="padding:5px 9px;font-size:11px;" onclick="selectSavedCustomVoice(${idx})">Dùng</button>
@@ -2204,6 +2880,9 @@ function selectSavedCustomVoice(idx) {
     const list = getSavedCustomVoices();
     const item = list[idx];
     if (!item) return;
+    syncCustomVoicesToDropdown();
+    const sel = document.getElementById("voiceMode");
+    if (sel) sel.value = `custom_idx_${idx}`;
     selectedCustomVoice = item;
     const tag = document.getElementById("customVoiceTag");
     if (tag) tag.textContent = `🧬 Đang dùng giọng mẫu riêng: ${item.name} (${item.orig_f0}Hz)`;
@@ -2215,57 +2894,8 @@ function deleteSavedCustomVoice(idx) {
     const list = getSavedCustomVoices();
     list.splice(idx, 1);
     safeStorageSet(CUSTOM_VOICES_KEY, JSON.stringify(list), 365);
+    selectedCustomVoice = null;
     renderSavedCustomVoices();
-}
-
-async function analyzeAndSaveCustomVoice() {
-    const url = getCleanApiUrl();
-    if (!url) return showNoticeToast("⚠️ Vui lòng kết nối máy chủ Colab trước!");
-    const fileInp = document.getElementById("voiceSampleFileInput");
-    const nameInp = document.getElementById("customVoiceNameInput");
-    const btn = document.getElementById("analyzeVoiceBtn");
-
-    const file = fileInp?.files?.[0];
-    if (!file) return showNoticeToast("⚠️ Vui lòng chọn file audio hoặc video mẫu!");
-    const vName = (nameInp?.value || "").trim() || `Giọng mẫu #${getSavedCustomVoices().length + 1}`;
-
-    try {
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = "⏳ Đang phân tích cao độ F0...";
-        }
-        const fd = new FormData();
-        fd.append("sample_audio", file);
-        const res = await fetch(`${url}/api/analyze_voice_sample`, { method: "POST", body: fd });
-        const data = await res.json();
-        if (!res.ok || !data.profile) throw new Error(data.error || "Lỗi phân tích giọng mẫu");
-
-        const profileObj = { name: vName, ...data.profile };
-        const list = getSavedCustomVoices();
-        list.unshift(profileObj);
-        safeStorageSet(CUSTOM_VOICES_KEY, JSON.stringify(list), 365);
-
-        selectedCustomVoice = profileObj;
-        const tag = document.getElementById("customVoiceTag");
-        if (tag) tag.textContent = `🧬 Đang dùng giọng mẫu riêng: ${profileObj.name} (${profileObj.orig_f0}Hz)`;
-        renderSavedCustomVoices();
-        showNoticeToast(`✅ Đã phân tích & lưu giọng mẫu "${vName}"!`);
-    } catch (e) {
-        showNoticeToast("❌ Lỗi: " + e.message);
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = "🔬 Phân tích & Lưu Giọng Mẫu";
-        }
-    }
-}
-
-function selectSubStyle(styleKey) {
-    selectedSubStyle = styleKey;
-    document.querySelectorAll(".sub-style-card").forEach(card => {
-        card.classList.toggle("active", card.dataset.style === styleKey);
-    });
-    markSubtitleNeedsReRender();
 }
 
 function markSubtitleNeedsReRender() {
@@ -2433,11 +3063,19 @@ async function startProcessing() {
                 progress: ov,
                 step_index: 1,
                 step_percent: pct1,
-                step_details: { "1": `Đang tải video lên Colab: ${pct1}%...` },
                 step_percents: { "1": pct1 },
-                message: `Đang tải video lên Google Colab (${pct1}%)...`
+                step_details: { "1": `Đang tải video lên Colab: ${pct1}%...` },
+                message: `Đang tải video lên Colab (${pct1}%)...`
             });
         });
+
+        const rawVoiceMode = document.getElementById("voiceMode")?.value || "mimic_orig";
+        if (rawVoiceMode.startsWith("custom_idx_")) {
+            const cIdx = Number(rawVoiceMode.replace("custom_idx_", ""));
+            const cList = getSavedCustomVoices();
+            if (cList[cIdx]) selectedCustomVoice = cList[cIdx];
+        }
+        const finalVoiceMode = selectedCustomVoice ? "custom" : rawVoiceMode;
 
         const payload = {
             client_job_id: jobId,
@@ -2445,7 +3083,7 @@ async function startProcessing() {
             src_lang: document.getElementById("srcLang")?.value || "auto",
             tgt_lang: document.getElementById("tgtLang")?.value || "vi",
             dubbing: Boolean(document.getElementById("dubbingToggle")?.checked),
-            voice_mode: document.getElementById("voiceMode")?.value || "mimic_orig",
+            voice_mode: finalVoiceMode,
             custom_voice: selectedCustomVoice,
             dub_volume: Number(document.getElementById("dubVolume")?.value || 150),
             orig_volume: Number(document.getElementById("origVolume")?.value || 70),
@@ -2759,6 +3397,16 @@ function copyAllTranslatedText() {
     fallbackCopyText(txt);
 }
 
+function fallbackCopyText(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showNoticeToast("📋 Đã sao chép vào bộ nhớ tạm!");
+}
+
 function resetWorkspaceForNewVideo() {
     selectedFile = null;
     logoBoxes = [];
@@ -2896,19 +3544,13 @@ function renderHistoryModal() {
     const countText = `${jobHistory.length} video`;
     const menuContainer = document.getElementById("historyListContainer");
     const menuCountBadge = document.getElementById("menuHistoryCountBadge");
-    const homeContainer = document.getElementById("homeMyVideosContainer");
-    const homeCountBadge = document.getElementById("homeVideoCountBadge");
-    const heroCount = document.getElementById("heroVideoCount");
     const featCount = document.getElementById("featVideoCount");
 
     if (menuCountBadge) menuCountBadge.textContent = countText;
-    if (homeCountBadge) homeCountBadge.textContent = countText;
-    if (heroCount) heroCount.textContent = String(jobHistory.length);
     if (featCount) featCount.textContent = String(jobHistory.length);
 
     const html = buildVideoHistoryCardsHtml(jobHistory);
     if (menuContainer) menuContainer.innerHTML = html;
-    if (homeContainer) homeContainer.innerHTML = html;
 }
 
 async function loadHistoryJob(jobId) {
@@ -2979,6 +3621,7 @@ function bootstrapApp() {
 
     applySavedAppIcon();
     loadAiKeys();
+    syncCustomVoicesToDropdown();
     loadJobHistory();
     renderHistoryModal();
     initLogoCanvasEvents();
