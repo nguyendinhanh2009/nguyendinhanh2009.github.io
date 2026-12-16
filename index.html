@@ -809,139 +809,139 @@
             <div style="margin-bottom:12px;">
                 <label for="gatePasswordInput" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Mật khẩu</label>
                 <div class="pass-input-wrap">
-                    <input type="password" id="gatePasswordInput" placeholder="Nhập mật khẩu..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="padding-right:50px;">
-                    <button type="button" id="gatePassToggleBtn" class="pass-toggle-btn" onclick="toggleGatePasswordVisibility()" title="Hiện/Ẩn mật khẩu" aria-label="Hiện hoặc ẩn mật khẩu">👁️</button>
-                </div>
-            </div>
+        async function testAllApiKeys() {
+            const geminiCsv = collectKeysFromSlots("gemini").join(",");
+            const groqCsv = collectKeysFromSlots("groq").join(",");
+            const box = document.getElementById("apiKeyCheckResultBox");
+            const btn = document.getElementById("testKeysBtn");
 
-            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1;margin-bottom:14px;cursor:pointer;user-select:none;">
-                <input type="checkbox" id="rememberLoginCheck" checked style="width:16px;height:16px;accent-color:#3b82f6;">
-                <span>Ghi nhớ đăng nhập (Tải lại web không cần nhập lại)</span>
-            </label>
+            if (!geminiCsv && !groqCsv) {
+                showNoticeToast("⚠️ Vui lòng nhập ít nhất 1 Gemini hoặc Groq API Key trước!");
+                return;
+            }
 
-            <div id="gateErrorMsg" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:12px;text-align:center;"></div>
+            saveAiKeys(false);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "⏳ Đang kiểm tra...";
+            }
+            if (box) {
+                box.style.display = "block";
+                box.innerHTML = "⏳ Đang gọi API thực tế để kiểm tra từng key...";
+            }
 
-            <button type="submit" id="gateLoginSubmitBtn" class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;border-radius:12px;box-shadow:0 6px 20px rgba(37,99,235,0.4);">
-                🔓 Đăng Nhập Vào Hệ Thống
-            </button>
-        </form>
+            try {
+                const url = getCleanApiUrl();
+                let summaryLines = [];
+                let serverChecked = false;
+                let okTotal = 0;
+                let allTotal = 0;
 
-        <!-- Khung liên hệ tác giả & Mã QR Telegram -->
-        <div style="margin-top:18px;padding:14px 12px;border-radius:16px;background:linear-gradient(145deg, rgba(30,41,59,0.72), rgba(15,23,42,0.78));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.16);text-align:center;">
-            <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;margin-bottom:10px;">
-                💬 Liên hệ tác giả để lấy tài khoản:
-            </div>
-            <div class="tele-action-stack">
-                <button type="button" class="tele-id-copy-btn" onclick="copyAuthorTelegramId()" title="Chạm để sao chép ID Telegram">
-                    <span>✈️ ID Tele: <b>@nguyendinhanh2k9</b></span>
-                    <span style="font-size:11px;background:rgba(255,255,255,0.16);padding:4px 8px;border-radius:8px;">📋 Sao chép</span>
-                </button>
-                <a href="https://t.me/nguyendinhanh2k9" target="_blank" rel="noopener noreferrer" onclick="openAuthorTelegram(event)" class="tele-forward-btn">
-                    💬 Chuyển tiếp đến Tele
-                </a>
-            </div>
+                if (url) {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 8000);
+                    try {
+                        const res = await fetch(`${url}/api/test_keys`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            signal: ctrl.signal,
+                            body: JSON.stringify({ gemini_keys_csv: geminiCsv, groq_keys_csv: groqCsv })
+                        });
+                        clearTimeout(tid);
+                        if (res && res.ok) {
+                            const data = await res.json();
+                            serverChecked = true;
+                            okTotal = Number(data.ok_count || 0);
+                            allTotal = Number(data.total_count || 0);
+                            (data.results?.gemini || []).forEach(k => {
+                                summaryLines.push(`${k.ok ? "✅" : "❌"} Gemini #${k.index} (${escapeHtml(k.masked)}): <b>${escapeHtml(k.detail)}</b>`);
+                            });
+                            (data.results?.groq || []).forEach(k => {
+                                summaryLines.push(`${k.ok ? "✅" : "❌"} Groq #${k.index} (${escapeHtml(k.masked)}): <b>${escapeHtml(k.detail)}</b>`);
+                            });
+                        }
+                    } catch (e) {
+                        clearTimeout(tid);
+                    }
+                }
 
-            <div style="display:inline-block;">
-                <div style="background:#ffffff;border-radius:22px;padding:14px 16px 12px;box-shadow:0 10px 26px rgba(0,0,0,0.4);max-width:210px;margin:0 auto;">
-                    <div style="position:relative;width:168px;height:168px;margin:0 auto;">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&ecc=H&margin=2&data=https%3A%2F%2Ft.me%2Fnguyendinhanh2k9"
-                             alt="QR Telegram @nguyendinhanh2k9"
-                             style="width:168px;height:168px;display:block;border-radius:8px;"
-                             onerror="this.style.display='none';document.getElementById('qrFallbackSvg').style.display='block';">
-                        <svg id="qrFallbackSvg" viewBox="0 0 120 120" style="display:none;width:168px;height:168px;">
-                            <rect width="120" height="120" fill="#fff"/>
-                            <rect x="8" y="8" width="32" height="32" rx="6" fill="none" stroke="#000" stroke-width="6"/>
-                            <rect x="17" y="17" width="14" height="14" rx="2" fill="#000"/>
-                            <rect x="80" y="8" width="32" height="32" rx="6" fill="none" stroke="#000" stroke-width="6"/>
-                            <rect x="89" y="17" width="14" height="14" rx="2" fill="#000"/>
-                            <rect x="8" y="80" width="32" height="32" rx="6" fill="none" stroke="#000" stroke-width="6"/>
-                            <rect x="17" y="89" width="14" height="14" rx="2" fill="#000"/>
-                            <path d="M50 12h8v16h-8zm16 8h8v24h-8zM12 50h24v8H12zm72 0h24v8H84zM50 84h8v24h-8zm24 0h28v28H74zm8 8v12h12V92z" fill="#000"/>
-                        </svg>
-                        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#0f172a;border:3px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.25);">
-                            <svg viewBox="0 0 24 24" width="19" height="19" fill="#ffffff">
-                                <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div style="margin-top:9px;font-size:13.5px;font-weight:900;color:#0f172a;letter-spacing:0.3px;">
-                        @NGUYENDINHANH2K9
-                    </div>
-                </div>
-            </div>
-            <div style="font-size:11px;color:#94a3b8;margin-top:8px;">
-                Chạm ID Tele để sao chép • Bấm nút xanh để chuyển tiếp sang Telegram
-            </div>
-        </div>
-    </div>
-</div>
+                if (!serverChecked) {
+                    const gList = geminiCsv ? geminiCsv.split(",").map(s => s.trim()).filter(Boolean) : [];
+                    for (let i = 0; i < gList.length; i++) {
+                        const k = gList[i];
+                        allTotal++;
+                        const masked = k.length > 10 ? `${k.slice(0, 6)}...${k.slice(-4)}` : k;
+                        try {
+                            const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "x-goog-api-key": k
+                                },
+                                body: JSON.stringify({
+                                    contents: [{ parts: [{ text: "Reply OK" }] }]
+                                })
+                            });
+                            if (r.ok) {
+                                okTotal++;
+                                summaryLines.push(`✅ Gemini #${i + 1} (${escapeHtml(masked)}): <b>Hoạt động tốt (gemini-2.5-flash)</b>`);
+                            } else {
+                                let errDetail = `HTTP ${r.status}`;
+                                try {
+                                    const errJson = await r.json();
+                                    if (errJson?.error?.message) errDetail = errJson.error.message.slice(0, 75);
+                                } catch (_) {}
+                                summaryLines.push(`❌ Gemini #${i + 1} (${escapeHtml(masked)}): <b>${escapeHtml(errDetail)}</b>`);
+                            }
+                        } catch (err) {
+                            summaryLines.push(`❌ Gemini #${i + 1} (${escapeHtml(masked)}): <b>Lỗi mạng / Không kết nối được</b>`);
+                        }
+                    }
 
-<!-- KHỐI MÃ ĐĂNG NHẬP, KHÓA PHÓNG TO & BẢO MẬT ĐỘC LẬP -->
-<script>
-(function lockViewportZoom() {
-    document.addEventListener("gesturestart", function(e) { e.preventDefault(); }, { passive: false });
-    document.addEventListener("gesturechange", function(e) { e.preventDefault(); }, { passive: false });
-    document.addEventListener("gestureend", function(e) { e.preventDefault(); }, { passive: false });
+                    const qList = groqCsv ? groqCsv.split(",").map(s => s.trim()).filter(Boolean) : [];
+                    for (let i = 0; i < qList.length; i++) {
+                        const k = qList[i];
+                        allTotal++;
+                        const masked = k.length > 10 ? `${k.slice(0, 6)}...${k.slice(-4)}` : k;
+                        try {
+                            const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                                method: "POST",
+                                headers: {
+                                    "Authorization": `Bearer ${k}`,
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify({
+                                    model: "llama-3.3-70b-versatile",
+                                    messages: [{ role: "user", content: "Reply OK" }],
+                                    max_tokens: 5
+                                })
+                            });
+                            if (r.ok) {
+                                okTotal++;
+                                summaryLines.push(`✅ Groq #${i + 1} (${escapeHtml(masked)}): <b>Hoạt động tốt (Groq Llama-3.3)</b>`);
+                            } else {
+                                let errDetail = `HTTP ${r.status}`;
+                                try {
+                                    const errJson = await r.json();
+                                    if (errJson?.error?.message) errDetail = errJson.error.message.slice(0, 75);
+                                } catch (_) {}
+                                summaryLines.push(`❌ Groq #${i + 1} (${escapeHtml(masked)}): <b>${escapeHtml(errDetail)}</b>`);
+                            }
+                        } catch (err) {
+                            summaryLines.push(`❌ Groq #${i + 1} (${escapeHtml(masked)}): <b>Lỗi mạng / Không kết nối được</b>`);
+                        }
+                    }
+                }
 
-    document.addEventListener("touchstart", function(e) {
-        if (e.touches && e.touches.length > 1) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    document.addEventListener("touchmove", function(e) {
-        if (e.touches && e.touches.length > 1) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    document.addEventListener("wheel", function(e) {
-        if (e.ctrlKey || e.metaKey) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    document.addEventListener("keydown", function(e) {
-        if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "_", "0"].includes(e.key)) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-})();
-
-const ACCOUNTS_LIST = [
-    { user: "nguyendinhanh2009", pass: "28082009" },
-];
-
-const AUTH_USER_KEY = "nda_auth_verified_v4";
-const TOKEN_KEY = "nda_colab_api_url_v3";
-const _memFallbackStore = {};
-
-function safeStorageSet(key, val, persistDays = 365) {
-    const strVal = String(val ?? "");
-    _memFallbackStore[key] = strVal;
-    try { window.localStorage.setItem(key, strVal); } catch (e) {}
-    try { window.sessionStorage.setItem(key, strVal); } catch (e) {}
-    if (persistDays > 0 && strVal.length <= 2048) {
-        try {
-            const maxAge = persistDays * 86400;
-            document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(strVal)}; max-age=${maxAge}; path=/; SameSite=Lax`;
-        } catch (e) {}
-    }
-}
-
-function safeStorageGet(key) {
-    try {
-        const v = window.localStorage.getItem(key);
-        if (v !== null && v !== undefined && v !== "") return v;
-    } catch (e) {}
-    try {
-        const prefix = encodeURIComponent(key) + "=";
-        const parts = (document.cookie || "").split(";");
-        for (let i = 0; i < parts.length; i++) {
-            const c = parts[i].trim();
-            if (c.indexOf(prefix) === 0) {
-                const decoded = decodeURIComponent(c.substring(prefix.length));
-                if (decoded) return decoded;
+                if (box) box.innerHTML = summaryLines.join("<br>");
+                showNoticeToast(`🧪 Kết quả kiểm tra thật: ${okTotal}/${allTotal} key hoạt động!`);
+            } catch (e) {
+                if (box) box.innerHTML = `❌ Lỗi kiểm tra API: ${escapeHtml(e.message)}`;
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "🧪 Kiểm tra API";
+                }
             }
         }
     } catch (e) {}
