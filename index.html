@@ -381,6 +381,41 @@
         input:focus, select:focus, textarea:focus { border-color: var(--primary); }
         input:disabled, button:disabled { opacity: 0.55; cursor: not-allowed; }
 
+        .single-key-slot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 7px;
+        }
+        .single-key-slot input {
+            flex: 1;
+            min-width: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13.5px;
+            padding: 9px 11px;
+        }
+        .slot-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-soft);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.12s, background 0.15s;
+        }
+        .slot-icon-btn:active { transform: scale(0.92); }
+        .slot-icon-btn.del {
+            background: rgba(239, 68, 68, 0.14);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.28);
+        }
+
         .ai-monitor-box {
             background: linear-gradient(135deg, rgba(59,130,246,0.09), rgba(139,92,246,0.08));
             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -473,9 +508,9 @@
             display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap;
         }
         .key-status-result {
-            margin-top: 6px; padding: 8px 10px; border-radius: 10px;
+            margin-top: 8px; padding: 9px 11px; border-radius: 11px;
             background: var(--bg-soft); border: 1px solid var(--border-color);
-            font-size: 11.5px; display: none;
+            font-size: 11.5px; display: none; line-height: 1.55;
         }
 
         .sub-style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
@@ -811,7 +846,6 @@
 
 const ACCOUNTS_LIST = [
     { user: "nguyendinhanh2009", pass: "28082009" },
-    { user: "1", pass:"1" },
 ];
 
 const AUTH_USER_KEY = "nda_auth_verified_v4";
@@ -1385,7 +1419,7 @@ updateAuthUI();
             </section>
         </div>
 
-        <!-- TAB 3: XEM VIDEO (NÚT THỨ 3 TRÊN DOCK - GỒM LỊCH SỬ & KHUNG XEM VIDEO ẨN/HIỆN) -->
+        <!-- TAB 3: XEM VIDEO -->
         <div id="view-watch" class="tab-view">
             <section class="card" id="section4Card" style="display:none;">
                 <div class="card-header" style="margin-bottom:0;">
@@ -1438,7 +1472,7 @@ updateAuthUI();
             </section>
         </div>
 
-        <!-- TAB 4: CÀI ĐẶT (NẰM Ở GÓC PHẢI CÙNG THANH ĐIỀU HƯỚNG) -->
+        <!-- TAB 4: CÀI ĐẶT -->
         <div id="view-settings" class="tab-view">
             <section class="card" id="accountSessionCard">
                 <div class="card-header" style="margin-bottom:10px;">
@@ -1503,9 +1537,9 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header" style="margin-bottom:8px;">
-                    <div class="card-title">🔑 API Keys Dịch Ngữ Cảnh AI (Gemini / Groq)</div>
+                    <div class="card-title">🔑 API Keys Dịch Ngữ Cảnh AI (Mỗi khung 1 Key)</div>
                 </div>
-                <div class="field" style="margin-bottom:8px;">
+                <div class="field" style="margin-bottom:12px;">
                     <label>Thứ tự ưu tiên AI dịch</label>
                     <select id="aiProviderSelect" onchange="saveAiKeys()">
                         <option value="auto" selected>⚡ Tự động (Ưu tiên Gemini Vision → Groq)</option>
@@ -1514,23 +1548,28 @@ updateAuthUI();
                         <option value="groq_first">🔄 Ưu tiên Groq → Gemini</option>
                     </select>
                 </div>
-                <div class="field" style="margin-bottom:10px;">
-                    <label>Gemini API Keys (mỗi key 1 dòng hoặc cách nhau dấu phẩy)</label>
-                    <textarea id="geminiKeysInput" rows="2" placeholder="AIza..."></textarea>
-                    <div class="key-action-bar">
-                        <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="pasteKeyToTextarea('geminiKeysInput')">📋 Dán Key</button>
-                        <button type="button" class="btn btn-primary" style="padding:6px 11px;font-size:11.5px;" onclick="saveAiKeys(true)">💾 Lưu Key</button>
-                        <button type="button" class="btn btn-outline" id="testKeysBtn" style="padding:6px 11px;font-size:11.5px;" onclick="testAllApiKeys()">🧪 Kiểm tra API</button>
+
+                <!-- KHUNG QUẢN LÝ GEMINI KEYS (MỖI KHUNG 1 KEY) -->
+                <div class="sub-panel" style="margin-top:0;margin-bottom:12px;">
+                    <div class="sub-panel-title">
+                        <span>💎 Google Gemini API Keys</span>
+                        <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11px;" onclick="addKeySlot('gemini', '', true)">➕ Thêm khung Key</button>
                     </div>
+                    <div id="geminiKeySlotsList"></div>
                 </div>
-                <div class="field">
-                    <label>Groq API Keys (mỗi key 1 dòng hoặc cách nhau dấu phẩy)</label>
-                    <textarea id="groqKeysInput" rows="2" placeholder="gsk_..."></textarea>
-                    <div class="key-action-bar">
-                        <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="pasteKeyToTextarea('groqKeysInput')">📋 Dán Key</button>
-                        <button type="button" class="btn btn-primary" style="padding:6px 11px;font-size:11.5px;" onclick="saveAiKeys(true)">💾 Lưu Key</button>
-                        <button type="button" class="btn btn-outline" style="padding:6px 11px;font-size:11.5px;" onclick="testAllApiKeys()">🧪 Kiểm tra API</button>
+
+                <!-- KHUNG QUẢN LÝ GROQ KEYS (MỖI KHUNG 1 KEY) -->
+                <div class="sub-panel" style="margin-top:0;">
+                    <div class="sub-panel-title">
+                        <span>🚀 Groq Cloud API Keys</span>
+                        <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11px;" onclick="addKeySlot('groq', '', true)">➕ Thêm khung Key</button>
                     </div>
+                    <div id="groqKeySlotsList"></div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" style="flex:1;padding:10px 12px;font-size:12.5px;" onclick="saveAiKeys(true)">💾 Lưu Tất Cả Key</button>
+                    <button type="button" class="btn btn-outline" id="testKeysBtn" style="flex:1;padding:10px 12px;font-size:12.5px;" onclick="testAllApiKeys()">🧪 Kiểm Tra Tất Cả API</button>
                 </div>
                 <div class="key-status-result" id="apiKeyCheckResultBox"></div>
             </section>
@@ -1551,7 +1590,7 @@ updateAuthUI();
         </div>
     </main>
 
-    <!-- THANH ĐIỀU HƯỚNG NỔI 4 NÚT HIỆU ỨNG LIQUID GLASS PHÍA DƯỚI (CÀI ĐẶT Ở GÓC PHẢI) -->
+    <!-- THANH ĐIỀU HƯỚNG NỔI 4 NÚT HIỆU ỨNG LIQUID GLASS PHÍA DƯỚI -->
     <div class="liquid-nav-dock-wrap">
         <nav class="liquid-glass-nav" id="liquidGlassNav" aria-label="Điều hướng chính">
             <div class="liquid-glass-pill" id="liquidNavPill"></div>
@@ -1699,6 +1738,9 @@ let isDraggingLiquidNav = false;
 let isVideoPlayerOpenedFromHistory = false;
 let toastHideTimer = null;
 
+let geminiKeySlots = [""];
+let groqKeySlots = [""];
+
 function showNoticeToast(msg, duration = 3400) {
     const el = document.getElementById("toastBanner");
     if (!el) return;
@@ -1781,21 +1823,133 @@ function handleAppIconUpload(evt) {
     reader.readAsDataURL(file);
 }
 
-async function pasteKeyToTextarea(textareaId) {
+/* ==========================================================================
+   QUẢN LÝ API KEY TỪNG KHUNG RIÊNG BIỆT (MỖI KHUNG 1 KEY)
+   ========================================================================== */
+function renderKeySlots(type) {
+    const listEl = document.getElementById(type === "gemini" ? "geminiKeySlotsList" : "groqKeySlotsList");
+    if (!listEl) return;
+    const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
+    const placeholder = type === "gemini" ? "Dán 1 Gemini API Key vào khung này..." : "Dán 1 Groq API Key (gsk_...) vào khung này...";
+
+    listEl.innerHTML = arr.map((val, idx) => `
+        <div class="single-key-slot">
+            <span style="font-size:11px;font-weight:800;color:var(--text-muted);min-width:22px;">#${idx + 1}</span>
+            <input type="text"
+                   value="${escapeAttr(val)}"
+                   placeholder="${placeholder}"
+                   autocomplete="off"
+                   autocapitalize="none"
+                   autocorrect="off"
+                   spellcheck="false"
+                   oninput="onSingleKeySlotInput('${type}', ${idx}, this.value)">
+            <button type="button" class="slot-icon-btn" title="Dán key vào khung #${idx + 1}" onclick="pasteIntoKeySlot('${type}', ${idx})">📋</button>
+            <button type="button" class="slot-icon-btn del" title="Xóa khung #${idx + 1}" onclick="removeKeySlot('${type}', ${idx})">✕</button>
+        </div>
+    `).join("");
+}
+
+function onSingleKeySlotInput(type, idx, rawVal) {
+    const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
+    const parts = String(rawVal || "").split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+    if (parts.length > 1) {
+        arr.splice(idx, 1, ...parts);
+        renderKeySlots(type);
+    } else {
+        arr[idx] = String(rawVal || "").trim();
+    }
+    saveAiKeys(false);
+}
+
+function addKeySlot(type, initialVal = "", shouldFocus = false) {
+    const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
+    arr.push(String(initialVal || "").trim());
+    renderKeySlots(type);
+    saveAiKeys(false);
+    if (shouldFocus) {
+        const listEl = document.getElementById(type === "gemini" ? "geminiKeySlotsList" : "groqKeySlotsList");
+        const inputs = listEl?.querySelectorAll("input");
+        if (inputs && inputs.length > 0) {
+            inputs[inputs.length - 1].focus();
+        }
+    }
+}
+
+function removeKeySlot(type, idx) {
+    const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
+    if (arr.length <= 1) {
+        arr[0] = "";
+    } else {
+        arr.splice(idx, 1);
+    }
+    renderKeySlots(type);
+    saveAiKeys(false);
+}
+
+async function pasteIntoKeySlot(type, idx) {
     try {
         const txt = await navigator.clipboard.readText();
         if (!txt || !txt.trim()) {
             return showNoticeToast("⚠️ Bộ nhớ tạm đang trống!");
         }
-        const ta = document.getElementById(textareaId);
-        if (ta) {
-            const cur = ta.value.trim();
-            ta.value = cur ? `${cur}\n${txt.trim()}` : txt.trim();
-            saveAiKeys(true);
+        const parts = txt.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+        const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
+        if (parts.length > 1) {
+            arr.splice(idx, 1, ...parts);
+            showNoticeToast(`📋 Đã tách và dán ${parts.length} key vào từng khung riêng!`);
+        } else {
+            arr[idx] = parts[0] || "";
+            showNoticeToast(`📋 Đã dán key vào khung #${idx + 1}!`);
         }
+        renderKeySlots(type);
+        saveAiKeys(false);
     } catch (e) {
         showNoticeToast("⚠️ Trình duyệt chặn đọc Clipboard, hãy nhấn giữ ô nhập và chọn Dán.");
     }
+}
+
+function getCleanKeysArray(type) {
+    const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
+    return arr.map(k => String(k || "").trim()).filter(Boolean);
+}
+
+function saveAiKeys(showToast = false) {
+    const gList = getCleanKeysArray("gemini");
+    const qList = getCleanKeysArray("groq");
+    const payload = {
+        provider: document.getElementById("aiProviderSelect")?.value || "auto",
+        gemini_list: gList,
+        groq_list: qList,
+        gemini: gList.join("\n"),
+        groq: qList.join("\n")
+    };
+    safeStorageSet(AI_KEYS_STORAGE, JSON.stringify(payload), 365);
+    if (showToast) {
+        showNoticeToast(`💾 Đã lưu ${gList.length} Gemini Key & ${qList.length} Groq Key!`);
+    }
+}
+
+function loadAiKeys() {
+    try {
+        const raw = safeStorageGet(AI_KEYS_STORAGE);
+        if (raw) {
+            const data = JSON.parse(raw);
+            if (data.provider && document.getElementById("aiProviderSelect")) {
+                document.getElementById("aiProviderSelect").value = data.provider;
+            }
+            const gParsed = Array.isArray(data.gemini_list)
+                ? data.gemini_list.map(x => String(x || "").trim()).filter(Boolean)
+                : String(data.gemini || "").split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+            const qParsed = Array.isArray(data.groq_list)
+                ? data.groq_list.map(x => String(x || "").trim()).filter(Boolean)
+                : String(data.groq || "").split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+
+            geminiKeySlots = gParsed.length ? gParsed : [""];
+            groqKeySlots = qParsed.length ? qParsed : [""];
+        }
+    } catch (e) {}
+    renderKeySlots("gemini");
+    renderKeySlots("groq");
 }
 
 async function testAllApiKeys() {
@@ -1803,8 +1957,8 @@ async function testAllApiKeys() {
     if (!url) {
         return showNoticeToast("⚠️ Vui lòng kết nối link máy chủ AI trước khi kiểm tra Key!");
     }
-    const gCsv = getParsedApiKeysCsv(document.getElementById("geminiKeysInput")?.value);
-    const qCsv = getParsedApiKeysCsv(document.getElementById("groqKeysInput")?.value);
+    const gCsv = getCleanKeysArray("gemini").join(",");
+    const qCsv = getCleanKeysArray("groq").join(",");
     if (!gCsv && !qCsv) {
         return showNoticeToast("⚠️ Vui lòng nhập ít nhất 1 Gemini hoặc Groq API Key!");
     }
@@ -1812,7 +1966,7 @@ async function testAllApiKeys() {
     const box = document.getElementById("apiKeyCheckResultBox");
     if (box) {
         box.style.display = "block";
-        box.innerHTML = "⏳ Đang kiểm tra tính hợp lệ của các API Key...";
+        box.innerHTML = "⏳ Đang kiểm tra từng khung API Key...";
     }
 
     try {
@@ -1828,10 +1982,10 @@ async function testAllApiKeys() {
         const qList = data.results?.groq || [];
         const lines = [];
         gList.forEach(item => {
-            lines.push(`<div>${item.ok ? "✅" : "❌"} <b>Gemini #${item.index}</b> (${escapeHtml(item.masked)}): ${escapeHtml(item.detail)}</div>`);
+            lines.push(`<div>${item.ok ? "✅" : "❌"} <b>Gemini khung #${item.index}</b> (${escapeHtml(item.masked)}): ${escapeHtml(item.detail)}</div>`);
         });
         qList.forEach(item => {
-            lines.push(`<div>${item.ok ? "✅" : "❌"} <b>Groq #${item.index}</b> (${escapeHtml(item.masked)}): ${escapeHtml(item.detail)}</div>`);
+            lines.push(`<div>${item.ok ? "✅" : "❌"} <b>Groq khung #${item.index}</b> (${escapeHtml(item.masked)}): ${escapeHtml(item.detail)}</div>`);
         });
         if (box) {
             box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${data.ok_count}/${data.total_count} Key hoạt động</div>` + lines.join("");
@@ -1945,7 +2099,7 @@ async function previewSelectedVoice() {
 }
 
 /* ==========================================================================
-   ĐIỀU KHIỂN THANH TAB LIQUID GLASS (BẤM & VUỐT MƯỢT MÀ KHÔNG LỖI)
+   ĐIỀU KHIỂN THANH TAB LIQUID GLASS
    ========================================================================== */
 function positionLiquidNavPill(tabKey, instant = false) {
     const nav = document.getElementById("liquidGlassNav");
@@ -2337,43 +2491,6 @@ async function cleanupServerStorage() {
             btn.textContent = "🧹 Dọn sạch tệp video tạm";
         }
     }
-}
-
-function saveAiKeys(showToast = false) {
-    const payload = {
-        provider: document.getElementById("aiProviderSelect")?.value || "auto",
-        gemini: document.getElementById("geminiKeysInput")?.value || "",
-        groq: document.getElementById("groqKeysInput")?.value || ""
-    };
-    safeStorageSet(AI_KEYS_STORAGE, JSON.stringify(payload), 365);
-    if (showToast) {
-        showNoticeToast("💾 Đã lưu API Key vào bộ nhớ trình duyệt!");
-    }
-}
-
-function loadAiKeys() {
-    try {
-        const raw = safeStorageGet(AI_KEYS_STORAGE);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data.provider && document.getElementById("aiProviderSelect")) {
-            document.getElementById("aiProviderSelect").value = data.provider;
-        }
-        if (data.gemini && document.getElementById("geminiKeysInput")) {
-            document.getElementById("geminiKeysInput").value = data.gemini;
-        }
-        if (data.groq && document.getElementById("groqKeysInput")) {
-            document.getElementById("groqKeysInput").value = data.groq;
-        }
-    } catch (e) {}
-}
-
-function getParsedApiKeysCsv(rawText) {
-    return String(rawText || "")
-        .split(/[\n,;]+/)
-        .map(x => x.trim())
-        .filter(Boolean)
-        .join(",");
 }
 
 function handleVideoSelected(evt) {
@@ -2875,8 +2992,8 @@ async function startProcessing() {
         return;
     }
 
-    const geminiCsv = getParsedApiKeysCsv(document.getElementById("geminiKeysInput")?.value);
-    const groqCsv = getParsedApiKeysCsv(document.getElementById("groqKeysInput")?.value);
+    const geminiCsv = getCleanKeysArray("gemini").join(",");
+    const groqCsv = getCleanKeysArray("groq").join(",");
     if (!geminiCsv && !groqCsv) {
         showNoticeToast("⚠️ Bạn chưa nhập Gemini hoặc Groq API Key trong mục Cài đặt!");
         switchTab("settings");
