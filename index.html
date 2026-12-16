@@ -128,7 +128,6 @@
             gap: 14px;
         }
 
-        /* Tab Views */
         .tab-view { display: none; flex-direction: column; gap: 14px; animation: tabFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
         .tab-view.active { display: flex; }
         @keyframes tabFadeSlide {
@@ -136,7 +135,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* iOS Liquid Glass Floating Bottom Navigation Bar */
         .liquid-nav-dock-wrap {
             position: fixed;
             left: 0;
@@ -145,25 +143,25 @@
             z-index: 500;
             display: flex;
             justify-content: center;
-            padding: 0 14px;
+            padding: 0 12px;
             pointer-events: none;
         }
         .liquid-glass-nav {
             pointer-events: auto;
             position: relative;
             width: 100%;
-            max-width: 420px;
+            max-width: 480px;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             align-items: center;
             padding: 4px;
             border-radius: 36px;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.18);
             backdrop-filter: blur(26px) saturate(210%);
             -webkit-backdrop-filter: blur(26px) saturate(210%);
             border: 1px solid rgba(255, 255, 255, 0.55);
             box-shadow:
-                0 10px 30px rgba(15, 23, 42, 0.10),
+                0 10px 30px rgba(15, 23, 42, 0.12),
                 0 2px 6px rgba(0, 0, 0, 0.04),
                 inset 0 1px 1.5px rgba(255, 255, 255, 0.78);
             overflow: visible;
@@ -172,10 +170,10 @@
             -webkit-user-select: none;
         }
         body.dark-theme .liquid-glass-nav {
-            background: rgba(15, 23, 42, 0.16);
+            background: rgba(15, 23, 42, 0.45);
             border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow:
-                0 12px 34px rgba(0, 0, 0, 0.34),
+                0 12px 34px rgba(0, 0, 0, 0.45),
                 inset 0 1px 1px rgba(255, 255, 255, 0.20);
         }
         .liquid-glass-pill {
@@ -184,29 +182,30 @@
             bottom: 4px;
             left: 0;
             border-radius: 30px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 100%);
             backdrop-filter: blur(8px) brightness(1.06);
             -webkit-backdrop-filter: blur(8px) brightness(1.06);
-            border: 1px solid rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.72);
             box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.06),
+                0 4px 14px rgba(0, 0, 0, 0.08),
                 inset 0 1px 2px rgba(255, 255, 255, 0.85);
-            transition: transform 0.42s cubic-bezier(0.32, 1.38, 0.58, 1), width 0.3s ease, background 0.2s ease, box-shadow 0.2s ease;
-            z-index: 3;
+            transition: transform 0.38s cubic-bezier(0.32, 1.32, 0.58, 1), width 0.28s ease, background 0.2s ease, box-shadow 0.2s ease;
+            z-index: 1;
             pointer-events: none;
             will-change: transform;
         }
         .liquid-glass-pill.dragging {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.09) 100%);
+            transition: none !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
             box-shadow:
-                0 8px 20px rgba(0, 122, 255, 0.16),
+                0 8px 20px rgba(0, 122, 255, 0.22),
                 inset 0 1.5px 2px rgba(255, 255, 255, 0.92);
         }
         body.dark-theme .liquid-glass-pill {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.14) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.42);
             box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.24),
+                0 4px 14px rgba(0, 0, 0, 0.28),
                 inset 0 1px 1.5px rgba(255, 255, 255, 0.26);
         }
         .liquid-nav-btn {
@@ -214,7 +213,7 @@
             z-index: 2;
             background: transparent;
             border: none;
-            padding: 7px 4px;
+            padding: 7px 2px;
             border-radius: 30px;
             display: flex;
             flex-direction: column;
@@ -224,6 +223,7 @@
             color: #1c1c1e;
             text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
             cursor: pointer;
+            touch-action: manipulation;
             transition: color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
             user-select: none;
             -webkit-user-select: none;
@@ -235,8 +235,8 @@
         .liquid-nav-btn.active { color: #007aff; }
         body.dark-theme .liquid-nav-btn.active { color: #60a5fa; }
         .liquid-nav-icon {
-            width: 22px;
-            height: 22px;
+            width: 21px;
+            height: 21px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -244,13 +244,12 @@
         }
         .liquid-nav-btn.active .liquid-nav-icon { transform: scale(1.07); }
         .liquid-nav-label {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 700;
             letter-spacing: -0.1px;
             white-space: nowrap;
         }
 
-        /* Home Page */
         .sub-hero-card {
             background: linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 58, 138, 0.72) 52%, rgba(76, 29, 149, 0.74) 100%);
             backdrop-filter: blur(24px) saturate(185%);
@@ -382,7 +381,6 @@
         input:focus, select:focus, textarea:focus { border-color: var(--primary); }
         input:disabled, button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-        /* AI Models Live Monitor Panel */
         .ai-monitor-box {
             background: linear-gradient(135deg, rgba(59,130,246,0.09), rgba(139,92,246,0.08));
             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -408,7 +406,6 @@
         .ai-model-badge.pending { background: var(--bg-soft); color: var(--text-muted); }
         .ai-model-badge.error { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
 
-        /* Drive Storage Bar */
         .drive-storage-card {
             background: var(--bg-soft); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--border-color);
@@ -419,7 +416,6 @@
         .drive-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); width: 0%; transition: width 0.35s; }
         .drive-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
 
-        /* Upload Zone & Video Stage */
         .upload-zone {
             border: 2px dashed rgba(100, 116, 139, 0.35); border-radius: 16px; padding: 26px 16px; text-align: center;
             background: var(--bg-soft); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -433,7 +429,6 @@
         .canvas-box video { width: 100%; max-height: 360px; display: block; margin: 0 auto; }
         .canvas-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
 
-        /* Config Grid & Collapsible Sections */
         .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         @media (max-width: 520px) { .config-grid { grid-template-columns: 1fr; } }
         .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
@@ -483,7 +478,6 @@
             font-size: 11.5px; display: none;
         }
 
-        /* Subtitle Style Cards */
         .sub-style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
         @media (max-width: 500px) { .sub-style-grid { grid-template-columns: repeat(2, 1fr); } }
         .sub-style-card {
@@ -497,7 +491,6 @@
             display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 800; margin-bottom: 4px;
         }
 
-        /* Circular & 8-Step Progress */
         .circular-progress-box {
             display: none; flex-direction: column; align-items: center;
             padding: 16px 12px; background: var(--bg-soft); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -525,7 +518,6 @@
         .step8-bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.3s; }
         .step8-item.done .step8-bar-fill { background: var(--success); width: 100% !important; }
 
-        /* Transcript Editor */
         .transcript-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
         .seg-card {
             background: var(--bg-soft); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -539,7 +531,6 @@
         .seg-orig { font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; font-style: italic; }
         .seg-edit-input { width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main); font-size: 16px; font-weight: 600; }
 
-        /* Modals */
         .modal-backdrop {
             position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
             display: none; align-items: center; justify-content: center;
@@ -560,7 +551,6 @@
         .modal-title { font-size: 16px; font-weight: 900; }
         .modal-close { background: var(--bg-soft); border: 1px solid var(--border-color); color: var(--text-main); width: 30px; height: 30px; border-radius: 9px; font-size: 16px; cursor: pointer; font-weight: 800; }
 
-        /* History Item */
         .history-item {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
             padding: 10px 12px; background: var(--bg-soft); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -578,7 +568,6 @@
             max-width: 92vw; text-align: center; border: 1px solid #232f48;
         }
 
-        /* Trang Đăng Nhập Riêng Bên Ngoài */
         .login-gate-screen {
             min-height: 100vh;
             min-height: 100dvh;
@@ -710,19 +699,19 @@
         </div>
 
         <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:16px;text-align:center;">
-            🔒 Khu vực giới hạn quyền truy cập. Vui lòng đăng nhập đúng tài khoản để vào studio và kết nối Colab.
+            🔒 Khu vực giới hạn quyền truy cập. Vui lòng đăng nhập đúng tài khoản để vào studio và kết nối máy chủ AI.
         </div>
 
         <form id="loginGateForm" onsubmit="event.preventDefault(); loginFromGatePage();" novalidate>
             <div style="margin-bottom:12px;">
                 <label for="gateUsernameInput" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Tài khoản</label>
-                <input type="text" id="gateUsernameInput" placeholder="Nhập tài khoản..." autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+                <input type="text" id="gateUsernameInput" placeholder="Nhập tài khoản..." enterkeyhint="next" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
             </div>
 
             <div style="margin-bottom:12px;">
                 <label for="gatePasswordInput" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Mật khẩu</label>
                 <div class="pass-input-wrap">
-                    <input type="password" id="gatePasswordInput" placeholder="Nhập mật khẩu..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="padding-right:50px;">
+                    <input type="password" id="gatePasswordInput" placeholder="Nhập mật khẩu..." enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="padding-right:50px;">
                     <button type="button" id="gatePassToggleBtn" class="pass-toggle-btn" onclick="toggleGatePasswordVisibility()" title="Hiện/Ẩn mật khẩu" aria-label="Hiện hoặc ẩn mật khẩu">👁️</button>
                 </div>
             </div>
@@ -739,7 +728,6 @@
             </button>
         </form>
 
-        <!-- Khung liên hệ tác giả & Mã QR Telegram -->
         <div style="margin-top:18px;padding:14px 12px;border-radius:16px;background:linear-gradient(145deg, rgba(30,41,59,0.72), rgba(15,23,42,0.78));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.16);text-align:center;">
             <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;margin-bottom:10px;">
                 💬 Liên hệ tác giả để lấy tài khoản:
@@ -1038,10 +1026,44 @@ function logoutLocalUser() {
     }
 }
 
+function bindLoginEnterNavigation() {
+    const userInp = document.getElementById("gateUsernameInput");
+    const passInp = document.getElementById("gatePasswordInput");
+    const formEl = document.getElementById("loginGateForm");
+
+    if (userInp && passInp) {
+        userInp.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.keyCode === 13) {
+                e.preventDefault();
+                passInp.focus();
+            }
+        });
+    }
+
+    if (passInp) {
+        passInp.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.keyCode === 13) {
+                e.preventDefault();
+                if (formEl && typeof formEl.requestSubmit === "function") {
+                    formEl.requestSubmit();
+                } else {
+                    loginFromGatePage();
+                }
+            }
+        });
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindLoginEnterNavigation);
+} else {
+    bindLoginEnterNavigation();
+}
+
 updateAuthUI();
 </script>
 
-<!-- GIAO DIỆN CHÍNH CỦA WEB APP (HIỂN THỊ SAU KHI ĐĂNG NHẬP) -->
+<!-- GIAO DIỆN CHÍNH CỦA WEB APP -->
 <div id="appMainShell" style="display:none;">
     <main class="container">
         <!-- TAB 1: TRANG CHỦ -->
@@ -1088,7 +1110,7 @@ updateAuthUI();
                     Liên Hệ Tác Giả Nguyễn Đình Anh
                 </div>
                 <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">
-                    Hỗ trợ đăng ký tài khoản sử dụng tool, hướng dẫn chạy Colab tốc độ cao & giải đáp mọi thắc mắc làm Sub tự động.
+                    Hỗ trợ đăng ký tài khoản sử dụng tool, hướng dẫn vận hành máy chủ tốc độ cao & giải đáp mọi thắc mắc làm Sub tự động.
                 </div>
 
                 <div class="tele-action-stack">
@@ -1130,7 +1152,7 @@ updateAuthUI();
                 <div class="card-header">
                     <div class="card-title"><span class="step-num">1</span> Tải Video Lên & Khoanh Vùng Xóa Logo</div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="openHistoryInSettings()">📂 Lịch sử video (<span id="featVideoCount">0</span>)</button>
+                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="switchTab('watch')">🎬 Xem video (<span id="featVideoCount">0</span>)</button>
                         <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;" id="videoMetaBadge">Hỗ trợ MP4, MOV, MKV</span>
                     </div>
                 </div>
@@ -1217,7 +1239,7 @@ updateAuthUI();
                     </div>
 
                     <div id="mimicOrigInfoBanner" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);font-size:11.5px;font-weight:600;">
-                        🎭 <b>Tích hợp sẵn trên Web & Colab:</b> Bộ phát giọng MS Neural (Hoài Mỹ / Nam Minh) & máy phân tích F0 hoạt động trực tiếp trên Web để nghe thử và tạo giọng mẫu ngay lập tức!
+                        🎭 <b>Tích hợp sẵn trên Web & Máy chủ AI:</b> Bộ phát giọng MS Neural (Hoài Mỹ / Nam Minh) & máy phân tích F0 hoạt động trực tiếp trên Web để nghe thử và tạo giọng mẫu ngay lập tức!
                     </div>
 
                     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -1241,108 +1263,109 @@ updateAuthUI();
 
                     <div class="slider-box">
                         <div class="slider-head">
-                            <span>🎵 Âm lượng nhạc nền gốc (Tối đa 1000%)</span>
+                            <span>🎵 Âm lượng nhạc nền / tiếng gốc</span>
                             <span id="origVolumeVal" style="color:var(--primary);">70%</span>
                         </div>
                         <div class="range-stepper-row">
                             <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('origVolume', -5, 'origVolumeVal')">−</button>
-                            <input type="range" id="origVolume" min="0" max="1000" step="5" value="70" oninput="document.getElementById('origVolumeVal').textContent = this.value + '%'">
+                            <input type="range" id="origVolume" min="0" max="200" step="5" value="70" oninput="document.getElementById('origVolumeVal').textContent = this.value + '%'">
                             <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('origVolume', 5, 'origVolumeVal')">+</button>
                         </div>
                     </div>
 
                     <div class="switch-row">
-                        <span>🔇 Tách & xóa giọng nói gốc (Giữ lại nhạc nền sạch)</span>
+                        <span>🔇 Tách & xóa giọng nói gốc (Giữ nhạc nền)</span>
                         <input type="checkbox" id="removeOrigVoice" checked>
                     </div>
                     <div class="switch-row">
-                        <span>🛡️ Chống rè & giới hạn đỉnh âm thanh (Anti-Clipping)</span>
+                        <span>🛡️ Chống rè / vỡ tiếng khi tăng âm lượng lớn</span>
                         <input type="checkbox" id="antiClipping" checked>
                     </div>
                 </div>
 
                 <div class="sub-panel">
                     <div class="sub-panel-title">
-                        <span>💬 Xóa Chữ Gốc & Gắn Phụ Đề Mới</span>
+                        <span>🧹 Xóa Chữ Cứng Gốc & Gắn Phụ Đề Mới</span>
                         <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
-                            <input type="checkbox" id="burnSubToggle" checked style="width:17px;height:17px;accent-color:var(--primary);"> Gắn phụ đề cứng
+                            <input type="checkbox" id="burnSubToggle" checked onchange="markSubtitleNeedsReRender()" style="width:17px;height:17px;accent-color:var(--primary);"> Gắn phụ đề cứng
                         </label>
                     </div>
 
-                    <div class="config-grid">
-                        <div class="field">
-                            <label>Chế độ xóa chữ gốc trên video</label>
-                            <select id="eraseMode">
-                                <option value="xoa_ai_lama" selected>✨ Xóa sạch nền chữ 1:1 HD (SimpleLama AI)</option>
-                                <option value="tat">🚫 Không xóa chữ gốc</option>
-                            </select>
+                    <div class="field" style="margin-bottom:8px;">
+                        <label>Chế độ xóa phụ đề cứng gốc trong video</label>
+                        <select id="eraseMode">
+                            <option value="xoa_ai_lama" selected>✨ Tự động quét OCR & Tẩy sạch chữ gốc 1:1</option>
+                            <option value="tat">🚫 Tắt tự động (Chỉ xóa vùng Logo đã khoanh tay)</option>
+                        </select>
+                    </div>
+
+                    <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Chọn kiểu hiển thị phụ đề</label>
+                    <div class="sub-style-grid">
+                        <div class="sub-style-card active" data-style="mac_dinh" onclick="selectSubStyle('mac_dinh')">
+                            <div class="sub-preview-pill" style="background:rgba(0,0,0,0.75);color:#fff;">Phụ đề chuẩn</div>
+                            <div style="font-size:11px;font-weight:700;">Mặc định</div>
                         </div>
+                        <div class="sub-style-card" data-style="vang_dien_anh" onclick="selectSubStyle('vang_dien_anh')">
+                            <div class="sub-preview-pill" style="background:#0f172a;color:#fde047;">Vàng điện ảnh</div>
+                            <div style="font-size:11px;font-weight:700;">Phim bộ</div>
+                        </div>
+                        <div class="sub-style-card" data-style="trang_khong_nen" onclick="selectSubStyle('trang_khong_nen')">
+                            <div class="sub-preview-pill" style="background:#334155;color:#fff;text-shadow:0 1px 3px #000;">Viền đen nét</div>
+                            <div style="font-size:11px;font-weight:700;">Không hộp nền</div>
+                        </div>
+                        <div class="sub-style-card" data-style="nen_trang_chu_den" onclick="selectSubStyle('nen_trang_chu_den')">
+                            <div class="sub-preview-pill" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;">Nền trắng</div>
+                            <div style="font-size:11px;font-weight:700;">Review sáng</div>
+                        </div>
+                        <div class="sub-style-card" data-style="chu_lon_tiktok" onclick="selectSubStyle('chu_lon_tiktok')">
+                            <div class="sub-preview-pill" style="background:#0f172a;color:#38bdf8;font-size:12px;">TIKTOK HOT</div>
+                            <div style="font-size:11px;font-weight:700;">Chữ to nổi bật</div>
+                        </div>
+                    </div>
+
+                    <div class="config-grid" style="margin-top:8px;">
                         <div class="field">
-                            <label>Vị trí hiển thị phụ đề mới</label>
+                            <label>Vị trí đặt phụ đề</label>
                             <select id="subPosition" onchange="markSubtitleNeedsReRender()">
-                                <option value="bottom" selected>⬇️ Phía dưới màn hình (Chuẩn)</option>
-                                <option value="middle">⏺️ Chính giữa màn hình</option>
-                                <option value="top">⬆️ Phía trên màn hình</option>
+                                <option value="bottom" selected>⬇️ Phía dưới khung hình</option>
+                                <option value="middle">⏺️ Ở giữa khung hình</option>
+                                <option value="top">⬆️ Phía trên khung hình</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="field" style="margin-top:8px;">
-                        <label>Phong cách hiển thị chữ phụ đề</label>
-                        <div class="sub-style-grid">
-                            <div class="sub-style-card active" data-style="mac_dinh" onclick="selectSubStyle('mac_dinh')">
-                                <div class="sub-preview-pill" style="background:rgba(0,0,0,0.75);color:#fff;">Nền đen mờ</div>
-                                <div style="font-size:11px;font-weight:700;">Mặc định</div>
+                        <div class="field">
+                            <label>Kích thước chữ phụ đề: <b id="subScaleVal" style="color:var(--primary);">100%</b></label>
+                            <div class="range-stepper-row">
+                                <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('subScale', -5, 'subScaleVal'); markSubtitleNeedsReRender();">−</button>
+                                <input type="range" id="subScale" min="60" max="180" step="5" value="100" oninput="document.getElementById('subScaleVal').textContent = this.value + '%'; markSubtitleNeedsReRender();">
+                                <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('subScale', 5, 'subScaleVal'); markSubtitleNeedsReRender();">+</button>
                             </div>
-                            <div class="sub-style-card" data-style="vang_dien_anh" onclick="selectSubStyle('vang_dien_anh')">
-                                <div class="sub-preview-pill" style="background:#1e293b;color:#fde047;text-shadow:0 1px 2px #000;">Chữ vàng</div>
-                                <div style="font-size:11px;font-weight:700;">Điện ảnh</div>
-                            </div>
-                            <div class="sub-style-card" data-style="trang_khong_nen" onclick="selectSubStyle('trang_khong_nen')">
-                                <div class="sub-preview-pill" style="background:#334155;color:#fff;text-shadow:0 1px 3px #000;">Viền đen</div>
-                                <div style="font-size:11px;font-weight:700;">Trong suốt</div>
-                            </div>
-                            <div class="sub-style-card" data-style="nen_trang_chu_den" onclick="selectSubStyle('nen_trang_chu_den')">
-                                <div class="sub-preview-pill" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;">Nền trắng</div>
-                                <div style="font-size:11px;font-weight:700;">Thẻ sáng</div>
-                            </div>
-                            <div class="sub-style-card" data-style="chu_lon_tiktok" onclick="selectSubStyle('chu_lon_tiktok')">
-                                <div class="sub-preview-pill" style="background:#0f172a;color:#38bdf8;font-weight:900;">CHỮ LỚN</div>
-                                <div style="font-size:11px;font-weight:700;">TikTok / Reels</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="slider-box">
-                        <div class="slider-head">
-                            <span>🔠 Cỡ chữ phụ đề</span>
-                            <span id="subScaleVal" style="color:var(--primary);">100%</span>
-                        </div>
-                        <div class="range-stepper-row">
-                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('subScale', -5, 'subScaleVal', true)">−</button>
-                            <input type="range" id="subScale" min="70" max="160" step="5" value="100" oninput="document.getElementById('subScaleVal').textContent = this.value + '%'; markSubtitleNeedsReRender();">
-                            <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('subScale', 5, 'subScaleVal', true)">+</button>
                         </div>
                     </div>
                 </div>
+            </section>
 
-                <div style="margin-top:14px;">
-                    <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">
-                        🚀 Bắt Đầu Dịch & Nhại Giọng Gốc 100%
-                    </button>
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI & Theo Dõi Tiến Trình</div>
+                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="activeJobBadge">Sẵn sàng</span>
                 </div>
+
+                <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">
+                    🚀 Bắt Đầu Dịch & Nhại Giọng Gốc 100%
+                </button>
 
                 <div class="circular-progress-box" id="circularProgressBox">
-                    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:8px;" id="activeJobBadge">Mã tác vụ: ---</div>
+                    <svg width="0" height="0" style="position:absolute;">
+                        <defs>
+                            <linearGradient id="gradProgress" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#3b82f6"/>
+                                <stop offset="50%" stop-color="#8b5cf6"/>
+                                <stop offset="100%" stop-color="#10b981"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
                     <div class="circle-wrap">
                         <svg viewBox="0 0 120 120">
-                            <defs>
-                                <linearGradient id="gradProgress" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#3b82f6"/>
-                                    <stop offset="50%" stop-color="#8b5cf6"/>
-                                    <stop offset="100%" stop-color="#10b981"/>
-                                </linearGradient>
-                            </defs>
                             <circle class="circle-bg" cx="60" cy="60" r="52"></circle>
                             <circle class="circle-fg" id="circleFg" cx="60" cy="60" r="52"></circle>
                         </svg>
@@ -1351,22 +1374,28 @@ updateAuthUI();
                             <div class="circle-sub" id="circleStepText">Nấc 1/8</div>
                         </div>
                     </div>
-                    <div style="font-size:12.5px;font-weight:800;text-align:center;margin-bottom:10px;" id="liveStatusMsg">Đang khởi tạo...</div>
-                    <div style="display:flex;gap:8px;margin-bottom:6px;">
+                    <div style="font-size:13px;font-weight:800;text-align:center;" id="liveStatusMsg">Đang chuẩn bị...</div>
+                    <div style="display:flex;gap:8px;margin-top:10px;">
                         <button type="button" class="btn btn-outline" id="pauseResumeBtn" style="padding:7px 12px;font-size:12px;" onclick="togglePauseResumeActiveJob()">⏸ Tạm dừng</button>
-                        <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="downloadCheckpointZip()">💾 Tải điểm lưu</button>
+                        <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="downloadCheckpointZip()">📦 Tải bản lưu</button>
                     </div>
                     <div class="steps-8-list" id="steps8List"></div>
                 </div>
             </section>
+        </div>
 
-            <section class="card" id="section4Card" style="display:none;flex-direction:column;gap:12px;">
+        <!-- TAB 3: XEM VIDEO (NÚT THỨ 3 TRÊN DOCK - GỒM LỊCH SỬ & KHUNG XEM VIDEO ẨN/HIỆN) -->
+        <div id="view-watch" class="tab-view">
+            <section class="card" id="section4Card" style="display:none;">
                 <div class="card-header" style="margin-bottom:0;">
-                    <div class="card-title"><span class="step-num">4</span> Video Thành Phẩm & Kịch Bản Phân Vai</div>
-                    <span style="font-size:11px;font-weight:800;color:var(--success);" id="resultAiEngineTag"></span>
+                    <div class="card-title"><span class="step-num">▶</span> Xem Video Thành Phẩm & Kịch Bản Phân Vai</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:11px;font-weight:800;color:var(--success);" id="resultAiEngineTag"></span>
+                        <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11px;" onclick="hideVideoPlayerPanel()" title="Đóng trình phát">✕ Đóng</button>
+                    </div>
                 </div>
 
-                <div style="font-size:13px;font-weight:800;" id="resultTitle"></div>
+                <div style="font-size:13px;font-weight:800;" id="resultTitle">🎬 Chưa chọn video thành phẩm</div>
                 <div id="videoFetchBanner" style="display:none;padding:10px;border-radius:10px;background:var(--bg-soft);font-size:12px;font-weight:700;text-align:center;"></div>
 
                 <div class="canvas-box">
@@ -1388,11 +1417,27 @@ updateAuthUI();
                     <div style="font-size:13px;font-weight:800;">✍️ Chỉnh sửa lời thoại & nhân vật</div>
                     <button type="button" class="btn btn-primary" id="reRenderSubBtn" style="display:none;padding:6px 11px;font-size:11.5px;" onclick="applyEditedSubtitles()">🔄 Cập nhật lại phụ đề vào Video</button>
                 </div>
-                <div class="transcript-box" id="transcriptBox"></div>
+                <div class="transcript-box" id="transcriptBox">
+                    <div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Chọn video từ lịch sử bên dưới để xem kịch bản lời thoại.</div>
+                </div>
+            </section>
+
+            <section class="card" id="watchHistoryCard">
+                <div class="card-header">
+                    <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="syncJobsFromServer(true)">🔄 Đồng bộ</button>
+                        <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="watchHistoryCountBadge">0 video</span>
+                    </div>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">
+                    💡 Bấm <b>▶️ Xem</b> ở video bất kỳ bên dưới để mở trình phát video. Khi chuyển sang tab khác, khung xem video sẽ tự động thu gọn trong khi tác vụ vẫn chạy ngầm.
+                </div>
+                <div id="watchHistoryListContainer"></div>
             </section>
         </div>
 
-        <!-- TAB 3: CÀI ĐẶT (ĐÃ GỘP PHẦN MENU LÊN ĐẦU) -->
+        <!-- TAB 4: CÀI ĐẶT (NẰM Ở GÓC PHẢI CÙNG THANH ĐIỀU HƯỚNG) -->
         <div id="view-settings" class="tab-view">
             <section class="card" id="accountSessionCard">
                 <div class="card-header" style="margin-bottom:10px;">
@@ -1413,17 +1458,9 @@ updateAuthUI();
                 </div>
             </section>
 
-            <section class="card" id="historySectionCard">
-                <div class="card-header">
-                    <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
-                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="menuHistoryCountBadge">0 video</span>
-                </div>
-                <div id="historyListContainer"></div>
-            </section>
-
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title">⚙️ Kết Nối Máy Chủ Colab & Cài Đặt AI</div>
+                    <div class="card-title">⚙️ Kết Nối Máy Chủ AI & Cài Đặt Hệ Thống</div>
                     <div class="status-badge" id="settingsServerBadge" onclick="checkServer(true)">
                         <span class="dot" id="settingsServerDot"></span>
                         <span id="settingsServerText">Kiểm tra</span>
@@ -1431,34 +1468,34 @@ updateAuthUI();
                 </div>
 
                 <div class="field" style="margin-bottom:10px;">
-                    <label>🔗 Link máy chủ Google Colab (TryCloudflare URL)</label>
+                    <label>🔗 Link máy chủ xử lý AI (Server URL)</label>
                     <div class="input-group">
                         <input type="text" id="apiUrl" placeholder="https://xxxx.trycloudflare.com">
-                        <button type="button" class="btn btn-outline" style="padding:10px 11px;" onclick="pasteColabUrlFromClipboard()">📋 Dán</button>
+                        <button type="button" class="btn btn-outline" style="padding:10px 11px;" onclick="pasteServerUrlFromClipboard()">📋 Dán</button>
                         <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="saveAndCheckServer()">Kết nối</button>
                     </div>
                 </div>
 
                 <div class="ai-monitor-box">
                     <div class="ai-monitor-head">
-                        <span class="ai-monitor-title">🧠 Trạng thái 5 Mô hình AI trên Colab</span>
+                        <span class="ai-monitor-title">🧠 Trạng thái 5 Mô hình AI trên Máy chủ</span>
                         <span style="font-size:11px;font-weight:800;" id="aiMonitorOverallPct">0% (0/5)</span>
                     </div>
                     <div class="ai-monitor-bar"><div class="ai-monitor-fill" id="aiMonitorFill"></div></div>
-                    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;" id="aiMonitorAction">Chưa kết nối tới máy chủ Colab...</div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;" id="aiMonitorAction">Chưa kết nối tới máy chủ AI...</div>
                     <div id="aiPackagesList" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;"></div>
                     <div id="aiModelsList"></div>
                 </div>
 
                 <div class="drive-storage-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;">
-                        <span>☁️ Bộ nhớ Google Drive Colab</span>
+                        <span>☁️ Bộ nhớ lưu trữ Máy chủ</span>
                         <span id="driveStorageText">---</span>
                     </div>
                     <div class="drive-bar-track"><div class="drive-bar-fill" id="driveBarFill"></div></div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
                         <span id="driveAppUsageText">Dữ liệu nđa tool: 0 MB</span>
-                        <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupColabStorage()">🧹 Dọn sạch tệp video tạm</button>
+                        <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupServerStorage()">🧹 Dọn sạch tệp video tạm</button>
                     </div>
                 </div>
             </section>
@@ -1478,7 +1515,7 @@ updateAuthUI();
                 </div>
                 <div class="field" style="margin-bottom:10px;">
                     <label>Gemini API Keys (mỗi key 1 dòng hoặc cách nhau dấu phẩy)</label>
-                    <textarea id="geminiKeysInput" rows="2" placeholder="AQ..."></textarea>
+                    <textarea id="geminiKeysInput" rows="2" placeholder="AIza..."></textarea>
                     <div class="key-action-bar">
                         <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="pasteKeyToTextarea('geminiKeysInput')">📋 Dán Key</button>
                         <button type="button" class="btn btn-primary" style="padding:6px 11px;font-size:11.5px;" onclick="saveAiKeys(true)">💾 Lưu Key</button>
@@ -1513,14 +1550,14 @@ updateAuthUI();
         </div>
     </main>
 
-    <!-- THANH ĐIỀU HƯỚNG NỔI HIỆU ỨNG LIQUID GLASS PHÍA DƯỚI -->
+    <!-- THANH ĐIỀU HƯỚNG NỔI 4 NÚT HIỆU ỨNG LIQUID GLASS PHÍA DƯỚI (CÀI ĐẶT Ở GÓC PHẢI) -->
     <div class="liquid-nav-dock-wrap">
         <nav class="liquid-glass-nav" id="liquidGlassNav" aria-label="Điều hướng chính">
             <div class="liquid-glass-pill" id="liquidNavPill"></div>
 
             <button type="button" class="liquid-nav-btn active" data-tab="home" onclick="switchTab('home')">
                 <span class="liquid-nav-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/>
                     </svg>
                 </span>
@@ -1529,16 +1566,25 @@ updateAuthUI();
 
             <button type="button" class="liquid-nav-btn" data-tab="features" onclick="switchTab('features')">
                 <span class="liquid-nav-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4"/><path d="M15 15h2"/><path d="M7 11h10"/>
                     </svg>
                 </span>
                 <span class="liquid-nav-label">Chức năng</span>
             </button>
 
+            <button type="button" class="liquid-nav-btn" data-tab="watch" onclick="switchTab('watch')">
+                <span class="liquid-nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 8.5 16 12 10 15.5 10 8.5"/>
+                    </svg>
+                </span>
+                <span class="liquid-nav-label">Xem video</span>
+            </button>
+
             <button type="button" class="liquid-nav-btn" data-tab="settings" onclick="switchTab('settings')">
                 <span class="liquid-nav-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                 </span>
@@ -1593,8 +1639,8 @@ updateAuthUI();
 </div>
 
 <!-- MODAL TẠO GIỌNG NHẠI TỪ FILE MẪU RIÊNG -->
-<div class="modal-backdrop" id="cloneVoiceModal">
-    <div class="modal-card" style="max-width:440px;">
+<div class="modal-backdrop" id="cloneVoiceModal" onclick="if (event.target === this) closeModal('cloneVoiceModal');">
+    <div class="modal-card" style="max-width:440px;" onclick="event.stopPropagation();">
         <div class="modal-head">
             <div class="modal-title">🧬 Tạo Giọng Nhại Từ File Mẫu Riêng</div>
             <button type="button" class="modal-close" onclick="closeModal('cloneVoiceModal')">✕</button>
@@ -1609,7 +1655,7 @@ updateAuthUI();
 
 <div class="toast-banner" id="toastBanner"></div>
 
-<!-- KHỐI MÃ XỬ LÝ LÕI ĐỒNG BỘ VỚI SERVER COLAB & BỘ GIỌNG TÍCH HỢP TRÊN WEB -->
+<!-- KHỐI MÃ XỬ LÝ LÕI ĐỒNG BỘ VỚI MÁY CHỦ AI & BỘ GIỌNG TÍCH HỢP TRÊN WEB -->
 <script>
 const AI_KEYS_STORAGE = "nda_ai_keys_v3";
 const HISTORY_KEY = "nda_job_history_v3";
@@ -1647,21 +1693,25 @@ let previewAudioObj = null;
 const voicePreviewBlobCache = new Map();
 
 let currentActiveTab = "home";
-const TAB_ORDER = ["home", "features", "settings"];
+const TAB_ORDER = ["home", "features", "watch", "settings"];
 let isDraggingLiquidNav = false;
+let isVideoPlayerOpenedFromHistory = false;
+let toastHideTimer = null;
 
 function showNoticeToast(msg, duration = 3400) {
     const el = document.getElementById("toastBanner");
     if (!el) return;
     el.textContent = msg;
     el.style.display = "block";
-    clearTimeout(el._t);
-    el._t = setTimeout(() => { el.style.display = "none"; }, duration);
+    clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(() => {
+        el.style.display = "none";
+    }, duration);
 }
 
 function getCleanApiUrl() {
-    if (!isUserAuthenticated()) return "";
-    let raw = (document.getElementById("apiUrl")?.value || safeStorageGet(TOKEN_KEY) || "").trim();
+    const inp = document.getElementById("apiUrl");
+    const raw = (inp?.value || safeStorageGet(TOKEN_KEY) || "").trim();
     return raw.replace(/\/+$/, "");
 }
 
@@ -1669,32 +1719,251 @@ function openModal(id) {
     const el = document.getElementById(id);
     if (el) el.style.display = "flex";
 }
+
 function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
 }
+
 function openWelcomeModal() {
-    openWelcomeModalNow();
+    openModal("welcomeModal");
 }
+
 function openCloneVoiceModal() {
     renderSavedCustomVoices();
     openModal("cloneVoiceModal");
 }
 
-function positionLiquidNavPill(tabKey, immediate = false) {
+function adjustRangeSlider(inputId, delta, labelId) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const min = Number(inp.min || 0);
+    const max = Number(inp.max || 100);
+    const next = Math.max(min, Math.min(max, Number(inp.value || 0) + delta));
+    inp.value = String(next);
+    const lbl = document.getElementById(labelId);
+    if (lbl) lbl.textContent = `${next}%`;
+}
+
+function toggleDarkMode(isDark) {
+    document.body.classList.toggle("dark-theme", Boolean(isDark));
+    safeStorageSet(DARK_MODE_KEY, isDark ? "1" : "0", 365);
+}
+
+function applySavedAppIcon() {
+    const dataUrl = safeStorageGet(APP_ICON_KEY);
+    if (!dataUrl) return;
+    ["headerAppIcon", "gateAppIcon"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = `<img src="${dataUrl}" alt="App Icon">`;
+    });
+}
+
+function handleAppIconUpload(evt) {
+    const file = evt.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        const res = String(reader.result || "");
+        if (res) {
+            safeStorageSet(APP_ICON_KEY, res, 365);
+            applySavedAppIcon();
+            showNoticeToast("✅ Đã cập nhật ảnh đại diện ứng dụng!");
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+async function pasteKeyToTextarea(textareaId) {
+    try {
+        const txt = await navigator.clipboard.readText();
+        if (!txt || !txt.trim()) {
+            return showNoticeToast("⚠️ Bộ nhớ tạm đang trống!");
+        }
+        const ta = document.getElementById(textareaId);
+        if (ta) {
+            const cur = ta.value.trim();
+            ta.value = cur ? `${cur}\n${txt.trim()}` : txt.trim();
+            saveAiKeys(true);
+        }
+    } catch (e) {
+        showNoticeToast("⚠️ Trình duyệt chặn đọc Clipboard, hãy nhấn giữ ô nhập và chọn Dán.");
+    }
+}
+
+async function testAllApiKeys() {
+    const url = getCleanApiUrl();
+    if (!url) {
+        return showNoticeToast("⚠️ Vui lòng kết nối link máy chủ AI trước khi kiểm tra Key!");
+    }
+    const gCsv = getParsedApiKeysCsv(document.getElementById("geminiKeysInput")?.value);
+    const qCsv = getParsedApiKeysCsv(document.getElementById("groqKeysInput")?.value);
+    if (!gCsv && !qCsv) {
+        return showNoticeToast("⚠️ Vui lòng nhập ít nhất 1 Gemini hoặc Groq API Key!");
+    }
+
+    const box = document.getElementById("apiKeyCheckResultBox");
+    if (box) {
+        box.style.display = "block";
+        box.innerHTML = "⏳ Đang kiểm tra tính hợp lệ của các API Key...";
+    }
+
+    try {
+        const res = await fetch(`${url}/api/test_keys`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gemini_keys_csv: gCsv, groq_keys_csv: qCsv })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi kiểm tra Key");
+
+        const gList = data.results?.gemini || [];
+        const qList = data.results?.groq || [];
+        const lines = [];
+        gList.forEach(item => {
+            lines.push(`<div>${item.ok ? "✅" : "❌"} <b>Gemini #${item.index}</b> (${escapeHtml(item.masked)}): ${escapeHtml(item.detail)}</div>`);
+        });
+        qList.forEach(item => {
+            lines.push(`<div>${item.ok ? "✅" : "❌"} <b>Groq #${item.index}</b> (${escapeHtml(item.masked)}): ${escapeHtml(item.detail)}</div>`);
+        });
+        if (box) {
+            box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${data.ok_count}/${data.total_count} Key hoạt động</div>` + lines.join("");
+        }
+        showNoticeToast(`🧪 Kiểm tra xong: ${data.ok_count}/${data.total_count} Key hoạt động!`);
+    } catch (e) {
+        if (box) box.innerHTML = `❌ Lỗi kiểm tra API: ${escapeHtml(e.message)}`;
+        showNoticeToast("❌ Không kiểm tra được API Key: " + e.message);
+    }
+}
+
+function synthesizeBrowserPreviewAudio(sampleText, voiceMode, tgtLang, customVoice) {
+    return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+            resolve(false);
+            return;
+        }
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(sampleText);
+            const langMap = { vi: "vi-VN", en: "en-US", "zh-cn": "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+            utter.lang = langMap[tgtLang] || "vi-VN";
+            const isMale = (customVoice && customVoice.gender === "male") || String(voiceMode).startsWith("male_") || voiceMode === "single_male";
+            utter.pitch = isMale ? 0.85 : 1.08;
+            utter.rate = String(voiceMode).includes("fast") ? 1.2 : 1.02;
+            utter.onend = () => resolve(true);
+            utter.onerror = () => resolve(false);
+            window.speechSynthesis.speak(utter);
+            setTimeout(() => resolve(true), 250);
+        } catch (e) {
+            resolve(false);
+        }
+    });
+}
+
+async function previewSelectedVoice() {
+    const url = getCleanApiUrl();
+    const rawVoiceMode = document.getElementById("voiceMode")?.value || "mimic_orig";
+    const tgtLang = document.getElementById("tgtLang")?.value || "vi";
+    const btn = document.getElementById("previewVoiceBtn");
+    const audioEl = document.getElementById("voicePreviewAudioEl");
+
+    let voiceMode = rawVoiceMode;
+    let customVoice = null;
+    if (rawVoiceMode.startsWith("custom_idx_")) {
+        const idx = Number(rawVoiceMode.replace("custom_idx_", ""));
+        const list = getSavedCustomVoices();
+        if (list[idx]) {
+            voiceMode = "custom";
+            customVoice = list[idx];
+        }
+    }
+
+    const sampleTexts = {
+        vi: "Xin chào, đây là giọng đọc AI lồng tiếng tự động chuẩn tự nhiên của nđa tool.",
+        en: "Hello, this is the natural AI dubbing voice preview from nda tool.",
+        "zh-cn": "你好，这是智能配音系统的自然语音试听。",
+        ja: "こんにちは、これはAI自動吹き替えの音声プレビューです。",
+        ko: "안녕하세요, AI 자동 더빙 음성 미리듣기입니다."
+    };
+    const sampleText = sampleTexts[tgtLang] || sampleTexts.vi;
+
+    try {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "⏳ Đang tạo giọng thử...";
+        }
+        if (url) {
+            const cacheKey = `${url}|${voiceMode}|${tgtLang}|${JSON.stringify(customVoice || {})}`;
+            let blobUrl = voicePreviewBlobCache.get(cacheKey);
+            if (!blobUrl) {
+                const res = await fetch(`${url}/api/preview_voice`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        voice_mode: voiceMode,
+                        tgt_lang: tgtLang,
+                        text: sampleText,
+                        custom_voice: customVoice
+                    })
+                });
+                if (res.ok) {
+                    const blob = await res.blob();
+                    blobUrl = URL.createObjectURL(blob);
+                    voicePreviewBlobCache.set(cacheKey, blobUrl);
+                }
+            }
+            if (blobUrl && audioEl) {
+                audioEl.src = blobUrl;
+                audioEl.style.display = "block";
+                await audioEl.play().catch(() => {});
+                showNoticeToast("🔊 Đang phát giọng nghe thử từ máy chủ AI!");
+                return;
+            }
+        }
+
+        const didSpeak = await synthesizeBrowserPreviewAudio(sampleText, voiceMode, tgtLang, customVoice);
+        if (didSpeak) {
+            showNoticeToast("🔊 Đang phát nghe thử giọng qua bộ tổng hợp trình duyệt!");
+        } else {
+            showNoticeToast("⚠️ Chưa kết nối máy chủ hoặc trình duyệt không hỗ trợ phát giọng mẫu.");
+        }
+    } catch (e) {
+        showNoticeToast("❌ Lỗi nghe thử giọng: " + e.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🔊 Nghe thử";
+        }
+    }
+}
+
+/* ==========================================================================
+   ĐIỀU KHIỂN THANH TAB LIQUID GLASS (BẤM & VUỐT MƯỢT MÀ KHÔNG LỖI)
+   ========================================================================== */
+function positionLiquidNavPill(tabKey, instant = false) {
     const nav = document.getElementById("liquidGlassNav");
     const pill = document.getElementById("liquidNavPill");
     if (!nav || !pill) return;
-    const btn = nav.querySelector(`.liquid-nav-btn[data-tab="${tabKey}"]`);
-    if (!btn) return;
-    if (immediate) {
+
+    const idx = Math.max(0, TAB_ORDER.indexOf(tabKey));
+    const navWidth = nav.clientWidth;
+    if (navWidth <= 0) return;
+
+    const pad = 4;
+    const innerWidth = Math.max(0, navWidth - pad * 2);
+    const slotWidth = innerWidth / TAB_ORDER.length;
+    const targetX = pad + idx * slotWidth;
+
+    if (instant) {
+        const prevTransition = pill.style.transition;
         pill.style.transition = "none";
-    }
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.transform = `translateX(${btn.offsetLeft}px)`;
-    if (immediate) {
+        pill.style.width = `${slotWidth}px`;
+        pill.style.transform = `translate3d(${targetX}px, 0, 0)`;
         void pill.offsetWidth;
-        pill.style.transition = "";
+        pill.style.transition = prevTransition || "";
+    } else {
+        pill.style.width = `${slotWidth}px`;
+        pill.style.transform = `translate3d(${targetX}px, 0, 0)`;
     }
 }
 
@@ -1703,128 +1972,72 @@ function initLiquidGlassDragGestures() {
     const pill = document.getElementById("liquidNavPill");
     if (!nav || !pill) return;
 
-    const btns = Array.from(nav.querySelectorAll(".liquid-nav-btn"));
     let startX = 0;
-    let startPillLeft = 0;
-    let hasMoved = false;
-    let hoveredTab = currentActiveTab;
+    let moved = false;
 
-    const getClientX = (e) => (e.touches && e.touches.length ? e.touches[0].clientX : e.clientX);
-
-    const updateDragPosition = (clientX) => {
-        const navRect = nav.getBoundingClientRect();
-        const pad = 4;
-        const pillW = pill.offsetWidth || (navRect.width - pad * 2) / btns.length;
-        const minLeft = pad;
-        const maxLeft = Math.max(minLeft, navRect.width - pillW - pad);
-
-        let rawLeft = startPillLeft + (clientX - startX);
-        if (rawLeft < minLeft) {
-            rawLeft = minLeft - Math.min(10, (minLeft - rawLeft) * 0.25);
-        } else if (rawLeft > maxLeft) {
-            rawLeft = maxLeft + Math.min(10, (rawLeft - maxLeft) * 0.25);
-        }
-
-        pill.style.transition = "none";
-        pill.style.transform = `translateX(${rawLeft}px) scale(1.06, 1.1)`;
-
-        const pillCenter = rawLeft + pillW * 0.5;
-        let closestBtn = btns[0];
-        let minDist = Infinity;
-        btns.forEach((b) => {
-            const bCenter = b.offsetLeft + b.offsetWidth * 0.5;
-            const d = Math.abs(pillCenter - bCenter);
-            if (d < minDist) {
-                minDist = d;
-                closestBtn = b;
-            }
-        });
-
-        if (closestBtn && closestBtn.dataset.tab) {
-            hoveredTab = closestBtn.dataset.tab;
-            btns.forEach((b) => b.classList.toggle("active", b.dataset.tab === hoveredTab));
-        }
+    const getTabAtClientX = (clientX) => {
+        const rect = nav.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width - 1, clientX - rect.left));
+        const idx = Math.min(TAB_ORDER.length - 1, Math.floor((relX / Math.max(1, rect.width)) * TAB_ORDER.length));
+        return { idx, tabKey: TAB_ORDER[idx], rect };
     };
 
-    const onDragStart = (e) => {
-        if (!isUserAuthenticated()) return;
+    nav.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
         isDraggingLiquidNav = true;
-        hasMoved = false;
-        hoveredTab = currentActiveTab;
-        startX = getClientX(e);
-        const curBtn = nav.querySelector(`.liquid-nav-btn[data-tab="${currentActiveTab}"]`);
-        startPillLeft = curBtn ? curBtn.offsetLeft : 4;
-        pill.classList.add("dragging");
-    };
+        moved = false;
+        startX = e.clientX;
+    });
 
-    const onDragMove = (e) => {
+    nav.addEventListener("pointermove", (e) => {
         if (!isDraggingLiquidNav) return;
-        const cx = getClientX(e);
-        if (Math.abs(cx - startX) > 4) {
-            hasMoved = true;
+        if (Math.abs(e.clientX - startX) > 6) {
+            moved = true;
+            pill.classList.add("dragging");
+            const { rect } = getTabAtClientX(e.clientX);
+            const pad = 4;
+            const innerWidth = Math.max(0, rect.width - pad * 2);
+            const slotWidth = innerWidth / TAB_ORDER.length;
+            const clampedX = Math.max(pad, Math.min(rect.width - pad - slotWidth, e.clientX - rect.left - slotWidth / 2));
+            pill.style.width = `${slotWidth}px`;
+            pill.style.transform = `translate3d(${clampedX}px, 0, 0)`;
         }
-        if (hasMoved) {
-            if (e.cancelable) e.preventDefault();
-            updateDragPosition(cx);
-        }
-    };
+    });
 
-    const onDragEnd = () => {
+    const endGesture = (e) => {
         if (!isDraggingLiquidNav) return;
         isDraggingLiquidNav = false;
         pill.classList.remove("dragging");
-        pill.style.transition = "";
-        if (hasMoved) {
-            switchTab(hoveredTab);
+        if (moved && e && typeof e.clientX === "number") {
+            const { tabKey } = getTabAtClientX(e.clientX);
+            switchTab(tabKey);
         } else {
             positionLiquidNavPill(currentActiveTab, false);
         }
     };
 
-    nav.addEventListener("touchstart", onDragStart, { passive: true });
-    window.addEventListener("touchmove", onDragMove, { passive: false });
-    window.addEventListener("touchend", onDragEnd);
+    nav.addEventListener("pointerup", endGesture);
+    nav.addEventListener("pointercancel", () => {
+        isDraggingLiquidNav = false;
+        pill.classList.remove("dragging");
+        positionLiquidNavPill(currentActiveTab, false);
+    });
+}
 
-    nav.addEventListener("mousedown", onDragStart);
-    window.addEventListener("mousemove", onDragMove);
-    window.addEventListener("mouseup", onDragEnd);
-
-    const mainShell = document.getElementById("appMainShell");
-    if (mainShell) {
-        let swipeStartX = 0;
-        let swipeStartY = 0;
-        let swipeAllowed = false;
-
-        mainShell.addEventListener("touchstart", (e) => {
-            if (isDraggingLiquidNav || e.touches.length !== 1) {
-                swipeAllowed = false;
-                return;
-            }
-            const tag = (e.target.tagName || "").toLowerCase();
-            if (["input", "textarea", "select", "canvas", "video"].includes(tag) || e.target.closest(".transcript-box, .liquid-glass-nav")) {
-                swipeAllowed = false;
-                return;
-            }
-            swipeAllowed = true;
-            swipeStartX = e.touches[0].clientX;
-            swipeStartY = e.touches[0].clientY;
-        }, { passive: true });
-
-        mainShell.addEventListener("touchend", (e) => {
-            if (!swipeAllowed || isDraggingLiquidNav || !e.changedTouches.length) return;
-            swipeAllowed = false;
-            const dx = e.changedTouches[0].clientX - swipeStartX;
-            const dy = e.changedTouches[0].clientY - swipeStartY;
-            if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.55) {
-                const curIdx = TAB_ORDER.indexOf(currentActiveTab);
-                if (dx < 0 && curIdx < TAB_ORDER.length - 1) {
-                    switchTab(TAB_ORDER[curIdx + 1]);
-                } else if (dx > 0 && curIdx > 0) {
-                    switchTab(TAB_ORDER[curIdx - 1]);
-                }
-            }
-        }, { passive: true });
+function hideVideoPlayerPanel() {
+    isVideoPlayerOpenedFromHistory = false;
+    const sec4 = document.getElementById("section4Card");
+    if (sec4) sec4.style.display = "none";
+    const resVid = document.getElementById("resultVideo");
+    if (resVid) {
+        resVid.pause();
     }
+}
+
+function showVideoPlayerPanel() {
+    isVideoPlayerOpenedFromHistory = true;
+    const sec4 = document.getElementById("section4Card");
+    if (sec4) sec4.style.display = "flex";
 }
 
 function switchTab(tabKey) {
@@ -1835,7 +2048,18 @@ function switchTab(tabKey) {
     if (tabKey === "menu") {
         tabKey = "settings";
     }
+    if (!TAB_ORDER.includes(tabKey)) {
+        tabKey = "home";
+    }
+
+    const prevTab = currentActiveTab;
     currentActiveTab = tabKey;
+
+    if (tabKey !== "watch") {
+        hideVideoPlayerPanel();
+    } else if (prevTab !== "watch" && !isVideoPlayerOpenedFromHistory) {
+        hideVideoPlayerPanel();
+    }
 
     document.querySelectorAll(".tab-view").forEach(v => {
         v.classList.toggle("active", v.id === `view-${tabKey}`);
@@ -1852,48 +2076,24 @@ function switchTab(tabKey) {
             resizeOverlayCanvas();
             redrawLogoBoxes();
         }, 60);
+    } else if (tabKey === "watch") {
+        renderHistoryModal();
+        syncJobsFromServer(false);
     } else if (tabKey === "settings") {
         checkServer(false);
-        renderHistoryModal();
-        syncJobsFromColab(false);
     } else if (tabKey === "home") {
         renderHistoryModal();
-        syncJobsFromColab(false);
+        syncJobsFromServer(false);
     }
 }
 
-function openHistoryInSettings() {
-    switchTab("settings");
-    setTimeout(() => {
-        const histCard = document.getElementById("historySectionCard");
-        if (histCard) histCard.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
-}
-
-function scrollToMyVideosOnHome() {
-    openHistoryInSettings();
-}
-
-function adjustRangeSlider(inputId, delta, displayId, triggerSubReRender = false) {
-    const inp = document.getElementById(inputId);
-    if (!inp) return;
-    const minV = Number(inp.min || 0);
-    const maxV = Number(inp.max || 1000);
-    const curV = Number(inp.value || 0);
-    const nextV = Math.max(minV, Math.min(maxV, curV + delta));
-    inp.value = String(nextV);
-    const disp = document.getElementById(displayId);
-    if (disp) disp.textContent = `${nextV}%`;
-    if (triggerSubReRender) markSubtitleNeedsReRender();
-}
-
-async function pasteColabUrlFromClipboard() {
+async function pasteServerUrlFromClipboard() {
     try {
         const text = await navigator.clipboard.readText();
         if (text && text.trim()) {
             const inp = document.getElementById("apiUrl");
             if (inp) inp.value = text.trim();
-            showNoticeToast("📋 Đã dán link Colab! Đang kết nối...");
+            showNoticeToast("📋 Đã dán link máy chủ! Đang kết nối...");
             saveAndCheckServer();
         } else {
             showNoticeToast("⚠️ Bộ nhớ tạm đang trống!");
@@ -1903,138 +2103,6 @@ async function pasteColabUrlFromClipboard() {
     }
 }
 
-async function pasteKeyToTextarea(textareaId) {
-    try {
-        const text = await navigator.clipboard.readText();
-        const cleaned = String(text || "").trim();
-        if (!cleaned) return showNoticeToast("⚠️ Bộ nhớ tạm đang trống!");
-        const ta = document.getElementById(textareaId);
-        if (!ta) return;
-        const cur = ta.value.trim();
-        ta.value = cur ? `${cur}\n${cleaned}` : cleaned;
-        saveAiKeys(true);
-    } catch (e) {
-        showNoticeToast("⚠️ Trình duyệt chặn đọc Clipboard, hãy nhấn giữ ô nhập và chọn Dán.");
-    }
-}
-
-async function testAllApiKeys() {
-    const geminiCsv = getParsedApiKeysCsv(document.getElementById("geminiKeysInput")?.value);
-    const groqCsv = getParsedApiKeysCsv(document.getElementById("groqKeysInput")?.value);
-    const box = document.getElementById("apiKeyCheckResultBox");
-    const btn = document.getElementById("testKeysBtn");
-
-    if (!geminiCsv && !groqCsv) {
-        showNoticeToast("⚠️ Vui lòng nhập ít nhất 1 Gemini hoặc Groq API Key trước!");
-        return;
-    }
-
-    saveAiKeys(false);
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳ Đang kiểm tra...";
-    }
-    if (box) {
-        box.style.display = "block";
-        box.innerHTML = "⏳ Đang kiểm tra kết nối từng API Key...";
-    }
-
-    try {
-        const url = getCleanApiUrl();
-        let summaryLines = [];
-
-        if (url) {
-            const res = await fetch(`${url}/api/test_keys`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ gemini_keys_csv: geminiCsv, groq_keys_csv: groqCsv })
-            });
-            if (res.ok) {
-                const data = await res.json();
-                (data.results?.gemini || []).forEach(k => {
-                    summaryLines.push(`${k.ok ? "✅" : "❌"} Gemini #${k.index} (${escapeHtml(k.masked)}): <b>${escapeHtml(k.detail)}</b>`);
-                });
-                (data.results?.groq || []).forEach(k => {
-                    summaryLines.push(`${k.ok ? "✅" : "❌"} Groq #${k.index} (${escapeHtml(k.masked)}): <b>${escapeHtml(k.detail)}</b>`);
-                });
-                if (box) box.innerHTML = summaryLines.join("<br>");
-                showNoticeToast(`🧪 Hoàn tất kiểm tra: ${data.ok_count}/${data.total_count} key hoạt động!`);
-                return;
-            }
-        }
-
-        const gList = geminiCsv ? geminiCsv.split(",") : [];
-        for (let i = 0; i < gList.length; i++) {
-            const k = gList[i];
-            try {
-                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
-                summaryLines.push(`${r.ok ? "✅" : "❌"} Gemini #${i + 1} (${escapeHtml(k.slice(0, 6) + "..." + k.slice(-4))}): <b>${r.ok ? "Hoạt động tốt" : "Key lỗi / hết hạn"}</b>`);
-            } catch (err) {
-                summaryLines.push(`❌ Gemini #${i + 1}: Lỗi mạng`);
-            }
-        }
-        const qList = groqCsv ? groqCsv.split(",") : [];
-        for (let i = 0; i < qList.length; i++) {
-            const k = qList[i];
-            try {
-                const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${k}` } });
-                summaryLines.push(`${r.ok ? "✅" : "❌"} Groq #${i + 1} (${escapeHtml(k.slice(0, 6) + "..." + k.slice(-4))}): <b>${r.ok ? "Hoạt động tốt" : "Key lỗi / hết hạn"}</b>`);
-            } catch (err) {
-                summaryLines.push(`❌ Groq #${i + 1}: Lỗi mạng`);
-            }
-        }
-        if (box) box.innerHTML = summaryLines.join("<br>");
-        showNoticeToast("✅ Đã kiểm tra xong danh sách API Key!");
-    } catch (e) {
-        if (box) box.innerHTML = `❌ Lỗi kiểm tra API: ${escapeHtml(e.message)}`;
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = "🧪 Kiểm tra API";
-        }
-    }
-}
-
-function toggleDarkMode(isDark) {
-    document.body.classList.toggle("dark-theme", Boolean(isDark));
-    safeStorageSet(DARK_MODE_KEY, isDark ? "1" : "0", 365);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-        metaTheme.setAttribute("content", isDark ? "#0b0f19" : "#eef2f8");
-    }
-}
-
-function applySavedAppIcon() {
-    const saved = safeStorageGet(APP_ICON_KEY);
-    if (!saved) return;
-    ["headerAppIcon", "gateAppIcon"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = `<img src="${saved}" alt="App Icon">`;
-    });
-}
-
-function handleAppIconUpload(evt) {
-    const file = evt.target?.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-            const canvas = document.createElement("canvas");
-            canvas.width = 128;
-            canvas.height = 128;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, 128, 128);
-            const dataUrl = canvas.toDataURL("image/png");
-            safeStorageSet(APP_ICON_KEY, dataUrl, 365);
-            applySavedAppIcon();
-            showNoticeToast("✅ Đã cập nhật ảnh đại diện ứng dụng!");
-        };
-        img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-}
-
 function saveAndCheckServer() {
     if (!isUserAuthenticated()) {
         updateAuthUI();
@@ -2042,7 +2110,7 @@ function saveAndCheckServer() {
     }
     const raw = (document.getElementById("apiUrl")?.value || "").trim().replace(/\/+$/, "");
     if (!raw) {
-        showNoticeToast("⚠️ Vui lòng dán link TryCloudflare của Colab vào!");
+        showNoticeToast("⚠️ Vui lòng dán link máy chủ AI vào!");
         return;
     }
     document.getElementById("apiUrl").value = raw;
@@ -2086,7 +2154,7 @@ async function checkServer(manual = false) {
             dot.className = isGpu ? "dot connected" : "dot cpu-warn";
         }
         if (txt) {
-            txt.textContent = isGpu ? "Colab GPU (Xanh)" : "Colab CPU (Vàng)";
+            txt.textContent = isGpu ? "Server GPU (Xanh)" : "Server CPU (Vàng)";
         }
         if (dotSet) {
             dotSet.className = isGpu ? "dot connected" : "dot cpu-warn";
@@ -2106,10 +2174,10 @@ async function checkServer(manual = false) {
 
         if (data.ai_models) renderAiModelsList(data.ai_models);
         if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-        syncJobsFromColab(false);
+        syncJobsFromServer(false);
 
         if (manual) {
-            showNoticeToast(isGpu ? `✅ Đã kết nối GPU thành công (${gpuStr})!` : "⚠️ Đã kết nối Colab nhưng đang chạy CPU (màu vàng) — nên bật GPU T4 trên Colab!");
+            showNoticeToast(isGpu ? `✅ Đã kết nối GPU thành công (${gpuStr})!` : "⚠️ Đã kết nối máy chủ nhưng đang chạy CPU (màu vàng) — nên bật GPU T4 trên máy chủ!");
         }
 
         clearInterval(aiModelPollerTimer);
@@ -2128,7 +2196,7 @@ async function checkServer(manual = false) {
             badgeHome.style.borderColor = "rgba(255,255,255,0.22)";
             badgeHome.style.color = "#fff";
         }
-        if (manual) showNoticeToast("❌ Không kết nối được tới Colab! Hãy kiểm tra lại link TryCloudflare.");
+        if (manual) showNoticeToast("❌ Không kết nối được tới máy chủ! Hãy kiểm tra lại link kết nối.");
         return false;
     }
 }
@@ -2200,9 +2268,9 @@ function updateDriveStorageUI(st) {
     if (appTxt) appTxt.textContent = `Dữ liệu nđa tool: ${st.app_mb} MB • Trống: ${st.free_gb} GB`;
 }
 
-async function cleanupColabStorage() {
+async function cleanupServerStorage() {
     const url = getCleanApiUrl();
-    if (!url) return showNoticeToast("⚠️ Vui lòng kết nối máy chủ Colab trước!");
+    if (!url) return showNoticeToast("⚠️ Vui lòng kết nối máy chủ AI trước!");
     const btn = document.getElementById("cleanupStorageBtn");
     try {
         if (btn) {
@@ -2218,14 +2286,22 @@ async function cleanupColabStorage() {
         cachedVideoBlob = null;
         currentEditingSegments = [];
         focusedJobId = null;
-        const sec4 = document.getElementById("section4Card");
-        if (sec4) sec4.style.display = "none";
+        hideVideoPlayerPanel();
+        const resVid = document.getElementById("resultVideo");
+        if (resVid) {
+            resVid.pause();
+            resVid.removeAttribute("src");
+            resVid.load();
+        }
+        const titleEl = document.getElementById("resultTitle");
+        if (titleEl) titleEl.textContent = "🎬 Chưa chọn video thành phẩm";
+        renderTranscriptEditor([]);
         renderHistoryModal();
 
         if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
         showNoticeToast(`🧹 Đã xóa sạch ${data.deleted_jobs || 0} thư mục video tạm (${data.freed_mb || 0} MB) và giữ nguyên toàn bộ mô hình AI!`);
     } catch (e) {
-        showNoticeToast("❌ Không thể dọn bộ nhớ Colab: " + e.message);
+        showNoticeToast("❌ Không thể dọn bộ nhớ máy chủ: " + e.message);
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -2443,254 +2519,10 @@ function onVoiceModeChange() {
     }
     selectedCustomVoice = null;
     if (tag) tag.textContent = "";
-}
-
-// ==============================================================================
-// BỘ TỔNG HỢP GIỌNG MS NEURAL & PHÂN TÍCH CAO ĐỘ F0 TÍCH HỢP TRỰC TIẾP TRÊN WEB
-// ==============================================================================
-let _sharedAudioCtx = null;
-let _cachedSystemVoices = [];
-
-function _refreshBrowserVoices() {
-    if (!("speechSynthesis" in window)) return [];
-    const list = window.speechSynthesis.getVoices() || [];
-    if (list.length > 0) _cachedSystemVoices = list;
-    return _cachedSystemVoices;
-}
-
-if ("speechSynthesis" in window) {
-    _refreshBrowserVoices();
-    window.speechSynthesis.onvoiceschanged = _refreshBrowserVoices;
-}
-
-function unlockMobileAudioPlayback() {
-    try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-            if (!_sharedAudioCtx) _sharedAudioCtx = new AudioCtx();
-            if (_sharedAudioCtx.state === "suspended") {
-                _sharedAudioCtx.resume().catch(() => {});
-            }
-            const osc = _sharedAudioCtx.createOscillator();
-            const gain = _sharedAudioCtx.createGain();
-            gain.gain.value = 0.0001;
-            osc.connect(gain);
-            gain.connect(_sharedAudioCtx.destination);
-            osc.start(0);
-            osc.stop(0.02);
-        }
-    } catch (e) {}
-}
-
-function blobToDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-    });
-}
-
-function _pickBestMsNeuralVoice(tgtLang, isMale) {
-    const voices = _refreshBrowserVoices();
-    const langMap = { "vi": "vi", "en": "en", "zh-cn": "zh", "ja": "ja", "ko": "ko" };
-    const prefix = langMap[tgtLang] || "vi";
-    const matching = voices.filter(v => (v.lang || "").toLowerCase().startsWith(prefix));
-    if (!matching.length) return null;
-
-    const msMaleRx = /namminh|nam minh|guy|yunxi|keita|injoon|minh|an\b|nam/i;
-    const msFemaleRx = /hoaimy|hoài mỹ|hoai my|jenny|aria|xiaoxiao|nanami|sunhi|linh|lan|thao|mai|nữ|nu/i;
-
-    const targetRx = isMale ? msMaleRx : msFemaleRx;
-    const oppositeRx = isMale ? msFemaleRx : msMaleRx;
-
-    let v = matching.find(x => targetRx.test(x.name));
-    if (v) return v;
-
-    const nonOpposite = matching.filter(x => !oppositeRx.test(x.name));
-    if (nonOpposite.length > 0) {
-        return nonOpposite[0];
-    }
-    return matching[0];
-}
-
-function _speakUtterancePromise(text, tgtLang, isMale, rate, pitch) {
-    return new Promise((resolve) => {
-        const utter = new SpeechSynthesisUtterance(text);
-        const bcpMap = { "vi": "vi-VN", "en": "en-US", "zh-cn": "zh-CN", "ja": "ja-JP", "ko": "ko-KR" };
-        utter.lang = bcpMap[tgtLang] || "vi-VN";
-        const chosen = _pickBestMsNeuralVoice(tgtLang, isMale);
-        if (chosen) {
-            utter.voice = chosen;
-            const nameLower = (chosen.name || "").toLowerCase();
-            const isMaleVoice = /namminh|nam minh|guy|yunxi|keita|injoon|male/i.test(nameLower);
-            if (isMale && !isMaleVoice) {
-                pitch = Math.min(pitch, 0.72);
-                rate = rate * 0.95;
-            } else if (!isMale && isMaleVoice) {
-                pitch = Math.max(pitch, 1.24);
-                rate = rate * 1.06;
-            }
-        }
-        utter.rate = Math.max(0.68, Math.min(1.55, rate));
-        utter.pitch = Math.max(0.55, Math.min(1.48, pitch));
-        utter.volume = 1.0;
-        utter.onend = () => resolve(chosen ? chosen.name : "MS Neural Web");
-        utter.onerror = () => resolve("");
-        window.speechSynthesis.speak(utter);
-    });
-}
-
-async function playBrowserBuiltInMsVoicePreview(voiceMode, tgtLang, text) {
-    if (!("speechSynthesis" in window)) {
-        showNoticeToast("⚠️ Trình duyệt này không hỗ trợ phát giọng nói trực tiếp.");
-        return;
-    }
-    window.speechSynthesis.cancel();
-
-    const presetTuning = {
-        "fem_panda_fast":    { isMale: false, rate: 1.24, pitch: 1.12, label: "Panda Review (Nữ nhanh)" },
-        "fem_panda_google":  { isMale: false, rate: 1.04, pitch: 0.98, label: "Chị Google / Trợ lý AI" },
-        "fem_review_anime":  { isMale: false, rate: 1.14, pitch: 1.26, label: "Nữ Review Anime" },
-        "fem_hoaimy":        { isMale: false, rate: 1.00, pitch: 1.02, label: "MS Hoài Mỹ (Nữ tự nhiên)" },
-        "fem_lannhi":        { isMale: false, rate: 1.07, pitch: 1.18, label: "Nữ Lan Nhi" },
-        "fem_thanhthao":     { isMale: false, rate: 0.93, pitch: 0.86, label: "Nữ Thanh Thảo (Trầm ấm)" },
-        "male_review_anime": { isMale: true,  rate: 1.18, pitch: 0.92, label: "Nam Review Anime" },
-        "male_namminh":      { isMale: true,  rate: 0.98, pitch: 0.82, label: "MS Nam Minh (Nam chuẩn)" },
-        "male_tranhung":     { isMale: true,  rate: 0.90, pitch: 0.68, label: "Nam Trần Hưng (Bass trầm)" },
-        "male_minhkhoi":     { isMale: true,  rate: 1.06, pitch: 0.98, label: "Nam Minh Khôi" },
-        "single_male":       { isMale: true,  rate: 0.98, pitch: 0.82, label: "Giọng Nam chuẩn" },
-        "single_female":     { isMale: false, rate: 1.00, pitch: 1.02, label: "Giọng Nữ chuẩn" },
-        "single_auto":       { isMale: false, rate: 1.05, pitch: 1.03, label: "Giọng AI tự động" }
-    };
-
-    if (voiceMode === "mimic_orig" || voiceMode === "multi") {
-        const line1 = tgtLang === "vi" ? "Xin chào, đây là giọng nhân vật nữ thanh thoát." : "Hello, this is a clear female voice.";
-        const line2 = tgtLang === "vi" ? "Còn đây là giọng nhân vật nam trầm ấm tách biệt." : "And this is a distinct deeper male voice.";
-        showNoticeToast("🎭 Đang phát thử phân vai Nữ & Nam trên Web...");
-        await _speakUtterancePromise(line1, tgtLang, false, 1.03, 1.10);
-        await _speakUtterancePromise(line2, tgtLang, true, 0.97, 0.78);
-        return;
-    }
-
-    if (selectedCustomVoice) {
-        const isMale = selectedCustomVoice.gender === "male";
-        const baseF0 = isMale ? 128 : 215;
-        const ratio = Math.max(0.78, Math.min(1.28, Number(selectedCustomVoice.orig_f0 || baseF0) / baseF0));
-        const rate = 1.0 + (Number(selectedCustomVoice.rate_pct || 0) / 130.0);
-        showNoticeToast(`🧬 Đang phát giọng mẫu "${selectedCustomVoice.name}" (${selectedCustomVoice.orig_f0}Hz) trên Web...`);
-        await _speakUtterancePromise(text, tgtLang, isMale, rate, ratio);
-        return;
-    }
-
-    const tune = presetTuning[voiceMode] || presetTuning.fem_hoaimy;
-    showNoticeToast(`🔊 Đang phát trên Web: ${tune.label}`);
-    await _speakUtterancePromise(text, tgtLang, tune.isMale, tune.rate, tune.pitch);
-}
-
-async function previewSelectedVoice() {
-    unlockMobileAudioPlayback();
-
-    const btn = document.getElementById("previewVoiceBtn");
     const audioEl = document.getElementById("voicePreviewAudioEl");
-    const rawVoiceMode = document.getElementById("voiceMode")?.value || "mimic_orig";
-    const tgtLang = document.getElementById("tgtLang")?.value || "vi";
-
-    if (rawVoiceMode.startsWith("custom_idx_")) {
-        const idx = Number(rawVoiceMode.replace("custom_idx_", ""));
-        const list = getSavedCustomVoices();
-        if (list[idx]) selectedCustomVoice = list[idx];
-    }
-
-    const effectiveMode = selectedCustomVoice ? "custom" : rawVoiceMode;
-    const url = getCleanApiUrl();
-
-    const sampleTexts = {
-        "vi": "Xin chào, đây là bản nghe thử giọng đọc trên hệ thống nđa tool Pro Max.",
-        "en": "Hello, this is a voice preview on nđa tool Pro Max.",
-        "zh-cn": "你好，这是配音工作室的语音试听。",
-        "ja": "こんにちは、音声プレビューのテストです。",
-        "ko": "안녕하세요, 음성 미리듣기 테스트입니다."
-    };
-    const sampleText = sampleTexts[tgtLang] || sampleTexts.vi;
-
-    if (previewAudioObj) {
-        try { previewAudioObj.pause(); } catch (e) {}
-        previewAudioObj = null;
-    }
     if (audioEl) {
-        try { audioEl.pause(); } catch (e) {}
-    }
-
-    if (!url) {
-        await playBrowserBuiltInMsVoicePreview(rawVoiceMode, tgtLang, sampleText);
-        return;
-    }
-
-    const cacheKey = `v4|${url}|${effectiveMode}|${tgtLang}|${JSON.stringify(selectedCustomVoice || {})}`;
-
-    try {
-        if (voicePreviewBlobCache.has(cacheKey)) {
-            const cachedDataUrl = voicePreviewBlobCache.get(cacheKey);
-            if (audioEl) {
-                audioEl.src = cachedDataUrl;
-                audioEl.style.display = "block";
-                audioEl.currentTime = 0;
-                await audioEl.play();
-            } else {
-                previewAudioObj = new Audio(cachedDataUrl);
-                await previewAudioObj.play();
-            }
-            return;
-        }
-
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = "⏳ Đang tạo mẫu...";
-        }
-
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 3500);
-        const res = await fetch(`${url}/api/preview_voice`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: ctrl.signal,
-            body: JSON.stringify({
-                voice_mode: effectiveMode,
-                tgt_lang: tgtLang,
-                text: sampleText,
-                custom_voice: selectedCustomVoice
-            })
-        });
-        clearTimeout(tid);
-        if (!res.ok) throw new Error("Colab đang bận");
-
-        const blob = await res.blob();
-        if (!blob || blob.size < 120) throw new Error("Dữ liệu âm thanh rỗng");
-
-        const dataUrl = await blobToDataUrl(blob);
-        voicePreviewBlobCache.set(cacheKey, dataUrl);
-
-        if (audioEl) {
-            audioEl.src = dataUrl;
-            audioEl.style.display = "block";
-            audioEl.load();
-            try {
-                await audioEl.play();
-            } catch (playErr) {
-                showNoticeToast("▶️ Đã tải xong giọng mẫu! Bấm nút Play ngay bên dưới để nghe.");
-            }
-        } else {
-            previewAudioObj = new Audio(dataUrl);
-            await previewAudioObj.play();
-        }
-    } catch (e) {
-        await playBrowserBuiltInMsVoicePreview(rawVoiceMode, tgtLang, sampleText);
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = "🔊 Nghe thử";
-        }
+        audioEl.pause();
+        audioEl.style.display = "none";
     }
 }
 
@@ -2970,6 +2802,7 @@ async function uploadFileInChunks(apiUrl, jobId, file, onUploadProgress) {
         const slice = file.slice(offset, Math.min(totalSize, offset + chunkSize));
         const fd = new FormData();
         fd.append("job_id", jobId);
+        fd.append("orig_filename", file.name);
         fd.append("target_name", "orig.mp4");
         fd.append("offset", String(offset));
         fd.append("chunk", slice, "chunk.bin");
@@ -2987,7 +2820,7 @@ async function uploadFileInChunks(apiUrl, jobId, file, onUploadProgress) {
         }
 
         if (!uploadedOk) {
-            throw new Error("Mất kết nối khi tải video lên Colab. Vui lòng kiểm tra mạng hoặc link Colab.");
+            throw new Error("Mất kết nối khi tải video lên máy chủ. Vui lòng kiểm tra mạng hoặc link máy chủ.");
         }
 
         offset += slice.size;
@@ -3004,7 +2837,7 @@ async function startProcessing() {
     }
     const url = getCleanApiUrl();
     if (!url) {
-        showNoticeToast("⚠️ Bạn chưa nhập link máy chủ Colab! Đang chuyển sang Cài đặt...");
+        showNoticeToast("⚠️ Bạn chưa nhập link máy chủ AI! Đang chuyển sang Cài đặt...");
         switchTab("settings");
         return;
     }
@@ -3023,13 +2856,11 @@ async function startProcessing() {
 
     const startBtn = document.getElementById("startBtn");
     const progBox = document.getElementById("circularProgressBox");
-    const sec4 = document.getElementById("section4Card");
 
     const jobId = "job_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
     focusedJobId = jobId;
     cachedVideoBlob = null;
 
-    if (sec4) sec4.style.display = "none";
     if (progBox) progBox.style.display = "flex";
     const badgeEl = document.getElementById("activeJobBadge");
     if (badgeEl) badgeEl.textContent = `Mã tác vụ: ${jobId}`;
@@ -3040,7 +2871,7 @@ async function startProcessing() {
         progress: 2,
         step_index: 1,
         step_percent: 10,
-        message: "Đang tải video lên máy chủ Google Colab..."
+        message: "Đang tải video lên máy chủ AI..."
     });
 
     try {
@@ -3058,8 +2889,8 @@ async function startProcessing() {
                 step_index: 1,
                 step_percent: pct1,
                 step_percents: { "1": pct1 },
-                step_details: { "1": `Đang tải video lên Colab: ${pct1}%...` },
-                message: `Đang tải video lên Colab (${pct1}%)...`
+                step_details: { "1": `Đang tải video lên máy chủ: ${pct1}%...` },
+                message: `Đang tải video lên máy chủ (${pct1}%)...`
             });
         });
 
@@ -3100,7 +2931,7 @@ async function startProcessing() {
             body: JSON.stringify(payload)
         });
         const startData = await res.json();
-        if (!res.ok) throw new Error(startData.error || "Không khởi chạy được tiến trình trên Colab");
+        if (!res.ok) throw new Error(startData.error || "Không khởi chạy được tiến trình trên máy chủ");
 
         upsertJobHistory({
             job_id: jobId,
@@ -3190,10 +3021,21 @@ async function togglePauseResumeActiveJob() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ job_id: focusedJobId })
             });
+            updateCircularAndStepsUI({
+                status: "processing",
+                progress: jobHistory.find(j => j.job_id === focusedJobId)?.progress || 15,
+                message: "▶️ Đang tiếp tục xử lý..."
+            });
             showNoticeToast("▶️ Đã tiếp tục chạy tác vụ!");
             pollJobStatus(focusedJobId);
         } else {
             await fetch(`${url}/api/pause/${encodeURIComponent(focusedJobId)}`, { method: "POST" });
+            clearInterval(activePollerTimer);
+            updateCircularAndStepsUI({
+                status: "paused",
+                progress: jobHistory.find(j => j.job_id === focusedJobId)?.progress || 15,
+                message: "⏸ Đang tạm dừng theo yêu cầu..."
+            });
             showNoticeToast("⏸ Đã tạm dừng tác vụ!");
         }
     } catch (e) {
@@ -3213,17 +3055,17 @@ async function finalizeResult(url, jobId, segments, fileName, fromHistory = fals
     const cachedFileNameBase = String(baseName).replace(/\.[^/.]+$/, "");
     cachedFileName = `${cachedFileNameBase}_vietsub.mp4`;
 
-    if (currentActiveTab !== "features") {
-        switchTab("features");
+    showVideoPlayerPanel();
+    if (!fromHistory && currentActiveTab !== "watch") {
+        switchTab("watch");
+        showVideoPlayerPanel();
     }
 
-    const sec4 = document.getElementById("section4Card");
     const titleEl = document.getElementById("resultTitle");
     const engEl = document.getElementById("resultAiEngineTag");
     const bannerEl = document.getElementById("videoFetchBanner");
     const resVid = document.getElementById("resultVideo");
 
-    if (sec4) sec4.style.display = "flex";
     if (titleEl) titleEl.textContent = `🎬 ${cachedFileName}${durationStr ? ` (${durationStr})` : ""}`;
     if (engEl) engEl.textContent = aiEngine ? `✨ ${aiEngine}` : "✓ Hoàn tất 1:1 HD";
 
@@ -3231,7 +3073,7 @@ async function finalizeResult(url, jobId, segments, fileName, fromHistory = fals
 
     if (bannerEl) {
         bannerEl.style.display = "block";
-        bannerEl.textContent = "⏳ Đang tải luồng video thành phẩm từ Colab...";
+        bannerEl.textContent = "⏳ Đang tải luồng video thành phẩm từ máy chủ...";
     }
 
     try {
@@ -3245,15 +3087,14 @@ async function finalizeResult(url, jobId, segments, fileName, fromHistory = fals
         }
         if (bannerEl) bannerEl.style.display = "none";
         if (!fromHistory) {
-            showNoticeToast("🎉 Hoàn tất 100%! Video đã sẵn sàng xem và tải về.");
-            sec4?.scrollIntoView({ behavior: "smooth" });
+            showNoticeToast("🎉 Hoàn tất 100%! Video đã sẵn sàng ở mục Xem video.");
         }
     } catch (e) {
         if (resVid) {
             resVid.src = `${url}/api/download/${encodeURIComponent(jobId)}/video`;
         }
         if (bannerEl) {
-            bannerEl.textContent = "⚠️ Đang phát trực tiếp từ Colab (bấm Tải MP4 về máy để lưu file).";
+            bannerEl.textContent = "⚠️ Đang phát trực tiếp từ máy chủ (bấm Tải MP4 về máy để lưu file).";
         }
     }
 }
@@ -3405,22 +3246,39 @@ function fallbackCopyText(text) {
 }
 
 function resetWorkspaceForNewVideo() {
+    clearInterval(activePollerTimer);
     selectedFile = null;
     logoBoxes = [];
+    updateLogoBoxCount();
+    redrawLogoBoxes();
     focusedJobId = null;
     cachedVideoBlob = null;
     currentEditingSegments = [];
     const fileInp = document.getElementById("videoFileInput");
     if (fileInp) fileInp.value = "";
+    const prevVid = document.getElementById("previewVideo");
+    if (prevVid) {
+        prevVid.pause();
+        prevVid.removeAttribute("src");
+        prevVid.load();
+    }
+    const resVid = document.getElementById("resultVideo");
+    if (resVid) {
+        resVid.pause();
+        resVid.removeAttribute("src");
+        resVid.load();
+    }
     const stage = document.getElementById("videoStage");
     if (stage) stage.style.display = "none";
     const progBox = document.getElementById("circularProgressBox");
     if (progBox) progBox.style.display = "none";
-    const sec4 = document.getElementById("section4Card");
-    if (sec4) sec4.style.display = "none";
+    hideVideoPlayerPanel();
+    const titleEl = document.getElementById("resultTitle");
+    if (titleEl) titleEl.textContent = "🎬 Chưa chọn video thành phẩm";
+    renderTranscriptEditor([]);
     const metaBadge = document.getElementById("videoMetaBadge");
     if (metaBadge) metaBadge.textContent = "Hỗ trợ MP4, MOV, MKV";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    switchTab("features");
 }
 
 function loadJobHistory() {
@@ -3444,10 +3302,10 @@ function upsertJobHistory(entry) {
     renderHistoryModal();
 }
 
-async function syncJobsFromColab(manual = false) {
+async function syncJobsFromServer(manual = false) {
     const url = getCleanApiUrl();
     if (!url) {
-        if (manual) showNoticeToast("⚠️ Vui lòng kết nối link máy chủ Colab trong mục Cài đặt trước!");
+        if (manual) showNoticeToast("⚠️ Vui lòng kết nối link máy chủ AI trong mục Cài đặt trước!");
         return;
     }
     try {
@@ -3482,7 +3340,7 @@ async function syncJobsFromColab(manual = false) {
             renderHistoryModal();
         }
         if (manual) {
-            showNoticeToast(`✅ Đã đồng bộ ${serverJobs.length} video từ Colab!`);
+            showNoticeToast(`✅ Đã đồng bộ ${serverJobs.length} video từ máy chủ!`);
         }
     } catch (e) {
         if (manual) showNoticeToast("❌ Không thể đồng bộ danh sách video lúc này.");
@@ -3495,10 +3353,10 @@ function buildVideoHistoryCardsHtml(items) {
             <div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px 10px;background:var(--bg-soft);border-radius:12px;border:1px dashed var(--border-color);">
                 <div style="font-size:24px;margin-bottom:4px;">🎞️</div>
                 <div style="font-weight:700;margin-bottom:6px;">Chưa có video nào hiển thị</div>
-                <div style="font-size:11px;margin-bottom:10px;">Hãy qua tab <b>Chức năng</b> để bắt đầu dựng video hoặc bấm <b>🔄 Đồng bộ Colab</b>.</div>
+                <div style="font-size:11px;margin-bottom:10px;">Hãy qua tab <b>Chức năng</b> để bắt đầu dựng video hoặc bấm <b>🔄 Đồng bộ</b>.</div>
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary" style="padding:7px 12px;font-size:12px;" onclick="switchTab('features')">➕ Tạo Video Mới Ngay</button>
-                    <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="syncJobsFromColab(true)">🔄 Đồng bộ Colab</button>
+                    <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="syncJobsFromServer(true)">🔄 Đồng bộ</button>
                 </div>
             </div>
         `;
@@ -3531,35 +3389,39 @@ function buildVideoHistoryCardsHtml(items) {
 function renderHistoryModal() {
     loadJobHistory();
     const countText = `${jobHistory.length} video`;
-    const menuContainer = document.getElementById("historyListContainer");
-    const menuCountBadge = document.getElementById("menuHistoryCountBadge");
+    const watchContainer = document.getElementById("watchHistoryListContainer");
+    const watchCountBadge = document.getElementById("watchHistoryCountBadge");
     const featCount = document.getElementById("featVideoCount");
 
-    if (menuCountBadge) menuCountBadge.textContent = countText;
+    if (watchCountBadge) watchCountBadge.textContent = countText;
     if (featCount) featCount.textContent = String(jobHistory.length);
 
     const html = buildVideoHistoryCardsHtml(jobHistory);
-    if (menuContainer) menuContainer.innerHTML = html;
+    if (watchContainer) watchContainer.innerHTML = html;
 }
 
 async function loadHistoryJob(jobId) {
     const url = getCleanApiUrl();
     if (!url) {
-        showNoticeToast("⚠️ Vui lòng kết nối máy chủ Colab trước!");
+        showNoticeToast("⚠️ Vui lòng kết nối máy chủ AI trước!");
         switchTab("settings");
         return;
     }
     focusedJobId = jobId;
     cachedVideoBlob = null;
-    switchTab("features");
 
     try {
         const res = await fetch(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
-        if (!res.ok) throw new Error("Không tìm thấy dữ liệu tác vụ trên Colab");
+        if (!res.ok) throw new Error("Không tìm thấy dữ liệu tác vụ trên máy chủ");
         const data = await res.json();
         if (data.status === "completed") {
+            switchTab("watch");
+            showVideoPlayerPanel();
             await finalizeResult(url, jobId, data.segments || [], data.file_name || `${jobId}.mp4`, true, data.ai_engine || "", data.duration_str || "");
+            const sec4 = document.getElementById("section4Card");
+            if (sec4) sec4.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
+            switchTab("features");
             const progBox = document.getElementById("circularProgressBox");
             if (progBox) progBox.style.display = "flex";
             const badgeEl = document.getElementById("activeJobBadge");
