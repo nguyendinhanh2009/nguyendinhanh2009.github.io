@@ -129,14 +129,14 @@
         }
 
         /* Tab Views */
-        .tab-view { display: none; flex-direction: column; gap: 14px; animation: tabFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+        .tab-view { display: none; flex-direction: column; gap: 14px; animation: tabFadeSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
         .tab-view.active { display: flex; }
         @keyframes tabFadeSlide {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* iOS Liquid Glass Floating Bottom Navigation Bar */
+        /* iOS Liquid Glass Floating Bottom Navigation Bar - Gọn gàng bên trong khung, không tràn mép */
         .liquid-nav-dock-wrap {
             position: fixed;
             left: 0;
@@ -152,30 +152,30 @@
             pointer-events: auto;
             position: relative;
             width: 100%;
-            max-width: 460px;
+            max-width: 440px;
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             align-items: center;
             padding: 4px;
-            border-radius: 36px;
-            background: rgba(255, 255, 255, 0.12);
+            border-radius: 34px;
+            background: rgba(255, 255, 255, 0.16);
             backdrop-filter: blur(26px) saturate(210%);
             -webkit-backdrop-filter: blur(26px) saturate(210%);
             border: 1px solid rgba(255, 255, 255, 0.55);
             box-shadow:
-                0 10px 30px rgba(15, 23, 42, 0.10),
-                0 2px 6px rgba(0, 0, 0, 0.04),
+                0 10px 30px rgba(15, 23, 42, 0.12),
+                0 2px 6px rgba(0, 0, 0, 0.05),
                 inset 0 1px 1.5px rgba(255, 255, 255, 0.78);
-            overflow: visible;
-            touch-action: pan-y;
+            overflow: hidden;
+            touch-action: manipulation;
             user-select: none;
             -webkit-user-select: none;
         }
         body.dark-theme .liquid-glass-nav {
-            background: rgba(15, 23, 42, 0.16);
+            background: rgba(15, 23, 42, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow:
-                0 12px 34px rgba(0, 0, 0, 0.34),
+                0 12px 34px rgba(0, 0, 0, 0.44),
                 inset 0 1px 1px rgba(255, 255, 255, 0.20);
         }
         .liquid-glass-pill {
@@ -183,31 +183,36 @@
             top: 4px;
             bottom: 4px;
             left: 0;
-            border-radius: 30px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 28px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 100%);
             backdrop-filter: blur(8px) brightness(1.06);
             -webkit-backdrop-filter: blur(8px) brightness(1.06);
-            border: 1px solid rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.72);
             box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.06),
+                0 4px 12px rgba(0, 0, 0, 0.08),
                 inset 0 1px 2px rgba(255, 255, 255, 0.85);
-            transition: transform 0.42s cubic-bezier(0.32, 1.38, 0.58, 1), width 0.3s ease, background 0.2s ease, box-shadow 0.2s ease;
-            z-index: 3;
+            transition: transform 0.34s cubic-bezier(0.25, 1.25, 0.5, 1), width 0.25s ease;
+            z-index: 1;
             pointer-events: none;
             will-change: transform;
         }
-        .liquid-glass-pill.dragging {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.09) 100%);
+        .liquid-glass-pill.is-dragging {
+            transition: none !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.20) 100%);
             box-shadow:
-                0 8px 20px rgba(0, 122, 255, 0.16),
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.92);
+                0 6px 16px rgba(59, 130, 246, 0.18),
+                inset 0 1px 2.5px rgba(255, 255, 255, 0.95);
         }
         body.dark-theme .liquid-glass-pill {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.28) 0%, rgba(59, 130, 246, 0.10) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.42);
             box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.24),
-                inset 0 1px 1.5px rgba(255, 255, 255, 0.26);
+                0 4px 14px rgba(0, 0, 0, 0.28),
+                inset 0 1px 1.5px rgba(255, 255, 255, 0.24);
+        }
+        body.dark-theme .liquid-glass-pill.is-dragging {
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.44) 0%, rgba(59, 130, 246, 0.22) 100%);
+            border-color: rgba(147, 197, 253, 0.75);
         }
         .liquid-nav-btn {
             position: relative;
@@ -215,40 +220,40 @@
             background: transparent;
             border: none;
             padding: 7px 2px;
-            border-radius: 30px;
+            border-radius: 28px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 2px;
             color: #1c1c1e;
-            text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
             cursor: pointer;
-            transition: color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: color 0.18s ease, transform 0.18s ease;
             user-select: none;
             -webkit-user-select: none;
+            min-width: 0;
         }
         body.dark-theme .liquid-nav-btn {
-            color: #f1f5f9;
-            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+            color: #cbd5e1;
         }
         .liquid-nav-btn.active { color: #007aff; }
         body.dark-theme .liquid-nav-btn.active { color: #60a5fa; }
         .liquid-nav-icon {
-            width: 22px;
-            height: 22px;
+            width: 21px;
+            height: 21px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
         }
-        .liquid-nav-btn.active .liquid-nav-icon { transform: scale(1.07); }
         .liquid-nav-label {
             font-size: 10px;
             font-weight: 700;
             letter-spacing: -0.1px;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
         }
         .nav-dot-indicator {
             position: absolute;
@@ -383,6 +388,12 @@
         body.dark-theme .btn-outline { background: rgba(30, 41, 59, 0.65); border-color: #232f48; color: #f1f5f9; }
         .btn-danger-soft { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); }
         body.dark-theme .btn-danger-soft { background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.32); }
+        .btn-draw-active {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            color: #fff !important;
+            border-color: rgba(252, 165, 165, 0.65) !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        }
 
         .input-group { display: flex; gap: 6px; flex-wrap: wrap; }
         .input-group input { flex: 1; min-width: 170px; }
@@ -488,9 +499,19 @@
         .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
         .video-stage { display: none; flex-direction: column; gap: 10px; margin-top: 10px; }
-        .canvas-box { position: relative; width: 100%; background: #000; border-radius: 14px; overflow: hidden; touch-action: none; border: 1px solid var(--border-color); }
+        .canvas-box { position: relative; width: 100%; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-color); }
         .canvas-box video { width: 100%; max-height: 360px; display: block; margin: 0 auto; }
-        .canvas-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+        .canvas-box canvas {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            cursor: crosshair;
+            pointer-events: none;
+            touch-action: auto;
+        }
+        .canvas-box canvas.drawing-enabled {
+            pointer-events: auto;
+            touch-action: none;
+            box-shadow: inset 0 0 0 2px #ef4444;
+        }
 
         /* Config Grid & Collapsible Sections */
         .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1214,8 +1235,9 @@ updateAuthUI();
                         <canvas id="logoOverlayCanvas"></canvas>
                     </div>
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;">
-                        <span style="color:var(--text-muted);font-weight:600;">🖌️ Kéo ngón tay lên khung hình để khoanh vùng xóa Logo/Watermark (<b id="logoBoxCount">0</b> vùng)</span>
-                        <div style="display:flex;gap:6px;">
+                        <span style="color:var(--text-muted);font-weight:600;" id="logoDrawGuideText">▶️ Đang ở chế độ xem video. Bật nút bên dưới để khoanh Logo/Phụ đề (<b id="logoBoxCount">0</b> vùng)</span>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end;">
+                            <button type="button" class="btn btn-outline" id="toggleDrawLogoBtn" style="padding:7px 11px;font-size:11.5px;margin-right:auto;" onclick="toggleLogoDrawMode()">🖌️ Khoanh Logo: Đang TẮT</button>
                             <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="undoLastLogoBox()">↩ Hoàn tác</button>
                             <button type="button" class="btn btn-danger-soft" style="padding:6px 10px;font-size:11.5px;" onclick="clearAllLogoBoxes()">🗑️ Xóa hết</button>
                         </div>
@@ -1410,7 +1432,6 @@ updateAuthUI();
 
         <!-- TAB 3: XEM VIDEO & LỊCH SỬ VIDEO -->
         <div id="view-viewer" class="tab-view">
-            <!-- Lịch sử video nằm ngay tại Tab Xem Video -->
             <section class="card" id="viewerHistorySectionCard">
                 <div class="card-header">
                     <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
@@ -1425,7 +1446,6 @@ updateAuthUI();
                 <div id="historyListContainer"></div>
             </section>
 
-            <!-- Màn hình chờ khi chưa chọn video nào -->
             <section class="card" id="viewerEmptyCard" style="text-align:center;padding:24px 16px;">
                 <div style="font-size:32px;margin-bottom:6px;">🎞️</div>
                 <div style="font-weight:900;font-size:14.5px;margin-bottom:4px;">Chưa Chọn Video Để Phát</div>
@@ -1434,7 +1454,6 @@ updateAuthUI();
                 </div>
             </section>
 
-            <!-- Màn hình tiến trình 8 nấc khi video ĐANG CHẠY -->
             <section class="card" id="viewerProcessingCard" style="display:none;flex-direction:column;gap:10px;">
                 <div class="card-header" style="margin-bottom:0;">
                     <div class="card-title"><span class="step-num">⏳</span> Đang Xử Lý Video</div>
@@ -1470,7 +1489,6 @@ updateAuthUI();
                 </div>
             </section>
 
-            <!-- Màn hình xem & tải thành phẩm khi video ĐÃ XONG -->
             <section class="card" id="section4Card" style="display:none;flex-direction:column;gap:12px;">
                 <div class="card-header" style="margin-bottom:0;">
                     <div class="card-title"><span class="step-num">🎬</span> Video Thành Phẩm & Kịch Bản Phân Vai</div>
@@ -1586,7 +1604,6 @@ updateAuthUI();
                     </select>
                 </div>
 
-                <!-- Danh sách khung riêng cho từng Gemini Key -->
                 <div class="field" style="margin-bottom:12px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
                         <label style="margin:0;">💎 Gemini API Keys (Mỗi key 1 khung độc lập)</label>
@@ -1595,7 +1612,6 @@ updateAuthUI();
                     <div id="geminiKeySlotsContainer" class="api-key-slots-list"></div>
                 </div>
 
-                <!-- Danh sách khung riêng cho từng Groq Key -->
                 <div class="field" style="margin-bottom:10px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
                         <label style="margin:0;">🚀 Groq API Keys (Mỗi key 1 khung độc lập)</label>
@@ -1627,7 +1643,7 @@ updateAuthUI();
         </div>
     </main>
 
-    <!-- THANH ĐIỀU HƯỚNG NỔI HIỆU ỨNG LIQUID GLASS PHÍA DƯỚI (CÓ TAB XEM VIDEO RIÊNG) -->
+    <!-- THANH ĐIỀU HƯỚNG NỔI HIỆU ỨNG LIQUID GLASS PHÍA DƯỚI -->
     <div class="liquid-nav-dock-wrap">
         <nav class="liquid-glass-nav" id="liquidGlassNav" aria-label="Điều hướng chính">
             <div class="liquid-glass-pill" id="liquidNavPill"></div>
@@ -1754,6 +1770,7 @@ const EIGHT_STEPS_META = [
 
 let selectedFile = null;
 let logoBoxes = [];
+let isLogoDrawModeEnabled = false;
 let isDrawingBox = false;
 let drawStartX = 0, drawStartY = 0, drawCurX = 0, drawCurY = 0;
 
@@ -1771,8 +1788,6 @@ let previewAudioObj = null;
 const voicePreviewBlobCache = new Map();
 
 let currentActiveTab = "home";
-const TAB_ORDER = ["home", "features", "viewer", "settings"];
-let isDraggingLiquidNav = false;
 
 function showNoticeToast(msg, duration = 3400) {
     const el = document.getElementById("toastBanner");
@@ -1814,141 +1829,89 @@ function positionLiquidNavPill(tabKey, immediate = false) {
     if (immediate) {
         pill.style.transition = "none";
     }
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+    const maxPillWidth = Math.max(0, nav.clientWidth - 8);
+    const pillW = Math.min(btn.offsetWidth, maxPillWidth);
+    const pillLeft = Math.max(4, Math.min(btn.offsetLeft, nav.clientWidth - pillW - 4));
+    pill.style.width = `${pillW}px`;
+    pill.style.transform = `translateX(${pillLeft}px)`;
     if (immediate) {
         void pill.offsetWidth;
         pill.style.transition = "";
     }
 }
 
-function initLiquidGlassDragGestures() {
+function initLiquidNavSwipeGesture() {
     const nav = document.getElementById("liquidGlassNav");
     const pill = document.getElementById("liquidNavPill");
-    if (!nav || !pill) return;
+    if (!nav || !pill || nav.dataset.swipeBound === "1") return;
+    nav.dataset.swipeBound = "1";
 
-    const btns = Array.from(nav.querySelectorAll(".liquid-nav-btn"));
+    const tabOrder = ["home", "features", "viewer", "settings"];
+    let isSwipingNav = false;
     let startX = 0;
-    let startPillLeft = 0;
+    let startPillLeft = 4;
     let hasMoved = false;
-    let hoveredTab = currentActiveTab;
 
-    const getClientX = (e) => (e.touches && e.touches.length ? e.touches[0].clientX : e.clientX);
+    const getClientX = (e) => (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
 
-    const updateDragPosition = (clientX) => {
-        const navRect = nav.getBoundingClientRect();
-        const pad = 4;
-        const pillW = pill.offsetWidth || (navRect.width - pad * 2) / btns.length;
-        const minLeft = pad;
-        const maxLeft = Math.max(minLeft, navRect.width - pillW - pad);
-
-        let rawLeft = startPillLeft + (clientX - startX);
-        if (rawLeft < minLeft) {
-            rawLeft = minLeft - Math.min(10, (minLeft - rawLeft) * 0.25);
-        } else if (rawLeft > maxLeft) {
-            rawLeft = maxLeft + Math.min(10, (rawLeft - maxLeft) * 0.25);
-        }
-
-        pill.style.transition = "none";
-        pill.style.transform = `translateX(${rawLeft}px) scale(1.06, 1.1)`;
-
-        const pillCenter = rawLeft + pillW * 0.5;
-        let closestBtn = btns[0];
-        let minDist = Infinity;
-        btns.forEach((b) => {
-            const bCenter = b.offsetLeft + b.offsetWidth * 0.5;
-            const d = Math.abs(pillCenter - bCenter);
-            if (d < minDist) {
-                minDist = d;
-                closestBtn = b;
-            }
-        });
-
-        if (closestBtn && closestBtn.dataset.tab) {
-            hoveredTab = closestBtn.dataset.tab;
-            btns.forEach((b) => b.classList.toggle("active", b.dataset.tab === hoveredTab));
-        }
-    };
-
-    const onDragStart = (e) => {
-        if (!isUserAuthenticated()) return;
-        isDraggingLiquidNav = true;
+    const onStart = (e) => {
+        const rect = nav.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        isSwipingNav = true;
         hasMoved = false;
-        hoveredTab = currentActiveTab;
         startX = getClientX(e);
         const curBtn = nav.querySelector(`.liquid-nav-btn[data-tab="${currentActiveTab}"]`);
-        startPillLeft = curBtn ? curBtn.offsetLeft : 4;
-        pill.classList.add("dragging");
+        const pillW = Math.min(curBtn ? curBtn.offsetWidth : (nav.clientWidth - 8) / 4, nav.clientWidth - 8);
+        startPillLeft = Math.max(4, Math.min(curBtn ? curBtn.offsetLeft : 4, nav.clientWidth - pillW - 4));
+        pill.style.width = `${pillW}px`;
     };
 
-    const onDragMove = (e) => {
-        if (!isDraggingLiquidNav) return;
-        const cx = getClientX(e);
-        if (Math.abs(cx - startX) > 4) {
+    const onMove = (e) => {
+        if (!isSwipingNav) return;
+        const curX = getClientX(e);
+        const dx = curX - startX;
+        if (Math.abs(dx) > 5) {
             hasMoved = true;
+            pill.classList.add("is-dragging");
         }
-        if (hasMoved) {
-            if (e.cancelable) e.preventDefault();
-            updateDragPosition(cx);
-        }
+        if (!hasMoved) return;
+        if (e.cancelable) e.preventDefault();
+
+        const pillW = pill.offsetWidth || ((nav.clientWidth - 8) / 4);
+        const minLeft = 4;
+        const maxLeft = Math.max(4, nav.clientWidth - pillW - 4);
+        const clampedLeft = Math.max(minLeft, Math.min(maxLeft, startPillLeft + dx));
+        pill.style.transform = `translateX(${clampedLeft}px)`;
+
+        // Làm nổi bật chữ tab mà viên thuốc đang lướt tới
+        const centerPoint = clampedLeft + pillW / 2;
+        const slotW = nav.clientWidth / 4;
+        const hoverIdx = Math.max(0, Math.min(3, Math.floor(centerPoint / slotW)));
+        const hoverTab = tabOrder[hoverIdx];
+        nav.querySelectorAll(".liquid-nav-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.tab === hoverTab);
+        });
     };
 
-    const onDragEnd = () => {
-        if (!isDraggingLiquidNav) return;
-        isDraggingLiquidNav = false;
-        pill.classList.remove("dragging");
-        pill.style.transition = "";
-        if (hasMoved) {
-            switchTab(hoveredTab);
-        } else {
-            positionLiquidNavPill(currentActiveTab, false);
-        }
+    const onEnd = () => {
+        if (!isSwipingNav) return;
+        isSwipingNav = false;
+        pill.classList.remove("is-dragging");
+        if (!hasMoved) return;
+
+        const pillW = pill.offsetWidth || ((nav.clientWidth - 8) / 4);
+        const matrix = new DOMMatrixReadOnly(window.getComputedStyle(pill).transform);
+        const curLeft = isNaN(matrix.m41) ? startPillLeft : matrix.m41;
+        const centerPoint = curLeft + pillW / 2;
+        const slotW = nav.clientWidth / 4;
+        const targetIdx = Math.max(0, Math.min(3, Math.floor(centerPoint / slotW)));
+        switchTab(tabOrder[targetIdx]);
     };
 
-    nav.addEventListener("touchstart", onDragStart, { passive: true });
-    window.addEventListener("touchmove", onDragMove, { passive: false });
-    window.addEventListener("touchend", onDragEnd);
-
-    nav.addEventListener("mousedown", onDragStart);
-    window.addEventListener("mousemove", onDragMove);
-    window.addEventListener("mouseup", onDragEnd);
-
-    const mainShell = document.getElementById("appMainShell");
-    if (mainShell) {
-        let swipeStartX = 0;
-        let swipeStartY = 0;
-        let swipeAllowed = false;
-
-        mainShell.addEventListener("touchstart", (e) => {
-            if (isDraggingLiquidNav || e.touches.length !== 1) {
-                swipeAllowed = false;
-                return;
-            }
-            const tag = (e.target.tagName || "").toLowerCase();
-            if (["input", "textarea", "select", "canvas", "video"].includes(tag) || e.target.closest(".transcript-box, .liquid-glass-nav")) {
-                swipeAllowed = false;
-                return;
-            }
-            swipeAllowed = true;
-            swipeStartX = e.touches[0].clientX;
-            swipeStartY = e.touches[0].clientY;
-        }, { passive: true });
-
-        mainShell.addEventListener("touchend", (e) => {
-            if (!swipeAllowed || isDraggingLiquidNav || !e.changedTouches.length) return;
-            swipeAllowed = false;
-            const dx = e.changedTouches[0].clientX - swipeStartX;
-            const dy = e.changedTouches[0].clientY - swipeStartY;
-            if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.55) {
-                const curIdx = TAB_ORDER.indexOf(currentActiveTab);
-                if (dx < 0 && curIdx < TAB_ORDER.length - 1) {
-                    switchTab(TAB_ORDER[curIdx + 1]);
-                } else if (dx > 0 && curIdx > 0) {
-                    switchTab(TAB_ORDER[curIdx - 1]);
-                }
-            }
-        }, { passive: true });
-    }
+    nav.addEventListener("touchstart", onStart, { passive: true });
+    nav.addEventListener("touchmove", onMove, { passive: false });
+    nav.addEventListener("touchend", onEnd);
+    nav.addEventListener("touchcancel", onEnd);
 }
 
 function switchTab(tabKey) {
@@ -2009,10 +1972,6 @@ function openHistoryInSettings() {
         const histCard = document.getElementById("viewerHistorySectionCard");
         if (histCard) histCard.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
-}
-
-function scrollToMyVideosOnHome() {
-    openHistoryInSettings();
 }
 
 function adjustRangeSlider(inputId, delta, displayId, triggerSubReRender = false) {
@@ -2170,7 +2129,7 @@ async function testAllApiKeys() {
 
         if (url) {
             const ctrl = new AbortController();
-            const tid = setTimeout(() => ctrl.abort(), 3500);
+            const tid = setTimeout(() => ctrl.abort(), 4500);
             const res = await fetch(`${url}/api/test_keys`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -2306,7 +2265,7 @@ async function checkServer(manual = false) {
 
     try {
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 2500);
+        const tid = setTimeout(() => ctrl.abort(), 3000);
         const res = await fetch(`${url}/health?_t=${Date.now()}`, {
             cache: "no-store",
             signal: ctrl.signal
@@ -2518,11 +2477,42 @@ function loadAiKeys() {
     addApiKeySlot("groq", "");
 }
 
+// ==============================================================================
+// TÍNH NĂNG BẬT/TẮT KHOANH LOGO ĐỂ XEM VIDEO TÌM ĐOẠN PHỤ ĐỀ THOẢI MÁI
+// ==============================================================================
+function setLogoDrawMode(enabled) {
+    isLogoDrawModeEnabled = Boolean(enabled);
+    const cvs = document.getElementById("logoOverlayCanvas");
+    const btn = document.getElementById("toggleDrawLogoBtn");
+    const guide = document.getElementById("logoDrawGuideText");
+
+    if (cvs) {
+        cvs.classList.toggle("drawing-enabled", isLogoDrawModeEnabled);
+    }
+    if (btn) {
+        btn.classList.toggle("btn-draw-active", isLogoDrawModeEnabled);
+        btn.textContent = isLogoDrawModeEnabled ? "🖌️ Khoanh Logo: Đang BẬT" : "🖌️ Khoanh Logo: Đang TẮT";
+    }
+    if (guide) {
+        guide.innerHTML = isLogoDrawModeEnabled
+            ? `✍️ <b>Đang BẬT chế độ khoanh:</b> Kéo tay trên khung hình để khoanh Logo/Phụ đề (<b id="logoBoxCount">${logoBoxes.length}</b> vùng)`
+            : `▶️ <b>Đang ở chế độ xem video:</b> Bấm Play/tua để tìm đoạn có chữ, sau đó bật nút khoanh (<b id="logoBoxCount">${logoBoxes.length}</b> vùng)`;
+    }
+}
+
+function toggleLogoDrawMode() {
+    setLogoDrawMode(!isLogoDrawModeEnabled);
+    showNoticeToast(isLogoDrawModeEnabled
+        ? "✍️ Đã BẬT chế độ khoanh vùng Logo/Phụ đề trên video!"
+        : "▶️ Đã TẮT chế độ khoanh — bạn có thể bấm Play & tua video bình thường.");
+}
+
 function handleVideoSelected(evt) {
     const file = evt.target?.files?.[0];
     if (!file) return;
     selectedFile = file;
     logoBoxes = [];
+    setLogoDrawMode(false);
     updateLogoBoxCount();
 
     const vid = document.getElementById("previewVideo");
@@ -2619,6 +2609,7 @@ function initLogoCanvasEvents() {
     };
 
     const startDraw = (e) => {
+        if (!isLogoDrawModeEnabled) return;
         if (e.cancelable) e.preventDefault();
         resizeOverlayCanvas();
         const p = getPos(e);
@@ -2629,7 +2620,7 @@ function initLogoCanvasEvents() {
     };
 
     const moveDraw = (e) => {
-        if (!isDrawingBox) return;
+        if (!isLogoDrawModeEnabled || !isDrawingBox) return;
         if (e.cancelable) e.preventDefault();
         const p = getPos(e);
         drawCurX = p.x;
@@ -3217,6 +3208,7 @@ async function uploadFileInChunks(apiUrl, jobId, file, onUploadProgress) {
         const slice = file.slice(offset, Math.min(totalSize, offset + chunkSize));
         const fd = new FormData();
         fd.append("job_id", jobId);
+        fd.append("orig_filename", file.name);
         fd.append("target_name", "orig.mp4");
         fd.append("offset", String(offset));
         fd.append("chunk", slice, "chunk.bin");
@@ -3276,20 +3268,19 @@ async function startProcessing() {
     focusedJobId = jobId;
     cachedVideoBlob = null;
 
-    // Thêm ngay vào Lịch sử (theo thứ tự làm trước xếp trên, làm sau xếp dưới)
     upsertJobHistory({
         job_id: jobId,
         file_name: origFileName,
-        status: "processing",
+        status: "uploading",
         progress: 2,
+        upload_pct: 5,
         created_at: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
     });
 
-    // Bật chấm xanh báo hiệu có tác vụ ở Tab Xem Video & chuyển sang Tab Xem Video (nơi có sẵn Lịch sử)
     const liveDot = document.getElementById("viewerLiveDot");
     if (liveDot) liveDot.style.display = "block";
 
-    showNoticeToast("🚀 Đã thêm video vào Lịch Sử ở Tab Xem Video! Bấm vào video để theo dõi.", 4000);
+    showNoticeToast("🚀 Đã thêm video vào Lịch Sử ở Tab Xem Video! Bấm vào video để theo dõi.", 3500);
     openHistoryInSettings();
 
     try {
@@ -3299,15 +3290,17 @@ async function startProcessing() {
         }
 
         await uploadFileInChunks(url, jobId, fileToUpload, (ratio) => {
-            const pct1 = Math.max(10, Math.round(ratio * 100));
+            const pct1 = Math.max(5, Math.round(ratio * 100));
             const ov = Math.max(2, Math.round(ratio * 14));
             upsertJobHistory({
                 job_id: jobId,
                 file_name: origFileName,
-                status: "processing",
-                progress: ov
+                status: "uploading",
+                progress: ov,
+                upload_pct: pct1
             });
-            if (currentActiveTab === "viewer" && focusedJobId === jobId) {
+            const procCard = document.getElementById("viewerProcessingCard");
+            if (currentActiveTab === "viewer" && focusedJobId === jobId && procCard && procCard.style.display !== "none") {
                 updateCircularAndStepsUI({
                     status: "processing",
                     progress: ov,
@@ -3364,8 +3357,20 @@ async function startProcessing() {
         const startData = await res.json();
         if (!res.ok) throw new Error(startData.error || "Không khởi chạy được tiến trình trên máy chủ");
 
+        upsertJobHistory({
+            job_id: jobId,
+            file_name: origFileName,
+            status: "processing",
+            progress: 15
+        });
         pollJobStatus(jobId);
     } catch (e) {
+        upsertJobHistory({
+            job_id: jobId,
+            file_name: origFileName,
+            status: "error",
+            progress: 0
+        });
         showNoticeToast("❌ Lỗi: " + e.message, 5000);
         if (startBtn) {
             startBtn.disabled = false;
@@ -3416,7 +3421,7 @@ function pollJobStatus(jobId) {
                         data.duration_str || ""
                     );
                 } else {
-                    showNoticeToast(`🎉 Video "${data.file_name || jobId}" đã làm xong! Vào Lịch Sử để xem.`);
+                    showNoticeToast(`🎉 Video "${data.file_name || jobId}" đã làm xong! Bấm ▶️ Xem để phát.`);
                 }
             } else if (data.status === "error") {
                 clearInterval(activePollerTimer);
@@ -3592,7 +3597,7 @@ async function applyEditedSubtitles() {
 }
 
 // ==============================================================================
-// SỬA LỖI HOÀN TOÀN NÚT "LƯU VÀO THƯ VIỆN" & "TẢI MP4 VỀ MÁY"
+// LƯU VÀO THƯ VIỆN & TẢI MP4 VỀ MÁY
 // ==============================================================================
 async function ensureVideoBlobReady(buttonEl = null, loadingLabel = "⏳ Đang tải MP4...") {
     if (cachedVideoBlob && cachedVideoBlob.size > 0) {
@@ -3727,6 +3732,7 @@ function fallbackCopyText(text) {
 function resetWorkspaceForNewVideo() {
     selectedFile = null;
     logoBoxes = [];
+    setLogoDrawMode(false);
     focusedJobId = null;
     cachedVideoBlob = null;
     currentEditingSegments = [];
@@ -3781,8 +3787,7 @@ async function syncJobsFromColab(manual = false) {
             jobHistory.forEach(lj => {
                 if (lj && lj.job_id) mergedMap.set(lj.job_id, lj);
             });
-            const orderedServerJobs = [...serverJobs].reverse();
-            orderedServerJobs.forEach(sj => {
+            serverJobs.forEach(sj => {
                 if (sj && sj.job_id) {
                     const prev = mergedMap.get(sj.job_id) || {};
                     mergedMap.set(sj.job_id, {
@@ -3825,9 +3830,10 @@ function buildVideoHistoryCardsHtml(items) {
     return items.map((item, idx) => {
         const isDone = item.status === "completed";
         const isPaused = item.status === "paused";
+        const isErr = item.status === "error";
         const stLabel = isDone
             ? "✅ Hoàn tất 100%"
-            : (isPaused ? `⏸ Tạm dừng (${item.progress || 0}%)` : `⏳ Đang xử lý ${item.progress || 0}%`);
+            : (isErr ? "❌ Lỗi xử lý" : (isPaused ? `⏸ Tạm dừng (${item.progress || 0}%)` : `⏳ Đang xử lý ${item.progress || 0}%`));
         const durTag = item.duration_str ? ` • ⏱️ ${escapeHtml(item.duration_str)}` : "";
         const timeTag = item.created_at ? ` • ${escapeHtml(item.created_at)}` : "";
 
@@ -3906,21 +3912,40 @@ async function loadHistoryJob(jobId) {
     const runTitle = document.getElementById("viewerRunningTitle");
     if (runTitle) runTitle.textContent = `🎬 ${localItem?.file_name || jobId}`;
 
+    // Luôn mở khung tiến trình 8 nấc trước để không bị lỗi dù tác vụ đang ở giai đoạn upload chunk
+    if (sec4Card) sec4Card.style.display = "none";
+    if (procCard) procCard.style.display = "flex";
+    const badgeEl = document.getElementById("activeJobBadge");
+    if (badgeEl) badgeEl.textContent = `Mã tác vụ: ${jobId}`;
+    renderInitialSteps8List();
+
+    const upPct = Number(localItem?.upload_pct || localItem?.progress || 10);
+    updateCircularAndStepsUI({
+        status: "processing",
+        progress: Number(localItem?.progress || 5),
+        step_index: 1,
+        step_percent: upPct,
+        step_percents: { "1": upPct },
+        step_details: { "1": `Đang tải video lên máy chủ (${upPct}%)...` },
+        message: "Đang kết nối dữ liệu tác vụ trên máy chủ..."
+    });
+
     try {
         const res = await fetch(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
-        if (!res.ok) throw new Error("Không tìm thấy dữ liệu tác vụ trên máy chủ");
+        if (!res.ok) {
+            if (localItem && (localItem.status === "uploading" || localItem.status === "processing")) {
+                pollJobStatus(jobId);
+                return;
+            }
+            throw new Error("Không tìm thấy dữ liệu tác vụ trên máy chủ");
+        }
         const data = await res.json();
         if (data.status === "completed") {
             if (procCard) procCard.style.display = "none";
             await finalizeResult(url, jobId, data.segments || [], data.file_name || `${jobId}.mp4`, true, data.ai_engine || "", data.duration_str || "");
         } else {
-            if (sec4Card) sec4Card.style.display = "none";
-            if (procCard) procCard.style.display = "flex";
-            const badgeEl = document.getElementById("activeJobBadge");
-            if (badgeEl) badgeEl.textContent = `Mã tác vụ: ${jobId}`;
-            renderInitialSteps8List();
             updateCircularAndStepsUI(data);
-            if (data.status === "processing") pollJobStatus(jobId);
+            if (data.status === "processing" || data.status === "uploading") pollJobStatus(jobId);
         }
     } catch (e) {
         showNoticeToast("❌ " + e.message);
@@ -3977,8 +4002,9 @@ function bootstrapApp() {
     loadJobHistory();
     renderHistoryModal();
     initLogoCanvasEvents();
-    initLiquidGlassDragGestures();
+    initLiquidNavSwipeGesture();
     updateAuthUI();
+    positionLiquidNavPill(currentActiveTab, true);
 
     const savedUrl = safeStorageGet(TOKEN_KEY);
     if (savedUrl) {
