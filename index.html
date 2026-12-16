@@ -2009,7 +2009,7 @@ function addApiKeySlot(provider, initialVal = "") {
     row.className = "api-key-slot-box";
     row.dataset.provider = provider;
 
-    const placeholder = provider === "gemini" ? "AIzaSy... (Khung riêng)" : "gsk_... (Khung riêng)";
+    const placeholder = provider === "gemini" ? "AQ.Ab8... (Khung riêng)" : "gsk_... (Khung riêng)";
     row.innerHTML = `
         <span class="api-key-slot-badge">Key #${index}</span>
         <input type="text" class="api-key-slot-input" value="${escapeAttr(initialVal)}" placeholder="${placeholder}" oninput="saveAiKeys(false)">
