@@ -2022,7 +2022,6 @@ async function checkSingleGeminiKeyDirect(apiKey) {
         "gemini-2.0-flash-lite"
     ];
 
-    // Thử dò danh sách model thực tế mà key này được phép gọi
     let discoveredModels = [];
     try {
         const listRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
