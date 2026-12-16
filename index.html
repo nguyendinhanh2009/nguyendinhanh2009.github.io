@@ -1922,7 +1922,16 @@ function switchTab(tabKey) {
     if (tabKey === "menu") {
         tabKey = "settings";
     }
+    const prevTab = currentActiveTab;
     currentActiveTab = tabKey;
+
+    // Khi rời khỏi tab "Xem video" sang tab khác: ẩn khung chi tiết đang mở (video vẫn chạy ngầm trên máy chủ)
+    // Muốn xem lại chỉ cần bấm vào video muốn xem trong Lịch sử
+    if (prevTab === "viewer" && tabKey !== "viewer") {
+        focusedJobId = null;
+        clearInterval(activePollerTimer);
+        updateViewerTabEmptyState();
+    }
 
     document.querySelectorAll(".tab-view").forEach(v => {
         v.classList.toggle("active", v.id === `view-${tabKey}`);
@@ -3193,7 +3202,7 @@ function updateCircularAndStepsUI(data) {
         if (fillEl) fillEl.style.width = `${sp}%`;
         if (detEl && detailsMap[String(i)]) {
             detEl.textContent = detailsMap[String(i)];
-        } else if (detEl && sp >= 100) {
+        } else if (detEl && sp >= 100 && (!detEl.textContent || detEl.textContent === "Đang chờ...")) {
             detEl.textContent = "Đã hoàn tất (100%)";
         }
     }
@@ -3265,7 +3274,6 @@ async function startProcessing() {
     const origFileName = fileToUpload.name;
 
     const jobId = "job_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
-    focusedJobId = jobId;
     cachedVideoBlob = null;
 
     upsertJobHistory({
@@ -3281,6 +3289,8 @@ async function startProcessing() {
     if (liveDot) liveDot.style.display = "block";
 
     showNoticeToast("🚀 Đã thêm video vào Lịch Sử ở Tab Xem Video! Bấm vào video để theo dõi.", 3500);
+    focusedJobId = null;
+    updateViewerTabEmptyState();
     openHistoryInSettings();
 
     try {
