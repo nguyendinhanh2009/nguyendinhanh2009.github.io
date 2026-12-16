@@ -2272,16 +2272,32 @@ async function checkServer(manual = false) {
         if (txtSet) txtSet.textContent = "Đang kết nối...";
     }
 
-    try {
+    const pingOnce = async (timeoutMs) => {
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 3000);
-        const res = await fetch(`${url}/health?_t=${Date.now()}`, {
-            cache: "no-store",
-            signal: ctrl.signal
-        });
-        clearTimeout(tid);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+            const res = await fetch(`${url}/health?_t=${Date.now()}`, {
+                cache: "no-store",
+                signal: ctrl.signal
+            });
+            clearTimeout(tid);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        } catch (err) {
+            clearTimeout(tid);
+            throw err;
+        }
+    };
+
+    try {
+        let data = null;
+        try {
+            data = await pingOnce(4500);
+        } catch (firstErr) {
+            // Thử lại 1 lần nếu tunnel vừa khởi tạo DNS trên mạng di động
+            await new Promise(r => setTimeout(r, 800));
+            data = await pingOnce(6000);
+        }
 
         const gpuStr = String(data.gpu || "");
         const isGpu = data.has_cuda === true || (gpuStr && !gpuStr.toLowerCase().includes("cpu"));
