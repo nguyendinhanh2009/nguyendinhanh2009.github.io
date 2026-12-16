@@ -811,6 +811,7 @@
 
 const ACCOUNTS_LIST = [
     { user: "nguyendinhanh2009", pass: "28082009" },
+    { user: "1", pass:"1" },
 ];
 
 const AUTH_USER_KEY = "nda_auth_verified_v4";
@@ -1711,7 +1712,13 @@ function showNoticeToast(msg, duration = 3400) {
 
 function getCleanApiUrl() {
     const inp = document.getElementById("apiUrl");
-    const raw = (inp?.value || safeStorageGet(TOKEN_KEY) || "").trim();
+    let raw = (inp?.value || safeStorageGet(TOKEN_KEY) || "").trim();
+    const match = raw.match(/https?:\/\/[^\s"'<>]+/i);
+    if (match) {
+        raw = match[0];
+    } else if (raw && !/^https?:\/\//i.test(raw)) {
+        raw = "https://" + raw;
+    }
     return raw.replace(/\/+$/, "");
 }
 
@@ -2108,7 +2115,7 @@ function saveAndCheckServer() {
         updateAuthUI();
         return;
     }
-    const raw = (document.getElementById("apiUrl")?.value || "").trim().replace(/\/+$/, "");
+    const raw = getCleanApiUrl();
     if (!raw) {
         showNoticeToast("⚠️ Vui lòng dán link máy chủ AI vào!");
         return;
@@ -2143,8 +2150,30 @@ async function checkServer(manual = false) {
     }
 
     try {
-        const res = await fetch(`${url}/health?_t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        let res = null;
+        let lastErr = null;
+        const maxAttempts = manual ? 3 : 1;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 9000);
+                res = await fetch(`${url}/health?_t=${Date.now()}`, {
+                    cache: "no-store",
+                    mode: "cors",
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (res && res.ok) break;
+                lastErr = new Error(`HTTP ${res.status}`);
+            } catch (err) {
+                lastErr = err;
+                if (attempt < maxAttempts) {
+                    if (txtSet) txtSet.textContent = `Đang thử lại (${attempt}/${maxAttempts})...`;
+                    await new Promise(r => setTimeout(r, 1800));
+                }
+            }
+        }
+        if (!res || !res.ok) throw (lastErr || new Error("Không phản hồi"));
         const data = await res.json();
 
         const gpuStr = String(data.gpu || "");
