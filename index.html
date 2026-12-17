@@ -512,6 +512,7 @@
             margin-top: 8px; padding: 9px 11px; border-radius: 11px;
             background: var(--bg-soft); border: 1px solid var(--border-color);
             font-size: 11.5px; display: none; line-height: 1.55;
+            overflow-wrap: anywhere; word-break: break-word;
         }
 
         .sub-style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
@@ -1394,7 +1395,7 @@ updateAuthUI();
             </section>
         </div>
 
-        <!-- TAB 3: XEM VIDEO -->
+        <!-- TAB 3: XEM VIDEO (Trình phát trên -> Lịch sử giữa -> Chi tiết tiến trình 8 nấc dưới) -->
         <div id="view-watch" class="tab-view">
             <section class="card" id="section4Card" style="display:none;flex-direction:column;gap:10px;">
                 <div class="card-header" style="margin-bottom:0;">
@@ -1432,10 +1433,27 @@ updateAuthUI();
                 </div>
             </section>
 
+            <section class="card" id="watchHistoryCard">
+                <div class="card-header">
+                    <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="syncJobsFromServer(true)">🔄 Đồng bộ</button>
+                        <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="watchHistoryCountBadge">0 video</span>
+                    </div>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">
+                    💡 Bấm <b>▶️ Xem</b> để mở trình phát ở trên, hoặc <b>⏳ Mở</b> để xem chi tiết tiến trình 8 nấc ở phía dưới. Khi chuyển sang tab khác, các khung chi tiết sẽ tự ẩn trong khi tác vụ vẫn chạy ngầm.
+                </div>
+                <div id="watchHistoryListContainer"></div>
+            </section>
+
             <section class="card" id="activeProgressCard" style="display:none;">
                 <div class="card-header">
                     <div class="card-title">⚡ Tiến Trình Xử Lý AI (8 Nấc)</div>
-                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="activeJobBadge">Sẵn sàng</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="activeJobBadge">Sẵn sàng</span>
+                        <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11px;" onclick="hideProgressPanel()" title="Ẩn chi tiết (vẫn chạy ngầm)">✕ Đóng</button>
+                    </div>
                 </div>
 
                 <div class="circular-progress-box" id="circularProgressBox" style="margin-top:0;">
@@ -1465,20 +1483,6 @@ updateAuthUI();
                     </div>
                     <div class="steps-8-list" id="steps8List"></div>
                 </div>
-            </section>
-
-            <section class="card" id="watchHistoryCard">
-                <div class="card-header">
-                    <div class="card-title">📂 Lịch Sử Video & Tác Vụ Đã Làm</div>
-                    <div style="display:flex;align-items:center;gap:6px;">
-                        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="syncJobsFromServer(true)">🔄 Đồng bộ</button>
-                        <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="watchHistoryCountBadge">0 video</span>
-                    </div>
-                </div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">
-                    💡 Bấm <b>▶️ Xem</b> ở video bất kỳ bên dưới để mở trình phát ở phía trên. Khi chuyển sang tab khác, khung xem video sẽ tự thu gọn trong khi tác vụ vẫn chạy ngầm.
-                </div>
-                <div id="watchHistoryListContainer"></div>
             </section>
         </div>
 
@@ -1736,6 +1740,7 @@ let jobHistory = [];
 let focusedJobId = null;
 let activeProcessingJobId = "";
 let lastJobStatusData = null;
+let jobStatusCacheMap = {};
 let activePollerTimer = null;
 let aiModelPollerTimer = null;
 
@@ -1750,6 +1755,8 @@ let currentActiveTab = "home";
 const TAB_ORDER = ["home", "features", "watch", "settings"];
 let isDraggingLiquidNav = false;
 let isVideoPlayerOpenedFromHistory = false;
+let isProgressPanelOpened = false;
+let viewedProgressJobId = "";
 let toastHideTimer = null;
 
 let geminiKeySlots = [""];
@@ -1924,7 +1931,7 @@ async function pasteIntoKeySlot(type, idx) {
 
 function getCleanKeysArray(type) {
     const arr = type === "gemini" ? geminiKeySlots : groqKeySlots;
-    return arr.map(k => String(k || "").trim()).filter(Boolean);
+    return arr.map(k => String(k || "").replace(/\s+/g, "").trim()).filter(Boolean);
 }
 
 function saveAiKeys(showToast = false) {
@@ -1981,7 +1988,7 @@ async function testAllApiKeys() {
     const btn = document.getElementById("testKeysBtn");
     if (box) {
         box.style.display = "block";
-        box.innerHTML = "⏳ Đang kiểm tra từng khung API Key...";
+        box.innerHTML = "⏳ Đang kiểm tra từng khung API Key (có thử lại & dự phòng model)...";
     }
 
     try {
@@ -2022,7 +2029,7 @@ async function testAllApiKeys() {
 }
 
 /* ==========================================================================
-   ĐIỀU KHIỂN THANH TAB LIQUID GLASS
+   ĐIỀU KHIỂN THANH TAB LIQUID GLASS & ẨN/HIỆN KHUNG CHI TIẾT
    ========================================================================== */
 function positionLiquidNavPill(tabKey, instant = false) {
     const nav = document.getElementById("liquidGlassNav");
@@ -2124,6 +2131,48 @@ function showVideoPlayerPanel() {
     if (sec4) sec4.style.display = "flex";
 }
 
+function hideProgressPanel() {
+    isProgressPanelOpened = false;
+    viewedProgressJobId = "";
+    const activeCard = document.getElementById("activeProgressCard");
+    if (activeCard) activeCard.style.display = "none";
+    const progBox = document.getElementById("circularProgressBox");
+    if (progBox) progBox.style.display = "none";
+}
+
+function showProgressPanel(jobId) {
+    const targetId = jobId || activeProcessingJobId || "";
+    if (!targetId) return;
+    isProgressPanelOpened = true;
+    viewedProgressJobId = targetId;
+    const activeCard = document.getElementById("activeProgressCard");
+    const progBox = document.getElementById("circularProgressBox");
+    if (activeCard) activeCard.style.display = "block";
+    if (progBox) progBox.style.display = "flex";
+    if (!document.getElementById("steps8List")?.children?.length) {
+        renderInitialSteps8List();
+    }
+    const cached = jobStatusCacheMap[targetId]
+        || (lastJobStatusData && lastJobStatusData.job_id === targetId ? lastJobStatusData : null);
+    if (cached) {
+        updateCircularAndStepsUI(cached);
+    } else {
+        const localItem = jobHistory.find(j => j.job_id === targetId);
+        if (localItem) {
+            updateCircularAndStepsUI({
+                job_id: targetId,
+                status: localItem.status || "processing",
+                progress: Number(localItem.progress || 0),
+                step_index: localItem.status === "uploading" ? 1 : 2,
+                step_percent: localItem.status === "uploading" ? Math.min(100, Math.round(Number(localItem.progress || 0) * 7)) : 10,
+                message: localItem.status === "uploading"
+                    ? `Đang tải video lên máy chủ (${localItem.progress || 0}%)...`
+                    : (localItem.status === "paused" ? "⏸ Đang tạm dừng..." : "Đang lấy trạng thái chi tiết...")
+            });
+        }
+    }
+}
+
 function switchTab(tabKey) {
     if (!isUserAuthenticated()) {
         updateAuthUI();
@@ -2136,13 +2185,16 @@ function switchTab(tabKey) {
         tabKey = "home";
     }
 
-    const prevTab = currentActiveTab;
     currentActiveTab = tabKey;
 
+    // Khi chuyển sang bất kỳ tab nào khác: ẩn cả trình phát lẫn chi tiết tiến trình (nhưng vẫn chạy ngầm!)
     if (tabKey !== "watch") {
         hideVideoPlayerPanel();
-    } else if (prevTab !== "watch" && !isVideoPlayerOpenedFromHistory) {
-        hideVideoPlayerPanel();
+        hideProgressPanel();
+    } else {
+        // Khi quay lại tab Xem video: mặc định chỉ hiện Lịch sử, không tự bật lại khung chi tiết đã ẩn
+        if (!isVideoPlayerOpenedFromHistory) hideVideoPlayerPanel();
+        if (!isProgressPanelOpened) hideProgressPanel();
     }
 
     document.querySelectorAll(".tab-view").forEach(v => {
@@ -2161,20 +2213,6 @@ function switchTab(tabKey) {
             redrawLogoBoxes();
         }, 60);
     } else if (tabKey === "watch") {
-        // Hiện ngay khung tiến trình nếu có tác vụ đang chạy/tải lên/tạm dừng
-        const runItem = activeProcessingJobId ? jobHistory.find(j => j.job_id === activeProcessingJobId) : null;
-        const activeCard = document.getElementById("activeProgressCard");
-        const progBox = document.getElementById("circularProgressBox");
-        if (activeProcessingJobId && (!runItem || ["uploading", "processing", "paused", "error"].includes(runItem.status))) {
-            if (activeCard) activeCard.style.display = "block";
-            if (progBox) progBox.style.display = "flex";
-            if (!document.getElementById("steps8List")?.children?.length) {
-                renderInitialSteps8List();
-            }
-            if (lastJobStatusData && lastJobStatusData.job_id === activeProcessingJobId) {
-                updateCircularAndStepsUI(lastJobStatusData);
-            }
-        }
         renderHistoryModal();
         syncJobsFromServer(false);
     } else if (tabKey === "settings") {
@@ -2403,10 +2441,14 @@ async function cleanupServerStorage() {
 
         safeStorageRemove(HISTORY_KEY);
         jobHistory = [];
+        jobStatusCacheMap = {};
         cachedVideoBlob = null;
         currentEditingSegments = [];
         focusedJobId = null;
+        activeProcessingJobId = "";
+        safeStorageRemove(ACTIVE_JOB_KEY);
         hideVideoPlayerPanel();
+        hideProgressPanel();
         const resVid = document.getElementById("resultVideo");
         if (resVid) {
             resVid.pause();
@@ -2886,7 +2928,16 @@ function renderInitialSteps8List() {
 }
 
 function updateCircularAndStepsUI(data) {
+    if (!data) return;
+    if (data.job_id) {
+        jobStatusCacheMap[data.job_id] = data;
+    }
     lastJobStatusData = data;
+
+    // Không tự bật khung tiến trình khi đang ở tab khác hoặc khi người dùng đã ẩn nó
+    if (!isProgressPanelOpened || currentActiveTab !== "watch") return;
+    if (viewedProgressJobId && data.job_id && viewedProgressJobId !== data.job_id) return;
+
     const prog = Math.max(0, Math.min(100, Number(data.progress || 0)));
     const stepIdx = Math.max(1, Math.min(8, Number(data.step_index || 1)));
 
@@ -2909,9 +2960,9 @@ function updateCircularAndStepsUI(data) {
     if (pctText) pctText.textContent = `${prog}%`;
     if (stepText) stepText.textContent = data.status === "error" ? `Lỗi Nấc ${stepIdx}/8` : `Nấc ${stepIdx}/8`;
     if (liveMsg) liveMsg.textContent = data.message || "Đang xử lý...";
-    if (badgeEl && (data.job_id || focusedJobId)) {
+    if (badgeEl && (data.job_id || viewedProgressJobId || focusedJobId)) {
         const stShort = data.status === "completed" ? "Hoàn tất" : (data.status === "paused" ? "Tạm dừng" : (data.status === "error" ? "Lỗi" : (data.status === "uploading" ? "Đang tải lên" : "Đang chạy")));
-        badgeEl.textContent = `${stShort} • ${data.job_id || focusedJobId}`;
+        badgeEl.textContent = `${stShort} • ${data.job_id || viewedProgressJobId || focusedJobId}`;
     }
     if (pauseBtn) {
         pauseBtn.textContent = data.status === "paused" ? "▶️ Tiếp tục" : "⏸ Tạm dừng";
@@ -2950,7 +3001,7 @@ function updateCircularAndStepsUI(data) {
 }
 
 async function uploadFileInChunks(apiUrl, jobId, file, onUploadProgress) {
-    const chunkSize = 1024 * 1024;
+    const chunkSize = 2 * 1024 * 1024;
     const totalSize = file.size;
     let offset = 0;
 
@@ -3011,9 +3062,6 @@ async function startProcessing() {
     }
 
     const startBtn = document.getElementById("startBtn");
-    const activeCard = document.getElementById("activeProgressCard");
-    const progBox = document.getElementById("circularProgressBox");
-
     const jobId = "job_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
     focusedJobId = jobId;
     activeProcessingJobId = jobId;
@@ -3021,20 +3069,7 @@ async function startProcessing() {
     cachedVideoBlob = null;
     cachedVideoJobId = "";
 
-    // Ghi ngay tác vụ vào lịch sử & vẽ bảng 8 nấc trước khi chuyển tab
-    upsertJobHistory({
-        job_id: jobId,
-        file_name: selectedFile.name,
-        status: "uploading",
-        progress: 2,
-        created_at: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
-    });
-
-    hideVideoPlayerPanel();
-    if (activeCard) activeCard.style.display = "block";
-    if (progBox) progBox.style.display = "flex";
-    renderInitialSteps8List();
-    updateCircularAndStepsUI({
+    const initStatus = {
         job_id: jobId,
         status: "uploading",
         progress: 2,
@@ -3043,10 +3078,29 @@ async function startProcessing() {
         step_percents: { "1": 5 },
         step_details: { "1": "Đang bắt đầu tải video lên máy chủ (5%)..." },
         message: "Đang tải video lên máy chủ (5%)..."
+    };
+    jobStatusCacheMap[jobId] = initStatus;
+    lastJobStatusData = initStatus;
+
+    upsertJobHistory({
+        job_id: jobId,
+        file_name: selectedFile.name,
+        status: "uploading",
+        progress: 2,
+        created_at: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
     });
 
-    // Tự động chuyển sang tab Xem video ngay lập tức
+    // Chuyển sang tab Xem video, ẩn trình phát cũ, hiển thị tiến trình 8 nấc Ở DƯỚI Lịch sử
+    hideVideoPlayerPanel();
     switchTab("watch");
+    showProgressPanel(jobId);
+    updateCircularAndStepsUI(initStatus);
+    setTimeout(() => {
+        const activeCard = document.getElementById("activeProgressCard");
+        if (activeCard && isProgressPanelOpened && currentActiveTab === "watch") {
+            activeCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }, 90);
 
     try {
         if (startBtn) {
@@ -3068,7 +3122,7 @@ async function startProcessing() {
                 step_details: { "1": `Đang tải video lên máy chủ: ${pct1}%...` },
                 message: `Đang tải video lên máy chủ (${pct1}%)...`
             });
-            if (ov - lastHistPct >= 3 || pct1 >= 100) {
+            if (ov - lastHistPct >= 2 || pct1 >= 100) {
                 lastHistPct = ov;
                 upsertJobHistory({ job_id: jobId, status: "uploading", progress: ov });
             }
@@ -3134,17 +3188,18 @@ async function startProcessing() {
 
         pollJobStatus(jobId);
     } catch (e) {
+        const prev = jobStatusCacheMap[jobId] || lastJobStatusData || {};
         updateCircularAndStepsUI({
             job_id: jobId,
             status: "error",
-            progress: lastJobStatusData?.progress || 2,
-            step_index: lastJobStatusData?.step_index || 1,
-            step_percent: lastJobStatusData?.step_percent || 0,
-            step_percents: lastJobStatusData?.step_percents || {},
-            step_details: { ...(lastJobStatusData?.step_details || {}), "1": "Lỗi: " + e.message },
+            progress: prev.progress || 2,
+            step_index: prev.step_index || 1,
+            step_percent: prev.step_percent || 0,
+            step_percents: prev.step_percents || {},
+            step_details: { ...(prev.step_details || {}), "1": "Lỗi: " + e.message },
             message: "Lỗi khởi tạo: " + e.message
         });
-        upsertJobHistory({ job_id: jobId, status: "error", progress: lastJobStatusData?.progress || 2 });
+        upsertJobHistory({ job_id: jobId, status: "error", progress: prev.progress || 2 });
         showNoticeToast("❌ Lỗi: " + e.message, 5000);
         if (startBtn) {
             startBtn.disabled = false;
@@ -3205,20 +3260,29 @@ function pollJobStatus(jobId) {
                     startBtn.disabled = false;
                     startBtn.textContent = "🚀 Bắt Đầu Dịch & Nhại Giọng Gốc 100%";
                 }
-                const activeCard = document.getElementById("activeProgressCard");
-                if (activeCard && !activeProcessingJobId) activeCard.style.display = "none";
-                if (String(data.ai_engine || "").startsWith("Bản gốc")) {
-                    showNoticeToast("⚠️ Đã xuất video nhưng dịch AI chưa thành công: " + data.ai_engine, 5500);
+
+                const wasViewingThisJob = (currentActiveTab === "watch" && isProgressPanelOpened && viewedProgressJobId === jobId);
+                if (wasViewingThisJob) {
+                    hideProgressPanel();
+                    if (String(data.ai_engine || "").startsWith("Bản gốc")) {
+                        showNoticeToast("⚠️ Đã xuất video nhưng dịch AI chưa thành công: " + data.ai_engine, 5500);
+                    }
+                    await finalizeResult(
+                        url,
+                        jobId,
+                        data.segments || [],
+                        data.file_name || selectedFile?.name || "video.mp4",
+                        false,
+                        data.ai_engine || "",
+                        data.duration_str || ""
+                    );
+                } else {
+                    if (String(data.ai_engine || "").startsWith("Bản gốc")) {
+                        showNoticeToast("⚠️ Đã xuất video (chưa dịch được bằng AI). Vào Xem video → Lịch sử để kiểm tra.", 5500);
+                    } else {
+                        showNoticeToast("🎉 Video đã xử lý xong 100%! Bấm Xem video → Lịch sử để mở xem.", 5000);
+                    }
                 }
-                await finalizeResult(
-                    url,
-                    jobId,
-                    data.segments || [],
-                    data.file_name || selectedFile?.name || "video.mp4",
-                    false,
-                    data.ai_engine || "",
-                    data.duration_str || ""
-                );
             } else if (data.status === "error") {
                 clearInterval(activePollerTimer);
                 const startBtn = document.getElementById("startBtn");
@@ -3237,12 +3301,13 @@ function pollJobStatus(jobId) {
 
 async function togglePauseResumeActiveJob() {
     const url = getCleanApiUrl();
-    const targetJobId = activeProcessingJobId || focusedJobId;
+    const targetJobId = viewedProgressJobId || activeProcessingJobId || focusedJobId;
     if (!url || !targetJobId) return;
     const btn = document.getElementById("pauseResumeBtn");
     const isCurrentlyPaused = btn && btn.textContent.includes("Tiếp tục");
-    const baseState = (lastJobStatusData && lastJobStatusData.job_id === targetJobId)
-        ? { ...lastJobStatusData }
+    const cached = jobStatusCacheMap[targetJobId] || (lastJobStatusData && lastJobStatusData.job_id === targetJobId ? lastJobStatusData : null);
+    const baseState = cached
+        ? { ...cached }
         : { job_id: targetJobId, progress: jobHistory.find(j => j.job_id === targetJobId)?.progress || 15 };
 
     try {
@@ -3276,7 +3341,7 @@ async function togglePauseResumeActiveJob() {
 
 function downloadCheckpointZip() {
     const url = getCleanApiUrl();
-    const targetJobId = activeProcessingJobId || focusedJobId;
+    const targetJobId = viewedProgressJobId || activeProcessingJobId || focusedJobId;
     if (!url || !targetJobId) return;
     window.open(`${url}/api/checkpoint/${encodeURIComponent(targetJobId)}`, "_blank");
 }
@@ -3289,10 +3354,6 @@ async function finalizeResult(url, jobId, segments, fileName, fromHistory = fals
     cachedFileName = `${cachedFileNameBase}_vietsub.mp4`;
 
     showVideoPlayerPanel();
-    if (!fromHistory && currentActiveTab !== "watch") {
-        switchTab("watch");
-        showVideoPlayerPanel();
-    }
 
     const titleEl = document.getElementById("resultTitle");
     const engEl = document.getElementById("resultAiEngineTag");
@@ -3306,7 +3367,6 @@ async function finalizeResult(url, jobId, segments, fileName, fromHistory = fals
 
     renderTranscriptEditor(currentEditingSegments);
 
-    // Phát trực tuyến ngay lập tức qua HTTP Range (không chờ tải hết MP4)
     const videoEndpoint = `${url}/api/download/${encodeURIComponent(jobId)}/video?_t=${Date.now()}`;
     if (resVid) {
         resVid.src = videoEndpoint;
@@ -3314,11 +3374,6 @@ async function finalizeResult(url, jobId, segments, fileName, fromHistory = fals
     if (bannerEl) bannerEl.style.display = "none";
     if (!fromHistory) {
         showNoticeToast("🎉 Hoàn tất 100%! Video đã sẵn sàng ở mục Xem video.");
-    }
-
-    if (!activeProcessingJobId) {
-        const activeCard = document.getElementById("activeProgressCard");
-        if (activeCard) activeCard.style.display = "none";
     }
 }
 
@@ -3530,16 +3585,18 @@ function resetWorkspaceForNewVideo() {
     }
     const stage = document.getElementById("videoStage");
     if (stage) stage.style.display = "none";
-    const activeCard = document.getElementById("activeProgressCard");
-    if (activeCard) activeCard.style.display = "none";
-    const progBox = document.getElementById("circularProgressBox");
-    if (progBox) progBox.style.display = "none";
+    hideProgressPanel();
     hideVideoPlayerPanel();
     const titleEl = document.getElementById("resultTitle");
     if (titleEl) titleEl.textContent = "🎬 Chưa chọn video thành phẩm";
     renderTranscriptEditor([]);
     const metaBadge = document.getElementById("videoMetaBadge");
     if (metaBadge) metaBadge.textContent = "Hỗ trợ MP4, MOV, MKV";
+    const startBtn = document.getElementById("startBtn");
+    if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = "🚀 Bắt Đầu Dịch & Nhại Giọng Gốc 100%";
+    }
     switchTab("features");
 }
 
@@ -3583,6 +3640,7 @@ async function syncJobsFromServer(manual = false) {
             });
             serverJobs.forEach(sj => {
                 if (sj && sj.job_id) {
+                    jobStatusCacheMap[sj.job_id] = sj;
                     const prev = mergedMap.get(sj.job_id) || {};
                     const keepLocalUpload = prev.status === "uploading" && sj.status === "uploading" && Number(prev.progress || 0) > Number(sj.progress || 0);
                     mergedMap.set(sj.job_id, {
@@ -3602,15 +3660,13 @@ async function syncJobsFromServer(manual = false) {
             safeStorageSet(HISTORY_KEY, JSON.stringify(jobHistory), 365);
             renderHistoryModal();
 
+            // Tiếp tục poll ngầm nếu có tác vụ đang chạy trên máy chủ (KHÔNG tự bật khung chi tiết)
             if (!activeProcessingJobId) {
                 const running = serverJobs.find(sj => sj && (sj.status === "processing" || sj.status === "uploading" || sj.status === "paused"));
                 if (running && running.job_id) {
                     activeProcessingJobId = running.job_id;
                     safeStorageSet(ACTIVE_JOB_KEY, running.job_id, 1);
-                    if (!document.getElementById("steps8List")?.children?.length) {
-                        renderInitialSteps8List();
-                    }
-                    updateCircularAndStepsUI(running);
+                    lastJobStatusData = running;
                     if (running.status === "processing" || running.status === "uploading") {
                         pollJobStatus(running.job_id);
                     }
@@ -3692,36 +3748,66 @@ async function loadHistoryJob(jobId) {
     cachedVideoJobId = "";
 
     const localItem = jobHistory.find(j => j.job_id === jobId);
-    // Mở ngay trình phát video ở trên (giữ tiến trình đang chạy ở dưới nếu có)
+
+    // 1. Nếu video đã hoàn tất: ẩn khung tiến trình, mở trình phát ở phía trên (chỉ load video 1 lần)
     if (localItem && localItem.status === "completed") {
+        hideProgressPanel();
         switchTab("watch");
         showVideoPlayerPanel();
         await finalizeResult(url, jobId, localItem.segments || [], localItem.file_name || `${jobId}.mp4`, true, localItem.ai_engine || "", localItem.duration_str || "");
         window.scrollTo(0, 0);
+
+        // Làm mới kịch bản ngầm nếu bộ nhớ cục bộ chưa có đủ segments
+        if (!Array.isArray(localItem.segments) || localItem.segments.length === 0) {
+            try {
+                const res = await fetch(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.segments) && data.segments.length > 0) {
+                        currentEditingSegments = data.segments;
+                        renderTranscriptEditor(currentEditingSegments);
+                        upsertJobHistory({ job_id: jobId, segments: data.segments, ai_engine: data.ai_engine || localItem.ai_engine || "", duration_str: data.duration_str || localItem.duration_str || "" });
+                    }
+                }
+            } catch (e) {}
+        }
+        return;
     }
+
+    // 2. Nếu video đang tải lên (hoặc đang chạy ngầm): mở ngay khung tiến trình 8 nấc Ở DƯỚI Lịch sử
+    hideVideoPlayerPanel();
+    switchTab("watch");
+    showProgressPanel(jobId);
+    setTimeout(() => {
+        const activeCard = document.getElementById("activeProgressCard");
+        if (activeCard && isProgressPanelOpened) activeCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
 
     try {
         const res = await fetch(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
-        if (!res.ok) throw new Error("Không tìm thấy dữ liệu tác vụ trên máy chủ");
+        if (!res.ok) {
+            // Đang tải lên chunk đầu thì server chưa có record 404 -> giữ nguyên UI tiến trình cục bộ, không báo lỗi giả
+            if (localItem && (localItem.status === "uploading" || jobId === activeProcessingJobId)) {
+                return;
+            }
+            throw new Error("Không tìm thấy dữ liệu tác vụ trên máy chủ");
+        }
         const data = await res.json();
+        jobStatusCacheMap[jobId] = data;
+
         if (data.status === "completed") {
-            switchTab("watch");
+            hideProgressPanel();
             showVideoPlayerPanel();
             await finalizeResult(url, jobId, data.segments || [], data.file_name || `${jobId}.mp4`, true, data.ai_engine || "", data.duration_str || "");
             window.scrollTo(0, 0);
         } else {
-            switchTab("watch");
-            if (!document.getElementById("steps8List")?.children?.length) {
-                renderInitialSteps8List();
-            }
-            activeProcessingJobId = jobId;
             updateCircularAndStepsUI(data);
-            if (data.status === "processing" || data.status === "uploading") pollJobStatus(jobId);
-            const activeCard = document.getElementById("activeProgressCard");
-            if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (data.status === "processing" || data.status === "uploading") {
+                pollJobStatus(jobId);
+            }
         }
     } catch (e) {
-        if (!localItem || localItem.status !== "completed") {
+        if (!localItem || (localItem.status !== "uploading" && jobId !== activeProcessingJobId)) {
             showNoticeToast("❌ " + e.message);
         }
     }
@@ -3730,6 +3816,13 @@ async function loadHistoryJob(jobId) {
 async function deleteHistoryJob(jobId) {
     loadJobHistory();
     jobHistory = jobHistory.filter(x => x.job_id !== jobId);
+    delete jobStatusCacheMap[jobId];
+    if (viewedProgressJobId === jobId) {
+        hideProgressPanel();
+    }
+    if (focusedJobId === jobId) {
+        hideVideoPlayerPanel();
+    }
     safeStorageSet(HISTORY_KEY, JSON.stringify(jobHistory), 365);
     renderHistoryModal();
 
@@ -3784,7 +3877,7 @@ function bootstrapApp() {
         if (isUserAuthenticated()) {
             checkServer(false);
             if (activeProcessingJobId) {
-                renderInitialSteps8List();
+                // Chỉ theo dõi ngầm khi tải lại trang, không tự mở khung chi tiết
                 pollJobStatus(activeProcessingJobId);
             }
         }
