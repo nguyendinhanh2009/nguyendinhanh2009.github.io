@@ -1381,15 +1381,25 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI & Theo Dõi Tiến Trình</div>
-                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="activeJobBadge">Sẵn sàng</span>
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI</div>
+                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Tiến trình xem ở mục <b>Xem video</b></span>
                 </div>
 
                 <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">
                     🚀 Bắt Đầu Dịch & Nhại Giọng Gốc 100%
                 </button>
+            </section>
+        </div>
 
-                <div class="circular-progress-box" id="circularProgressBox">
+        <!-- TAB 3: XEM VIDEO -->
+        <div id="view-watch" class="tab-view">
+            <section class="card" id="activeProgressCard" style="display:none;">
+                <div class="card-header">
+                    <div class="card-title">⚡ Tiến Trình Xử Lý AI (8 Nấc)</div>
+                    <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="activeJobBadge">Sẵn sàng</span>
+                </div>
+
+                <div class="circular-progress-box" id="circularProgressBox" style="margin-top:0;">
                     <svg width="0" height="0" style="position:absolute;">
                         <defs>
                             <linearGradient id="gradProgress" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1417,10 +1427,7 @@ updateAuthUI();
                     <div class="steps-8-list" id="steps8List"></div>
                 </div>
             </section>
-        </div>
 
-        <!-- TAB 3: XEM VIDEO -->
-        <div id="view-watch" class="tab-view">
             <section class="card" id="section4Card" style="display:none;">
                 <div class="card-header" style="margin-bottom:0;">
                     <div class="card-title"><span class="step-num">▶</span> Xem Video Thành Phẩm & Kịch Bản Phân Vai</div>
@@ -1625,7 +1632,7 @@ updateAuthUI();
             <button type="button" class="liquid-nav-btn" data-tab="settings" onclick="switchTab('settings')">
                 <span class="liquid-nav-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                 </span>
                 <span class="liquid-nav-label">Cài đặt</span>
@@ -2896,6 +2903,11 @@ function updateCircularAndStepsUI(data) {
     const prog = Math.max(0, Math.min(100, Number(data.progress || 0)));
     const stepIdx = Math.max(1, Math.min(8, Number(data.step_index || 1)));
 
+    const activeCard = document.getElementById("activeProgressCard");
+    if (activeCard) activeCard.style.display = "block";
+    const progBox = document.getElementById("circularProgressBox");
+    if (progBox) progBox.style.display = "flex";
+
     const circleFg = document.getElementById("circleFg");
     const pctText = document.getElementById("circlePctText");
     const stepText = document.getElementById("circleStepText");
@@ -3001,15 +3013,20 @@ async function startProcessing() {
     }
 
     const startBtn = document.getElementById("startBtn");
+    const activeCard = document.getElementById("activeProgressCard");
     const progBox = document.getElementById("circularProgressBox");
 
     const jobId = "job_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
     focusedJobId = jobId;
     cachedVideoBlob = null;
 
+    if (activeCard) activeCard.style.display = "block";
     if (progBox) progBox.style.display = "flex";
     const badgeEl = document.getElementById("activeJobBadge");
     if (badgeEl) badgeEl.textContent = `Mã tác vụ: ${jobId}`;
+
+    // Tự động chuyển sang tab Xem video để theo dõi tiến trình 8 nấc
+    switchTab("watch");
 
     renderInitialSteps8List();
     updateCircularAndStepsUI({
@@ -3126,6 +3143,8 @@ function pollJobStatus(jobId) {
                     startBtn.disabled = false;
                     startBtn.textContent = "🚀 Bắt Đầu Dịch & Nhại Giọng Gốc 100%";
                 }
+                const activeCard = document.getElementById("activeProgressCard");
+                if (activeCard) activeCard.style.display = "none";
                 if (String(data.ai_engine || "").startsWith("Bản gốc")) {
                     showNoticeToast("⚠️ Đã xuất video nhưng dịch AI chưa thành công: " + data.ai_engine, 5500);
                 }
@@ -3416,6 +3435,8 @@ function resetWorkspaceForNewVideo() {
     }
     const stage = document.getElementById("videoStage");
     if (stage) stage.style.display = "none";
+    const activeCard = document.getElementById("activeProgressCard");
+    if (activeCard) activeCard.style.display = "none";
     const progBox = document.getElementById("circularProgressBox");
     if (progBox) progBox.style.display = "none";
     hideVideoPlayerPanel();
@@ -3561,13 +3582,17 @@ async function loadHistoryJob(jobId) {
         if (!res.ok) throw new Error("Không tìm thấy dữ liệu tác vụ trên máy chủ");
         const data = await res.json();
         if (data.status === "completed") {
+            const activeCard = document.getElementById("activeProgressCard");
+            if (activeCard) activeCard.style.display = "none";
             switchTab("watch");
             showVideoPlayerPanel();
             await finalizeResult(url, jobId, data.segments || [], data.file_name || `${jobId}.mp4`, true, data.ai_engine || "", data.duration_str || "");
             const sec4 = document.getElementById("section4Card");
             if (sec4) sec4.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
-            switchTab("features");
+            switchTab("watch");
+            const activeCard = document.getElementById("activeProgressCard");
+            if (activeCard) activeCard.style.display = "block";
             const progBox = document.getElementById("circularProgressBox");
             if (progBox) progBox.style.display = "flex";
             const badgeEl = document.getElementById("activeJobBadge");
