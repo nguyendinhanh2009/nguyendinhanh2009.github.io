@@ -3316,6 +3316,31 @@ function uploadSingleChunkXHR(apiUrl, fd, timeoutMs, uploadState, onBytes) {
         }
         const xhr = new XMLHttpRequest();
         uploadState.xhr = xhr;
+        let settled = false;
+        let timedOut = false;
+
+        // Watchdog riêng để tránh Safari iOS 5G treo socket mà không bắn xhr.ontimeout
+        const watchdog = setTimeout(() => {
+            if (settled) return;
+            timedOut = true;
+            try { xhr.abort(); } catch (e) {}
+        }, timeoutMs + 1500);
+
+        const finishReject = (err) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(watchdog);
+            uploadState.xhr = null;
+            reject(err);
+        };
+        const finishResolve = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(watchdog);
+            uploadState.xhr = null;
+            resolve(val);
+        };
+
         xhr.open("POST", `${apiUrl}/api/upload_chunk`, true);
         const tHeaders = getTunnelHeaders(apiUrl);
         Object.keys(tHeaders).forEach(k => xhr.setRequestHeader(k, tHeaders[k]));
@@ -3324,67 +3349,183 @@ function uploadSingleChunkXHR(apiUrl, fd, timeoutMs, uploadState, onBytes) {
             if (evt.lengthComputable && typeof onBytes === "function") onBytes(evt.loaded, evt.total);
         };
         xhr.onload = () => {
-            uploadState.xhr = null;
-            if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
-            else {
-                const isFatal = xhr.status >= 400 && xhr.status < 500 && xhr.status !== 408 && xhr.status !== 429;
-                reject(Object.assign(new Error(`HTTP ${xhr.status}`), { fatal: isFatal }));
+            if (xhr.status >= 200 && xhr.status < 300) {
+                const rawTxt = xhr.responseText || "";
+                let parsed = null;
+                try { parsed = JSON.parse(rawTxt); } catch (e) {}
+                if (!parsed || parsed.ok !== true) {
+                    const looksHtml = /<html|warning|caution|pinggy|ngrok|bypass/i.test(rawTxt);
+                    return finishReject(Object.assign(
+                        new Error(looksHtml
+                            ? "Đường hầm trả về trang HTML cảnh báo thay vì JSON. Hãy vào Cài đặt bấm '🌐 Mở link thử' 1 lần rồi tải lại."
+                            : "Phản hồi xác nhận chunk từ máy chủ không hợp lệ."),
+                        { fatal: looksHtml }
+                    ));
+                }
+                return finishResolve(parsed);
+            }
+            const isTooLarge = xhr.status === 413;
+            const isFatal = xhr.status >= 400 && xhr.status < 500 && xhr.status !== 408 && xhr.status !== 413 && xhr.status !== 429;
+            finishReject(Object.assign(new Error(`HTTP ${xhr.status}`), { fatal: isFatal, tooLarge: isTooLarge }));
+        };
+        xhr.onerror = () => finishReject(new Error("Mạng bị gián đoạn hoặc đường hầm tạm ngắt."));
+        xhr.ontimeout = () => {
+            timedOut = true;
+            finishReject(new Error(`Quá thời gian chờ xác nhận (${Math.round(timeoutMs / 1000)}s).`));
+        };
+        xhr.onabort = () => {
+            if (uploadState.cancelled) {
+                finishReject(Object.assign(new Error("Đã hủy tải lên."), { cancelled: true }));
+            } else if (timedOut) {
+                finishReject(new Error(`Quá thời gian chờ phản hồi (${Math.round(timeoutMs / 1000)}s).`));
+            } else {
+                finishReject(new Error("Kết nối tải lên bị ngắt."));
             }
         };
-        xhr.onerror = () => { uploadState.xhr = null; reject(new Error("Mạng bị gián đoạn.")); };
-        xhr.ontimeout = () => { uploadState.xhr = null; reject(new Error("Timeout 45s.")); };
-        xhr.onabort = () => { uploadState.xhr = null; reject(Object.assign(new Error("Đã hủy tải lên."), { cancelled: true })); };
         xhr.send(fd);
     });
 }
 
 async function uploadFileInChunks(apiUrl, jobId, file, uploadState, onProgress) {
-    const chunkSize = 1024 * 1024;
+    // Khởi đầu 256 KB (ổn định qua SSH tunnel localhost.run/Pinggy/Serveo & 5G), tự co giãn 64 KB – 512 KB
+    const CHUNK_MIN = 64 * 1024;
+    const CHUNK_MAX = 512 * 1024;
+    let curChunkSize = 256 * 1024;
     const totalSize = file.size;
-    const totalChunks = Math.max(1, Math.ceil(totalSize / chunkSize));
-    let offset = 0, chunkIdx = 0, maxBytes = 0, lastEmit = 0;
+    let offset = 0;
+    let chunkIdx = 0;
+    let confirmedBytes = 0;
+    let speedBps = 0;
+    let fastStreak = 0;
+    let lastEmit = 0;
 
     while (offset < totalSize) {
         if (uploadState.cancelled) throw Object.assign(new Error("Đã hủy tải lên."), { cancelled: true });
-        const slice = file.slice(offset, Math.min(totalSize, offset + chunkSize));
-        let ok = false, lastErr = null;
         chunkIdx++;
-        for (let attempt = 1; attempt <= 5; attempt++) {
+        let ok = false;
+        let lastErr = null;
+        let committedSize = 0;
+
+        for (let attempt = 1; attempt <= 6; attempt++) {
             if (uploadState.cancelled) throw Object.assign(new Error("Đã hủy tải lên."), { cancelled: true });
+            const sliceSize = Math.min(curChunkSize, totalSize - offset);
+            const sliceBlob = file.slice(offset, offset + sliceSize);
+
+            // Đọc trước bytes vào RAM để tránh lỗi lazy-read file.slice() treo trên iOS Safari
+            let chunkPayload = sliceBlob;
+            try {
+                const buf = await sliceBlob.arrayBuffer();
+                if (!buf || buf.byteLength === 0) {
+                    throw Object.assign(new Error("Không đọc được dữ liệu video trên máy (có thể tệp đang nằm trên iCloud)."), { fatal: true });
+                }
+                chunkPayload = new Blob([buf], { type: "application/octet-stream" });
+            } catch (readErr) {
+                if (readErr?.fatal) throw readErr;
+                if (!sliceBlob || sliceBlob.size === 0) {
+                    throw Object.assign(new Error("Không đọc được dữ liệu video trên máy."), { fatal: true });
+                }
+            }
+
             const fd = new FormData();
             fd.append("job_id", jobId);
             fd.append("orig_filename", file.name);
             fd.append("target_name", "orig.mp4");
             fd.append("offset", String(offset));
             fd.append("total_size", String(totalSize));
-            fd.append("chunk", slice, "chunk.bin");
+            fd.append("chunk", chunkPayload, "chunk.bin");
+
+            const chunkKb = Math.max(1, Math.round(sliceSize / 1024));
+            const estChunks = Math.max(chunkIdx, Math.ceil(totalSize / curChunkSize));
+            const timeoutMs = curChunkSize >= 512 * 1024 ? 22000 : 18000;
+            const reqStartMs = Date.now();
+            let sentInChunk = 0;
+
+            const emitState = (inFlightBytes, note, isHeartbeat = false) => {
+                if (typeof onProgress !== "function") return;
+                onProgress({
+                    confirmedBytes,
+                    inFlightBytes: Math.min(totalSize, Math.max(confirmedBytes, inFlightBytes)),
+                    totalBytes: totalSize,
+                    chunkIdx,
+                    chunkSize: sliceSize,
+                    speedBps,
+                    note,
+                    isHeartbeat
+                });
+            };
+
+            // Nhịp tim 1s giúp giao diện luôn cập nhật số giây chờ máy chủ xác nhận thay vì nằm im
+            const hbTimer = setInterval(() => {
+                if (uploadState.cancelled) return;
+                const waitSec = Math.max(1, Math.floor((Date.now() - reqStartMs) / 1000));
+                const sentKb = Math.round(sentInChunk / 1024);
+                const note = sentInChunk >= sliceSize * 0.98
+                    ? `⏳ Gói #${chunkIdx}/${estChunks} (${chunkKb} KB) đã gửi — chờ máy chủ xác nhận (${waitSec}s/${Math.round(timeoutMs / 1000)}s)...`
+                    : `⬆️ Đang gửi gói #${chunkIdx}/${estChunks} (${sentKb}/${chunkKb} KB • ${waitSec}s)...`;
+                emitState(offset + sentInChunk, note, true);
+            }, 1000);
+
             try {
-                await uploadSingleChunkXHR(apiUrl, fd, 45000, uploadState, (loaded, total) => {
+                emitState(offset, attempt > 1
+                    ? `🔄 Thử lại gói #${chunkIdx} (${chunkKb} KB • lần ${attempt}/6)...`
+                    : `⬆️ Đang gửi gói #${chunkIdx}/${estChunks} (${chunkKb} KB)...`);
+
+                await uploadSingleChunkXHR(apiUrl, fd, timeoutMs, uploadState, (loaded, total) => {
                     const ratio = Math.min(1, loaded / Math.max(1, total));
-                    const vb = Math.min(totalSize, offset + ratio * slice.size);
-                    if (vb > maxBytes) maxBytes = vb;
+                    sentInChunk = Math.round(ratio * sliceSize);
                     const now = Date.now();
-                    if (onProgress && (now - lastEmit >= 120 || vb >= totalSize)) {
+                    if (now - lastEmit >= 160 || ratio >= 1) {
                         lastEmit = now;
-                        onProgress(maxBytes, totalSize, "");
+                        const note = ratio >= 1
+                            ? `⏳ Gói #${chunkIdx}/${estChunks} (${chunkKb} KB) đã gửi — chờ máy chủ xác nhận...`
+                            : `⬆️ Đang gửi gói #${chunkIdx}/${estChunks} (${Math.round(sentInChunk / 1024)}/${chunkKb} KB)...`;
+                        emitState(offset + sentInChunk, note, false);
                     }
                 });
+
+                const elapsedSec = Math.max(0.1, (Date.now() - reqStartMs) / 1000);
+                const instSpeed = sliceSize / elapsedSec;
+                speedBps = speedBps > 0 ? (speedBps * 0.55 + instSpeed * 0.45) : instSpeed;
+                committedSize = sliceSize;
+                confirmedBytes = Math.min(totalSize, offset + sliceSize);
                 ok = true;
+
+                // Tự động tăng/giảm kích thước gói theo độ mượt thực tế của đường hầm
+                if (elapsedSec < 1.5 && curChunkSize < CHUNK_MAX) {
+                    fastStreak++;
+                    if (fastStreak >= 2) {
+                        curChunkSize = Math.min(CHUNK_MAX, curChunkSize * 2);
+                        fastStreak = 0;
+                    }
+                } else if (elapsedSec > 6.0 && curChunkSize > CHUNK_MIN) {
+                    fastStreak = 0;
+                    curChunkSize = Math.max(CHUNK_MIN, Math.floor(curChunkSize / 2));
+                }
+
+                emitState(confirmedBytes, "");
                 break;
             } catch (err) {
                 lastErr = err;
+                fastStreak = 0;
                 if (err?.cancelled || uploadState.cancelled) throw err;
-                if (err?.fatal) throw new Error(`Máy chủ từ chối đoạn ${chunkIdx}/${totalChunks} (${err.message}).`);
-                if (attempt < 5) {
-                    if (onProgress) onProgress(maxBytes, totalSize, `Mạng chậm ở đoạn ${chunkIdx}/${totalChunks}, thử lại (${attempt}/5)...`);
-                    await new Promise(r => setTimeout(r, 800 * attempt));
+                if (err?.fatal) throw new Error(err.message);
+                if (curChunkSize > CHUNK_MIN) {
+                    curChunkSize = Math.max(CHUNK_MIN, Math.floor(curChunkSize / 2));
                 }
+                if (attempt < 6) {
+                    const nextKb = Math.round(curChunkSize / 1024);
+                    emitState(offset, `⚠️ ${err?.message || "Mạng chậm"} — hạ gói xuống ${nextKb} KB & thử lại (${attempt + 1}/6)...`, true);
+                    await new Promise(r => setTimeout(r, 700 * Math.min(attempt, 4)));
+                }
+            } finally {
+                clearInterval(hbTimer);
             }
         }
-        if (!ok) throw new Error(`Mất kết nối ở đoạn ${chunkIdx}/${totalChunks} (${lastErr?.message || "timeout"}).`);
-        offset += slice.size;
-        if (offset > maxBytes) maxBytes = offset;
-        if (onProgress) onProgress(maxBytes, totalSize, "");
+
+        if (!ok) {
+            throw new Error(`Mất kết nối ở gói #${chunkIdx} sau 6 lần thử (${lastErr?.message || "timeout"}). Hãy kiểm tra lại mạng/link Colab rồi thử lại.`);
+        }
+        offset += committedSize;
     }
 }
 
@@ -3428,12 +3569,12 @@ async function startProcessing() {
     const initStatus = {
         job_id: jobId,
         status: "uploading",
-        progress: 2,
+        progress: 1,
         step_index: 1,
-        step_percent: 5,
-        step_percents: { "1": 5 },
+        step_percent: 1,
+        step_percents: { "1": 1 },
         step_details: { "1": `Đang chuẩn bị tải video lên (0.0 / ${totalMb} MB)...` },
-        message: `Đang tải video lên máy chủ (0.0 / ${totalMb} MB)...`
+        message: `Đang chuẩn bị tải video lên (0.0 / ${totalMb} MB)...`
     };
     const uploadState = { xhr: null, cancelled: false, lastStatus: initStatus };
     activeUploadStates.set(jobId, uploadState);
@@ -3464,16 +3605,26 @@ async function startProcessing() {
     try {
         if (startBtn) {
             startBtn.disabled = true;
-            startBtn.textContent = "⏳ Đang tải video lên (5%)...";
+            startBtn.textContent = "⏳ Đang tải video lên (1%)...";
         }
 
-        let lastHistPct = 2;
-        await uploadFileInChunks(url, jobId, uploadFileRef, uploadState, (sentBytes, totalBytes, note) => {
+        let lastHistPct = 1;
+        await uploadFileInChunks(url, jobId, uploadFileRef, uploadState, (info) => {
             if (uploadState.cancelled) return;
-            const ratio = Math.min(1, sentBytes / Math.max(1, totalBytes));
-            const pct1 = Math.max(5, Math.round(ratio * 100));
-            const ov = Math.max(2, Math.round(ratio * 14));
-            const sentMb = (sentBytes / (1024 * 1024)).toFixed(1);
+            const { confirmedBytes, totalBytes, speedBps, note, isHeartbeat } = info;
+            const confRatio = Math.min(1, confirmedBytes / Math.max(1, totalBytes));
+            const pct1 = Math.max(1, Math.min(100, Math.round(confRatio * 100)));
+            const ov = Math.max(1, Math.min(14, Math.round(confRatio * 14)));
+            const confMb = (confirmedBytes / (1024 * 1024)).toFixed(1);
+            const speedTxt = speedBps > 0
+                ? (speedBps >= 1048576 ? ` • ${(speedBps / 1048576).toFixed(2)} MB/s` : ` • ${Math.round(speedBps / 1024)} KB/s`)
+                : "";
+            const detailTxt = note
+                ? `${note} • Đã lưu máy chủ: ${confMb} / ${totalMb} MB${speedTxt}`
+                : `Đã lưu máy chủ: ${confMb} / ${totalMb} MB (${pct1}%)${speedTxt}`;
+            const msgTxt = note
+                ? note
+                : `Đang tải video lên máy chủ (${confMb} / ${totalMb} MB • ${pct1}%)${speedTxt}`;
             const nextSt = {
                 job_id: jobId,
                 status: "uploading",
@@ -3481,15 +3632,15 @@ async function startProcessing() {
                 step_index: 1,
                 step_percent: pct1,
                 step_percents: { "1": pct1 },
-                step_details: { "1": note ? `⏳ ${note} (${sentMb} / ${totalMb} MB)` : `Đang tải lên: ${sentMb} / ${totalMb} MB (${pct1}%)` },
-                message: note || `Đang tải video lên máy chủ (${pct1}%)...`
+                step_details: { "1": detailTxt },
+                message: msgTxt
             };
             uploadState.lastStatus = nextSt;
             updateCircularAndStepsUI(nextSt, { fromLocalUpload: true });
             if (startBtn && activeUploadStates.has(jobId)) {
                 startBtn.textContent = `⏳ Đang tải video lên (${pct1}%)...`;
             }
-            if (ov - lastHistPct >= 1 || pct1 >= 100) {
+            if (!isHeartbeat && (ov - lastHistPct >= 1 || pct1 >= 100)) {
                 lastHistPct = ov;
                 upsertJobHistory({ job_id: jobId, status: "uploading", progress: ov });
             }
@@ -3525,6 +3676,7 @@ async function startProcessing() {
         const payload = {
             client_job_id: jobId,
             orig_filename: uploadFileRef.name,
+            expected_size: uploadFileRef.size,
             src_lang: document.getElementById("srcLang")?.value || "auto",
             tgt_lang: document.getElementById("tgtLang")?.value || "vi",
             dubbing: Boolean(document.getElementById("dubbingToggle")?.checked),
