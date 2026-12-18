@@ -426,7 +426,8 @@
             color: #dc2626;
             font-size: 11.5px;
             font-weight: 700;
-            line-height: 1.45;
+            line-height: 1.5;
+            white-space: pre-line;
         }
         body.dark-theme .server-error-box {
             color: #fca5a5;
@@ -1535,7 +1536,7 @@ updateAuthUI();
                     </div>
                     <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;" onclick="openServerUrlTest()">🌐 Mở link thử</button>
-                        <span style="font-size:11px;color:var(--text-muted);" id="serverDiagHint">Dán đúng link https://....trycloudflare.com từ Colab</span>
+                        <span style="font-size:11px;color:var(--text-muted);" id="serverDiagHint">Dán link https://...trycloudflare.com hoặc https://...lhr.life từ Colab</span>
                     </div>
                     <div class="server-error-box" id="serverErrorDetail"></div>
                 </div>
@@ -1812,7 +1813,7 @@ function getCleanApiUrl(rawOverride) {
     } else if (raw && !/^https?:\/\//i.test(raw)) {
         raw = "https://" + raw.replace(/\s+/g, "");
     }
-    if (/^http:\/\/[^/]*trycloudflare\.com/i.test(raw)) {
+    if (/^http:\/\/[^/]*(trycloudflare\.com|lhr\.life)/i.test(raw)) {
         raw = raw.replace(/^http:\/\//i, "https://");
     }
     return raw.replace(/\/+$/, "");
@@ -2409,12 +2410,18 @@ async function checkServer(manual = false) {
     }
 
     let lastErrMsg = "";
-    const maxAttempts = manual ? 3 : 2;
+    const maxAttempts = manual ? 2 : 2;
+    const reqTimeoutMs = manual ? 16000 : 12000;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 9000);
-            const res = await fetch(`${url}/health?_t=${Date.now()}`, { signal: controller.signal });
+            const timer = setTimeout(() => controller.abort(), reqTimeoutMs);
+            const res = await fetch(`${url}/health?_t=${Date.now()}`, {
+                method: "GET",
+                mode: "cors",
+                cache: "no-store",
+                signal: controller.signal
+            });
             clearTimeout(timer);
             const text = await res.text();
             if (!res.ok) {
@@ -2430,7 +2437,7 @@ async function checkServer(manual = false) {
             try {
                 data = JSON.parse(text);
             } catch (e) {
-                lastErrMsg = "Phản hồi từ link không phải JSON của máy chủ nđa tool (hãy kiểm tra đã copy đủ đến hết .trycloudflare.com chưa).";
+                lastErrMsg = "Phản hồi từ link không phải JSON của máy chủ nđa tool (hãy kiểm tra đã copy đủ link .trycloudflare.com / .lhr.life chưa).";
                 break;
             }
             if (!data.ok) {
@@ -2472,18 +2479,25 @@ async function checkServer(manual = false) {
             }
             return true;
         } catch (err) {
-            lastErrMsg = err?.name === "AbortError"
-                ? "Quá thời gian chờ (9s) — DNS Cloudflare có thể đang cập nhật."
-                : "Không kết nối được mạng/CORS tới link này (bấm '🌐 Mở link thử' để kiểm tra).";
+            const isTimeout = err?.name === "AbortError";
+            if (isTimeout) {
+                lastErrMsg = `Quá thời gian chờ (${Math.round(reqTimeoutMs / 1000)}s) — link chưa phản hồi.\n• Chờ Colab hiện dòng "ĐÃ XÁC MINH KẾT NỐI (200 OK)" rồi bấm Kết nối lại.\n• Bấm "🌐 Mở link thử" xem trình duyệt có hiện {"ok": true} không.\n• Nếu Wi-Fi VNPT/Viettel chậm/chặn DNS trycloudflare: hãy tắt Wi-Fi bật 4G/5G (hoặc bật 1.1.1.1), hoặc dán LINK DỰ PHÒNG (*.lhr.life) trên Colab.`;
+            } else {
+                lastErrMsg = `Không kết nối được mạng/CORS tới link này.\n• Bấm "🌐 Mở link thử" để kiểm tra trực tiếp.\n• Thử đổi Wi-Fi sang 4G/5G (hoặc bật 1.1.1.1) hoặc dùng LINK DỰ PHÒNG (*.lhr.life) trên Colab.`;
+            }
             if (attempt < maxAttempts) {
                 if (txtSet) txtSet.textContent = `Thử lại (${attempt}/${maxAttempts})...`;
+                if (errBox && manual) {
+                    errBox.style.display = "block";
+                    errBox.textContent = `⏳ Lần ${attempt}/${maxAttempts} chưa phản hồi, đang tự thử lại kết nối...`;
+                }
                 await new Promise(r => setTimeout(r, 1500));
             }
         }
     }
 
     setServerDisconnectedUI(`❌ ${lastErrMsg}`);
-    if (manual) showNoticeToast("❌ Không kết nối được tới máy chủ! Xem chi tiết lỗi màu đỏ dưới ô link.", 4500);
+    if (manual) showNoticeToast("❌ Không kết nối được tới máy chủ! Xem hướng dẫn màu đỏ dưới ô link.", 4500);
     return false;
 }
 
