@@ -1406,7 +1406,7 @@ updateAuthUI();
             </section>
         </div>
 
-        <!-- TAB 3: XEM VIDEO (Trình phát trên -> Lịch sử giữa -> Chi tiết tiến trình 8 nấc dưới) -->
+        <!-- TAB 3: XEM VIDEO -->
         <div id="view-watch" class="tab-view">
             <section class="card" id="section4Card" style="display:none;flex-direction:column;gap:10px;">
                 <div class="card-header" style="margin-bottom:0;">
@@ -1530,13 +1530,13 @@ updateAuthUI();
                 <div class="field" style="margin-bottom:10px;">
                     <label>🔗 Link máy chủ xử lý AI (Server URL)</label>
                     <div class="input-group">
-                        <input type="text" id="apiUrl" placeholder="https://xxxx.trycloudflare.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+                        <input type="text" id="apiUrl" placeholder="https://xxxx.lhr.life hoặc .trycloudflare.com" autocapitalize="none" autocorrect="off" spellcheck="false">
                         <button type="button" class="btn btn-outline" style="padding:10px 11px;" onclick="pasteServerUrlFromClipboard()">📋 Dán</button>
                         <button type="button" class="btn btn-primary" id="connectServerBtn" style="white-space:nowrap;" onclick="saveAndCheckServer()">Kết nối</button>
                     </div>
                     <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;" onclick="openServerUrlTest()">🌐 Mở link thử</button>
-                        <span style="font-size:11px;color:var(--text-muted);" id="serverDiagHint">Dán link https://...trycloudflare.com hoặc https://...lhr.life từ Colab</span>
+                        <span style="font-size:11px;color:var(--text-muted);" id="serverDiagHint">Hỗ trợ *.lhr.life, *.trycloudflare.com, *.pinggy-free.link, *.ngrok-free.app</span>
                     </div>
                     <div class="server-error-box" id="serverErrorDetail"></div>
                 </div>
@@ -1723,7 +1723,7 @@ updateAuthUI();
 
 <div class="toast-banner" id="toastBanner"></div>
 
-<!-- KHỐI MÃ XỬ LÝ LÕI ĐỒNG BỘ 100% VỚI MÁY CHỦ COLAB & CHẠY SONG SONG NHIỀU TÁC VỤ -->
+<!-- KHỐI MÃ XỬ LÝ LÕI ĐỒNG BỘ 100% VỚI MÁY CHỦ COLAB & ĐA ĐƯỜNG HẦM -->
 <script>
 const AI_KEYS_STORAGE = "nda_ai_keys_v3";
 const HISTORY_KEY = "nda_job_history_v3";
@@ -1813,23 +1813,37 @@ function getCleanApiUrl(rawOverride) {
     } else if (raw && !/^https?:\/\//i.test(raw)) {
         raw = "https://" + raw.replace(/\s+/g, "");
     }
-    if (/^http:\/\/[^/]*(trycloudflare\.com|lhr\.life)/i.test(raw)) {
+    if (/^http:\/\/[^/]*(trycloudflare\.com|lhr\.life|lhr\.rocks|pinggy-free\.link|pinggy\.link|ngrok-free\.app|ngrok-free\.dev|serveo\.net|serveousercontent\.com)/i.test(raw)) {
         raw = raw.replace(/^http:\/\//i, "https://");
     }
     return raw.replace(/\/+$/, "");
 }
 
+function getTunnelHeaders(url) {
+    const low = String(url || "").toLowerCase();
+    const h = {};
+    if (low.includes("pinggy")) h["X-Pinggy-No-Screen"] = "1";
+    if (low.includes("ngrok")) h["ngrok-skip-browser-warning"] = "true";
+    if (low.includes("loca.lt")) h["bypass-tunnel-reminder"] = "true";
+    return h;
+}
+
 async function safeFetchJson(url, options = {}) {
-    const res = await fetch(url, options);
+    const tHeaders = getTunnelHeaders(url);
+    const mergedOptions = {
+        ...options,
+        headers: { ...tHeaders, ...(options.headers || {}) }
+    };
+    const res = await fetch(url, mergedOptions);
     const txt = await res.text();
     let data = {};
     try {
         data = txt ? JSON.parse(txt) : {};
     } catch (e) {
         if (res.status === 502 || res.status === 503 || res.status === 504 || res.status === 524 || res.status === 530) {
-            throw new Error(`Đường hầm Cloudflare tạm gián đoạn hoặc quá hạn (HTTP ${res.status}).`);
+            throw new Error(`Đường hầm tạm gián đoạn hoặc quá hạn (HTTP ${res.status}).`);
         }
-        throw new Error(`Phản hồi không phải JSON từ máy chủ (HTTP ${res.status}). Kiểm tra đúng link trycloudflare.com chưa.`);
+        throw new Error(`Phản hồi không phải JSON từ máy chủ (HTTP ${res.status}). Nếu đang dùng Pinggy/Ngrok/Serveo, hãy bấm '🌐 Mở link thử' một lần để bỏ qua cảnh báo.`);
     }
     return { res, ok: res.ok, status: res.status, data };
 }
@@ -2060,7 +2074,7 @@ async function testAllApiKeys() {
 
     if (box) {
         box.style.display = "block";
-        box.innerHTML = "⏳ Đang kiểm tra lần lượt từng khung API Key (tránh quá hạn Cloudflare 524)...";
+        box.innerHTML = "⏳ Đang kiểm tra lần lượt từng khung API Key...";
     }
     if (btn) {
         btn.disabled = true;
@@ -2332,7 +2346,6 @@ function setServerDisconnectedUI(errDetailText = "") {
         }
     }
 
-    // Xóa trạng thái 5/5 và bộ nhớ cũ tránh gây hiểu nhầm khi đổi link mới lỗi
     const pctEl = document.getElementById("aiMonitorOverallPct");
     const fillEl = document.getElementById("aiMonitorFill");
     const actEl = document.getElementById("aiMonitorAction");
@@ -2398,7 +2411,7 @@ async function checkServer(manual = false) {
     const errBox = document.getElementById("serverErrorDetail");
 
     if (!url) {
-        setServerDisconnectedUI(manual ? "⚠️ Bạn chưa dán link máy chủ trycloudflare.com!" : "");
+        setServerDisconnectedUI(manual ? "⚠️ Bạn chưa dán link máy chủ!" : "");
         return false;
     }
     const inp = document.getElementById("apiUrl");
@@ -2410,8 +2423,9 @@ async function checkServer(manual = false) {
     }
 
     let lastErrMsg = "";
-    const maxAttempts = manual ? 2 : 2;
+    const maxAttempts = 2;
     const reqTimeoutMs = manual ? 16000 : 12000;
+    const tunnelHeaders = getTunnelHeaders(url);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
             const controller = new AbortController();
@@ -2420,6 +2434,7 @@ async function checkServer(manual = false) {
                 method: "GET",
                 mode: "cors",
                 cache: "no-store",
+                headers: tunnelHeaders,
                 signal: controller.signal
             });
             clearTimeout(timer);
@@ -2437,7 +2452,7 @@ async function checkServer(manual = false) {
             try {
                 data = JSON.parse(text);
             } catch (e) {
-                lastErrMsg = "Phản hồi từ link không phải JSON của máy chủ nđa tool (hãy kiểm tra đã copy đủ link .trycloudflare.com / .lhr.life chưa).";
+                lastErrMsg = "Phản hồi không phải JSON (có thể đang bị trang cảnh báo chặn). Hãy bấm '🌐 Mở link thử' một lần hoặc dùng link *.lhr.life trên Colab.";
                 break;
             }
             if (!data.ok) {
@@ -2481,9 +2496,9 @@ async function checkServer(manual = false) {
         } catch (err) {
             const isTimeout = err?.name === "AbortError";
             if (isTimeout) {
-                lastErrMsg = `Quá thời gian chờ (${Math.round(reqTimeoutMs / 1000)}s) — link chưa phản hồi.\n• Chờ Colab hiện dòng "ĐÃ XÁC MINH KẾT NỐI (200 OK)" rồi bấm Kết nối lại.\n• Bấm "🌐 Mở link thử" xem trình duyệt có hiện {"ok": true} không.\n• Nếu Wi-Fi VNPT/Viettel chậm/chặn DNS trycloudflare: hãy tắt Wi-Fi bật 4G/5G (hoặc bật 1.1.1.1), hoặc dán LINK DỰ PHÒNG (*.lhr.life) trên Colab.`;
+                lastErrMsg = `Quá thời gian chờ (${Math.round(reqTimeoutMs / 1000)}s) — link chưa phản hồi.\n• Chờ Colab hiện dòng "ĐÃ XÁC MINH KẾT NỐI (200 OK)" rồi dán đúng link đó.\n• Bấm "🌐 Mở link thử" xem trình duyệt có hiện {"ok": true} không.\n• Nếu Wi-Fi chậm/chặn DNS: tắt Wi-Fi bật 4G/5G hoặc dùng link *.lhr.life / Pinggy trên Colab.`;
             } else {
-                lastErrMsg = `Không kết nối được mạng/CORS tới link này.\n• Bấm "🌐 Mở link thử" để kiểm tra trực tiếp.\n• Thử đổi Wi-Fi sang 4G/5G (hoặc bật 1.1.1.1) hoặc dùng LINK DỰ PHÒNG (*.lhr.life) trên Colab.`;
+                lastErrMsg = `Không kết nối được mạng/CORS tới link này.\n• Bấm "🌐 Mở link thử" để kiểm tra trực tiếp.\n• Thử đổi Wi-Fi sang 4G/5G hoặc copy link mới nhất từ Colab (*.lhr.life / *.pinggy-free.link).`;
             }
             if (attempt < maxAttempts) {
                 if (txtSet) txtSet.textContent = `Thử lại (${attempt}/${maxAttempts})...`;
@@ -2862,7 +2877,7 @@ async function previewSelectedVoice() {
         if (!objUrl) {
             const res = await fetch(`${url}/api/preview_voice`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", ...getTunnelHeaders(url) },
                 body: JSON.stringify({
                     voice_mode: cv ? "custom" : rawVm,
                     tgt_lang: tgtLang,
@@ -3302,6 +3317,8 @@ function uploadSingleChunkXHR(apiUrl, fd, timeoutMs, uploadState, onBytes) {
         const xhr = new XMLHttpRequest();
         uploadState.xhr = xhr;
         xhr.open("POST", `${apiUrl}/api/upload_chunk`, true);
+        const tHeaders = getTunnelHeaders(apiUrl);
+        Object.keys(tHeaders).forEach(k => xhr.setRequestHeader(k, tHeaders[k]));
         xhr.timeout = timeoutMs;
         xhr.upload.onprogress = (evt) => {
             if (evt.lengthComputable && typeof onBytes === "function") onBytes(evt.loaded, evt.total);
@@ -3677,14 +3694,17 @@ async function togglePauseResumeActiveJob() {
         if (isPaused) {
             await fetch(`${url}/api/resume`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", ...getTunnelHeaders(url) },
                 body: JSON.stringify({ job_id: targetJobId })
             });
             updateCircularAndStepsUI({ ...base, status: "processing", message: "▶️ Đang tiếp tục xử lý..." });
             upsertJobHistory({ job_id: targetJobId, status: "processing" });
             pollJobStatus(targetJobId);
         } else {
-            await fetch(`${url}/api/pause/${encodeURIComponent(targetJobId)}`, { method: "POST" });
+            await fetch(`${url}/api/pause/${encodeURIComponent(targetJobId)}`, {
+                method: "POST",
+                headers: getTunnelHeaders(url)
+            });
             const t = activeJobPollers.get(targetJobId);
             if (t) clearInterval(t);
             activeJobPollers.delete(targetJobId);
@@ -3823,7 +3843,9 @@ async function fetchResultVideoBlob(url, jobId) {
         banner.textContent = "⏳ Đang tải video thành phẩm về bộ nhớ thiết bị...";
     }
     try {
-        const res = await fetch(`${url}/api/download/${encodeURIComponent(jobId)}/video?_t=${Date.now()}`);
+        const res = await fetch(`${url}/api/download/${encodeURIComponent(jobId)}/video?_t=${Date.now()}`, {
+            headers: getTunnelHeaders(url)
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const blob = await res.blob();
         cachedVideoBlob = blob;
@@ -4056,7 +4078,10 @@ async function deleteHistoryJob(jobId) {
 
     const url = getCleanApiUrl();
     if (url) {
-        fetch(`${url}/api/delete/${encodeURIComponent(jobId)}`, { method: "DELETE" }).catch(() => {});
+        fetch(`${url}/api/delete/${encodeURIComponent(jobId)}`, {
+            method: "DELETE",
+            headers: getTunnelHeaders(url)
+        }).catch(() => {});
     }
 }
 
