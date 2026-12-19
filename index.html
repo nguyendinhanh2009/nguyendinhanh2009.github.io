@@ -198,8 +198,9 @@
 
         .server-error-box { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #dc2626; font-size: 11.5px; font-weight: 700; line-height: 1.5; white-space: pre-line; }
         body.dark-theme .server-error-box { color: #fca5a5; }
-        .diag-warn-box { display: none; padding: 9px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #b45309; font-size: 11.5px; font-weight: 700; line-height: 1.5; white-space: pre-line; }
+        .diag-warn-box { display: none; padding: 9px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #b45309; font-size: 11.5px; font-weight: 700; line-height: 1.5; }
         body.dark-theme .diag-warn-box { color: #fde68a; }
+        .context-summary-box { display: none; padding: 10px 12px; border-radius: 12px; background: rgba(139, 92, 246, 0.10); border: 1px solid rgba(139, 92, 246, 0.35); color: var(--text-main); font-size: 11.5px; line-height: 1.55; }
         .bg-jobs-hint { display: none; margin-top: 9px; padding: 8px 11px; border-radius: 11px; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); font-size: 11.5px; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
         .ai-monitor-box { background: linear-gradient(135deg, rgba(59,130,246,0.09), rgba(139,92,246,0.08)); border: 1px solid rgba(255,255,255,0.45); border-radius: 14px; padding: 11px 12px; margin-bottom: 12px; }
@@ -261,14 +262,6 @@
         .sub-style-card.active { border-color: var(--primary); background: rgba(59,130,246,0.16); }
         .sub-preview-pill { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
 
-        .cover-opts-box {
-            margin-top: 9px; padding: 10px 11px; border-radius: 12px;
-            background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.28);
-            display: flex; flex-direction: column; gap: 8px;
-        }
-        body.dark-theme .cover-opts-box { background: rgba(15, 23, 42, 0.72); border-color: rgba(96, 165, 250, 0.35); }
-        .cover-opts-hint { font-size: 11.5px; line-height: 1.48; color: var(--text-main); font-weight: 600; }
-
         .circular-progress-box { display: none; flex-direction: column; align-items: center; padding: 16px 12px; background: var(--bg-soft); border-radius: 18px; border: 1px solid var(--border-color); margin-top: 10px; }
         .circle-wrap { position: relative; width: 124px; height: 124px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
         .circle-wrap svg { transform: rotate(-90deg); width: 124px; height: 124px; }
@@ -278,17 +271,17 @@
         .circle-pct { font-size: 24px; font-weight: 900; color: var(--primary); line-height: 1.1; }
         .circle-sub { font-size: 10px; font-weight: 700; color: var(--text-muted); }
 
-        .steps-8-list { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-        .step8-item { background: rgba(255, 255, 255, 0.58); border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 10px; font-size: 12px; }
-        body.dark-theme .step8-item { background: rgba(15, 23, 42, 0.65); }
-        .step8-item.active { border-color: var(--primary); background: rgba(59,130,246,0.12); }
-        .step8-item.done { border-color: rgba(16,185,129,0.5); }
-        .step8-item.error { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.10); }
-        .step8-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; gap: 6px; }
-        .step8-detail { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
-        .step8-bar { height: 4px; background: rgba(148,163,184,0.22); border-radius: 99px; overflow: hidden; margin-top: 5px; }
-        .step8-bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.3s; }
-        .step8-item.done .step8-bar-fill { background: var(--success); width: 100% !important; }
+        .steps-10-list { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+        .step10-item { background: rgba(255, 255, 255, 0.58); border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 10px; font-size: 12px; }
+        body.dark-theme .step10-item { background: rgba(15, 23, 42, 0.65); }
+        .step10-item.active { border-color: var(--primary); background: rgba(59,130,246,0.12); }
+        .step10-item.done { border-color: rgba(16,185,129,0.5); }
+        .step10-item.error { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.10); }
+        .step10-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; gap: 6px; }
+        .step10-detail { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+        .step10-bar { height: 4px; background: rgba(148,163,184,0.22); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+        .step10-bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.3s; }
+        .step10-item.done .step10-bar-fill { background: var(--success); width: 100% !important; }
 
         .verify-audio-strip {
             display: none; flex-direction: column; gap: 8px;
@@ -316,7 +309,6 @@
         body.dark-theme .seg-mimic-pill { color: #c4b5fd; }
         .seg-mimic-pill.cloned { background: rgba(16,185,129,0.18); color: #047857; }
         body.dark-theme .seg-mimic-pill.cloned { color: #6ee7b7; }
-        .seg-mimic-pill.ocr { background: rgba(15,23,42,0.85); color: #fde047; }
         .seg-mimic-pill.warn { background: rgba(245,158,11,0.18); color: #b45309; }
         body.dark-theme .seg-mimic-pill.warn { color: #fde68a; }
         .seg-orig { font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; font-style: italic; }
@@ -356,8 +348,8 @@
     <div class="login-gate-card">
         <div class="login-gate-logo" id="gateAppIcon">🎬</div>
         <div style="text-align:center;margin-bottom:18px;">
-            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v2.1</span></div>
-            <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">HTDemucs + Wiener STFT • VieNeu-TTS • Đè Phụ Đề Gốc OCR</div>
+            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v3</span></div>
+            <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">10 Nấc Chi Tiết • Dịch Hiểu Bối Cảnh Nhân Vật</div>
         </div>
         <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:16px;text-align:center;">
             🔒 Khu vực giới hạn quyền truy cập. Vui lòng đăng nhập để vào studio.
@@ -365,12 +357,12 @@
         <form id="loginGateForm" onsubmit="event.preventDefault(); loginFromGatePage();" novalidate>
             <div style="margin-bottom:12px;">
                 <label for="gateUsernameInput" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Tài khoản</label>
-                <input type="text" id="gateUsernameInput" placeholder="Nhập tài khoản..." autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+                <input type="text" id="gateUsernameInput" placeholder="Nhập tài khoản..." autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="checkAutoLoginOnInput()" onchange="checkAutoLoginOnInput()">
             </div>
             <div style="margin-bottom:12px;">
                 <label for="gatePasswordInput" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Mật khẩu</label>
                 <div class="pass-input-wrap">
-                    <input type="password" id="gatePasswordInput" placeholder="Nhập mật khẩu..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="padding-right:50px;">
+                    <input type="password" id="gatePasswordInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="padding-right:50px;" oninput="checkAutoLoginOnInput()" onchange="checkAutoLoginOnInput()">
                     <button type="button" id="gatePassToggleBtn" class="pass-toggle-btn" onclick="toggleGatePasswordVisibility()">👁️</button>
                 </div>
             </div>
@@ -511,6 +503,14 @@ function loginFromGatePage() {
         if (typeof resumeStoredActiveJobs === "function") resumeStoredActiveJobs();
     }
 }
+function checkAutoLoginOnInput() {
+    if (isUserAuthenticated()) return;
+    const userVal = (document.getElementById("gateUsernameInput")?.value || "").trim();
+    const passVal = (document.getElementById("gatePasswordInput")?.value || "").trim();
+    if (!userVal || !passVal) return;
+    const matched = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === userVal.toLowerCase() && acc.pass === passVal);
+    if (matched) loginFromGatePage();
+}
 function logoutLocalUser() {
     if (typeof window.__ndaCleanupActiveTasks === "function") window.__ndaCleanupActiveTasks();
     safeStorageRemove(AUTH_USER_KEY);
@@ -518,6 +518,17 @@ function logoutLocalUser() {
     updateAuthUI();
 }
 updateAuthUI();
+setTimeout(() => {
+    let tries = 0;
+    const autoFillTimer = setInterval(() => {
+        tries++;
+        if (isUserAuthenticated() || tries > 20) {
+            clearInterval(autoFillTimer);
+            return;
+        }
+        checkAutoLoginOnInput();
+    }, 300);
+}, 250);
 </script>
 
 <!-- GIAO DIỆN CHÍNH -->
@@ -530,8 +541,8 @@ updateAuthUI();
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div class="header-icon" id="headerAppIcon">🎬</div>
                         <div>
-                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v2.1 ĐÈ PHỤ ĐỀ GỐC</span></div>
-                            <div style="font-size:11.5px;color:#cbd5e1;">HTDemucs + Wiener STFT • OCR Anchor • VieNeu-TTS</div>
+                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v3 CONTEXT AI</span></div>
+                            <div style="font-size:11.5px;color:#cbd5e1;">10 Nấc Chi Tiết • Hiểu Bối Cảnh Nhân Vật</div>
                         </div>
                     </div>
                     <div class="status-badge" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.22);color:#fff;" onclick="switchTab('settings')">
@@ -540,10 +551,10 @@ updateAuthUI();
                     </div>
                 </div>
                 <div style="font-size:20px;font-weight:900;line-height:1.3;margin-bottom:8px;">
-                    Đè Kín Phụ Đề Gốc Chính Xác Từng Khung Hình & AI Clone 1:1
+                    Dịch Đúng Bối Cảnh Nhân Vật & AI Clone Giọng 1:1
                 </div>
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;margin-bottom:16px;">
-                    Mới trên v2.1: Chế độ <b>⬛ Đè kín phụ đề gốc</b> bám đúng tọa độ hộp &amp; thời điểm xuất hiện/biến mất của phụ đề gốc (mất gốc tự tắt theo, không mờ nhòe cảnh nền); đồng bộ <b>OCR + Whisper</b> chống bỏ sót giọng trẻ em và chặn ảo giác bịa chữ.
+                    Nâng cấp mới: Quy trình <b>10 nấc chi tiết %</b>. AI sẽ đọc toàn bộ kịch bản ở <b>Nấc 6</b> để hiểu <b>bối cảnh, vai vế, cách xưng hô và giải nghĩa các từ đa nghĩa</b> trước khi dịch ở <b>Nấc 7</b>. Kết hợp <b>HTDemucs + Wiener STFT</b> xóa sạch giọng gốc và <b>VieNeu-TTS v3 Turbo</b> clone giọng thật.
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary" onclick="switchTab('features')">🎬 Bắt Đầu Làm Video</button>
@@ -654,7 +665,7 @@ updateAuthUI();
                     </div>
 
                     <div id="mimicOrigInfoBanner" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);font-size:11.5px;font-weight:600;line-height:1.5;">
-                        🧬 <b>AI Clone thật 100% (HTDemucs + VieNeu-TTS v3 Turbo 48kHz):</b> Tách sạch <code>vocals.wav</code> → khóa câu theo <b>phụ đề gốc OCR + Whisper</b> (không cắt vụn câu gây lẫn Nam/Nữ) → phân cụm bằng <b>YIN F0 + MFCC</b> → trích clip mẫu sạch để clone chất giọng thật.
+                        🧬 <b>AI Clone thật 100% (HTDemucs + VieNeu-TTS v3 Turbo 48kHz):</b> Tách sạch <code>vocals.wav</code> → tách lượt thoại bằng <code>word_timestamps</code> → phân cụm bằng <b>YIN F0 + MFCC</b> → AI phân tích bối cảnh & từ đa nghĩa ở <b>Nấc 6</b> → dịch chuẩn vai ở <b>Nấc 7</b>.
                     </div>
 
                     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -700,7 +711,7 @@ updateAuthUI();
                     <div class="switch-row">
                         <div>
                             <div>🔇 Bật xóa giọng nói gốc (Không dùng lọc FFmpeg lọt tiếng)</div>
-                            <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Nếu HTDemucs lỗi trên Colab, máy chủ tự tắt hẳn âm gốc &amp; báo rõ để tránh lọt tiếng.</div>
+                            <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Nếu HTDemucs lỗi trên Colab, máy chủ sẽ tự tắt hẳn âm gốc & báo rõ chứ không cho tiếng Trung rò vào.</div>
                         </div>
                         <input type="checkbox" id="removeOrigVoice" checked>
                     </div>
@@ -720,83 +731,29 @@ updateAuthUI();
 
                 <div class="sub-panel">
                     <div class="sub-panel-title">
-                        <span>⬛ Xử Lý Phụ Đề Gốc &amp; Phụ Đề Dịch .ASS</span>
+                        <span>🧹 Xóa Chữ Cứng Gốc Động & Phụ Đề .ASS Chuẩn Tỷ Lệ</span>
                         <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
                             <input type="checkbox" id="burnSubToggle" checked onchange="markSubtitleNeedsReRender()" style="width:17px;height:17px;accent-color:var(--primary);"> Gắn phụ đề cứng
                         </label>
                     </div>
                     <div class="field" style="margin-bottom:8px;">
-                        <label>Chế độ xử lý chữ cứng gốc</label>
-                        <select id="eraseMode" onchange="onEraseModeChange()">
-                            <option value="de_phu_de_goc" selected>⬛ Đè kín phụ đề gốc (Bám hộp &amp; thời gian OCR — Nhanh, nét 100%)</option>
-                            <option value="xoa_ai_lama">✨ Quét OCR &amp; Xóa chữ gốc nét mảnh [t0, t1]</option>
+                        <label>Chế độ xóa phụ đề cứng gốc</label>
+                        <select id="eraseMode">
+                            <option value="xoa_ai_lama" selected>✨ Quét OCR theo từng mốc thoại & Xóa chữ nét mảnh [t0, t1]</option>
                             <option value="tat">🚫 Tắt tự động (Chỉ xóa Logo khoanh tay)</option>
                         </select>
                     </div>
                     <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Kiểu hiển thị phụ đề (.ASS chuẩn HD/9:16)</label>
                     <div class="sub-style-grid">
-                        <div class="sub-style-card active" data-style="de_phu_de_goc" onclick="selectSubStyle('de_phu_de_goc')">
-                            <div class="sub-preview-pill" style="background:#000000;color:#fff;border:1px solid #334155;">Đè kín gốc</div>
-                            <div style="font-size:11px;font-weight:800;">Đè phụ đề gốc</div>
-                        </div>
-                        <div class="sub-style-card" data-style="mac_dinh" onclick="selectSubStyle('mac_dinh')"><div class="sub-preview-pill" style="background:rgba(0,0,0,0.68);color:#fff;">Phụ đề mờ</div><div style="font-size:11px;font-weight:700;">Mặc định gọn</div></div>
+                        <div class="sub-style-card active" data-style="mac_dinh" onclick="selectSubStyle('mac_dinh')"><div class="sub-preview-pill" style="background:rgba(0,0,0,0.68);color:#fff;">Phụ đề mờ</div><div style="font-size:11px;font-weight:700;">Mặc định gọn</div></div>
                         <div class="sub-style-card" data-style="vang_dien_anh" onclick="selectSubStyle('vang_dien_anh')"><div class="sub-preview-pill" style="background:#0f172a;color:#fde047;">Vàng điện ảnh</div><div style="font-size:11px;font-weight:700;">Phim bộ</div></div>
                         <div class="sub-style-card" data-style="trang_khong_nen" onclick="selectSubStyle('trang_khong_nen')"><div class="sub-preview-pill" style="background:#334155;color:#fff;text-shadow:0 1px 3px #000;">Viền đen nét</div><div style="font-size:11px;font-weight:700;">Không hộp nền</div></div>
                         <div class="sub-style-card" data-style="nen_trang_chu_den" onclick="selectSubStyle('nen_trang_chu_den')"><div class="sub-preview-pill" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;">Nền trắng</div><div style="font-size:11px;font-weight:700;">Review sáng</div></div>
                         <div class="sub-style-card" data-style="chu_lon_tiktok" onclick="selectSubStyle('chu_lon_tiktok')"><div class="sub-preview-pill" style="background:#0f172a;color:#38bdf8;">TIKTOK HOT</div><div style="font-size:11px;font-weight:700;">Chữ to nổi bật</div></div>
                     </div>
-
-                    <div class="cover-opts-box" id="coverSubOptionsPanel">
-                        <div class="cover-opts-hint">
-                            🎯 <b>Chế độ Đè Phụ Đề Gốc:</b> Quét khung hình dày hơn bằng RapidOCR để bắt đúng vị trí hộp chữ gốc + thời điểm bật/tắt (<b>có gốc mới đè, mất gốc tự ẩn</b>). Đồng thời dùng chữ gốc OCR làm neo cho dịch AI nên bắt được cả câu giọng nhỏ/trẻ em mà Whisper dễ sót và chặn ảo giác.
-                        </div>
-                        <div class="config-grid">
-                            <div class="field">
-                                <label>Quy tắc hiển thị phụ đề</label>
-                                <select id="subSyncMode" onchange="markSubtitleNeedsReRender()">
-                                    <option value="follow_ocr" selected>🎯 Bám sát phụ đề gốc (Mất gốc tự ẩn)</option>
-                                    <option value="follow_audio">🎙️ Bám theo thời gian lời thoại</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label>Nền hộp che kín</label>
-                                <select id="coverBgMode" onchange="markSubtitleNeedsReRender()">
-                                    <option value="solid_black" selected>⬛ Đen kín 100% (Chặn sạch chữ gốc)</option>
-                                    <option value="slate_96">▪ Đen xanh rạp phim 96%</option>
-                                    <option value="dark_92">▫ Đen dịu mắt 92%</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="config-grid">
-                            <div class="field">
-                                <label>Màu chữ trên hộp đè</label>
-                                <select id="coverTextColor" onchange="markSubtitleNeedsReRender()">
-                                    <option value="white" selected>⚪ Trắng nét rõ</option>
-                                    <option value="yellow">🟡 Vàng điện ảnh</option>
-                                    <option value="cyan">🔵 Xanh sáng nổi bật</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label>Đệm viền che quanh chữ gốc: <b id="coverPadPxVal" style="color:var(--primary);">10px</b></label>
-                                <div class="range-stepper-row">
-                                    <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('coverPadPx', -2, 'coverPadPxVal', 'px'); markSubtitleNeedsReRender();">−</button>
-                                    <input type="range" id="coverPadPx" min="4" max="24" step="2" value="10" oninput="document.getElementById('coverPadPxVal').textContent = this.value + 'px'; markSubtitleNeedsReRender();">
-                                    <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('coverPadPx', 2, 'coverPadPxVal', 'px'); markSubtitleNeedsReRender();">+</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-row" style="margin-top:0;">
-                            <div>
-                                <div>⚓ Dùng chữ gốc OCR làm neo thoại (Chống sót &amp; chống ảo giác)</div>
-                                <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Gửi kèm chữ OCR + lời nghe Whisper cho Gemini/Groq đối chiếu sửa lỗi nghe sai.</div>
-                            </div>
-                            <input type="checkbox" id="ocrAnchorEnabled" checked>
-                        </div>
-                    </div>
-
                     <div class="config-grid" style="margin-top:8px;">
                         <div class="field">
-                            <label>Vị trí phụ đề (kiểu thường / khi không có OCR)</label>
+                            <label>Vị trí đặt phụ đề</label>
                             <select id="subPosition" onchange="markSubtitleNeedsReRender()">
                                 <option value="bottom" selected>⬇️ Phía dưới</option>
                                 <option value="middle">⏺️ Ở giữa</option>
@@ -817,10 +774,10 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI</div>
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI (10 Nấc)</div>
                     <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Theo dõi ở tab <b>Xem video</b></span>
                 </div>
-                <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">🚀 Bắt Đầu Xóa Giọng Gốc, Đè Phụ Đề &amp; AI Clone</button>
+                <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">🚀 Bắt Đầu Dịch Bối Cảnh & AI Clone (10 Nấc)</button>
                 <div class="bg-jobs-hint" id="bgJobsHintRow"></div>
             </section>
         </div>
@@ -837,6 +794,7 @@ updateAuthUI();
                 </div>
                 <div style="font-size:13px;font-weight:800;" id="resultTitle">🎬 Chưa chọn video thành phẩm</div>
                 <div id="resultVoiceMetaLine" style="font-size:11.5px;color:var(--text-muted);font-weight:600;"></div>
+                <div class="context-summary-box" id="resultContextBox"></div>
                 <div class="diag-warn-box" id="resultDiagWarnBox"></div>
                 <div class="canvas-box">
                     <video id="resultVideo" controls playsinline webkit-playsinline preload="metadata"></video>
@@ -882,7 +840,7 @@ updateAuthUI();
 
             <section class="card" id="activeProgressCard" style="display:none;">
                 <div class="card-header">
-                    <div class="card-title">⚡ Tiến Trình Xử Lý AI (8 Nấc)</div>
+                    <div class="card-title">⚡ Tiến Trình Xử Lý AI (10 Nấc Chi Tiết)</div>
                     <div style="display:flex;align-items:center;gap:6px;">
                         <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="activeJobBadge">Sẵn sàng</span>
                         <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11px;" onclick="hideProgressPanel()">✕ Đóng</button>
@@ -894,14 +852,14 @@ updateAuthUI();
                     </svg>
                     <div class="circle-wrap">
                         <svg viewBox="0 0 120 120"><circle class="circle-bg" cx="60" cy="60" r="52"></circle><circle class="circle-fg" id="circleFg" cx="60" cy="60" r="52"></circle></svg>
-                        <div class="circle-text"><div class="circle-pct" id="circlePctText">0%</div><div class="circle-sub" id="circleStepText">Nấc 1/8</div></div>
+                        <div class="circle-text"><div class="circle-pct" id="circlePctText">0%</div><div class="circle-sub" id="circleStepText">Nấc 1/10</div></div>
                     </div>
                     <div style="font-size:13px;font-weight:800;text-align:center;" id="liveStatusMsg">Đang chuẩn bị...</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center;">
                         <button type="button" class="btn btn-outline" id="pauseResumeBtn" style="padding:7px 12px;font-size:12px;" onclick="togglePauseResumeActiveJob()">⏸ Tạm dừng</button>
                         <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="downloadCheckpointZip()">📦 Tải bản lưu</button>
                     </div>
-                    <div class="steps-8-list" id="steps8List"></div>
+                    <div class="steps-10-list" id="steps10List"></div>
                 </div>
             </section>
         </div>
@@ -1034,16 +992,16 @@ updateAuthUI();
 <!-- MODAL CHÀO MỪNG -->
 <div class="modal-backdrop" id="welcomeModal" onclick="if (event.target === this) closeWelcomeModalNow();">
     <div class="modal-card" style="max-width:450px;" onclick="event.stopPropagation();">
-        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v2.1</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
+        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v3</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
         <div class="welcome-hero-banner">
-            <div style="font-size:32px;margin-bottom:6px;">⬛🧬</div>
+            <div style="font-size:32px;margin-bottom:6px;">🎉🧠</div>
             <div style="font-size:18px;font-weight:900;">Chào mừng <span id="welcomeUserDisplay" style="color:#fde047;">nguyendinhanh2009</span>!</div>
-            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Đã bổ sung chế độ <b>Đè kín phụ đề gốc</b> chuẩn khung hình + sửa bỏ sót thoại &amp; ảo giác Whisper.</div>
+            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Nâng cấp 10 nấc chi tiết % + AI hiểu bối cảnh nhân vật & giải nghĩa từ đa nghĩa.</div>
         </div>
         <div class="welcome-feature-list">
-            <div class="welcome-feature-item"><span style="font-size:20px;">⬛</span><div><b>Đè kín phụ đề gốc theo hộp OCR</b><div style="font-size:11.5px;color:var(--text-muted);">Chữ gốc hiện ở đâu đè đúng hộp kín ở đó, chữ gốc tắt là phụ đề dịch tự tắt theo ngay khung hình.</div></div></div>
-            <div class="welcome-feature-item"><span style="font-size:20px;">⚓</span><div><b>Neo OCR + Whisper chống sót &amp; chống ảo giác</b><div style="font-size:11.5px;color:var(--text-muted);">Bắt được cả câu thoại trẻ em/nhỏ tiếng, lọc sạch từ bịa từ tiếng gió/nhạc nền và đối chiếu chữ gốc khi dịch AI.</div></div></div>
-            <div class="welcome-feature-item"><span style="font-size:20px;">🔇</span><div><b>HTDemucs + Wiener STFT + VieNeu-TTS</b><div style="font-size:11.5px;color:var(--text-muted);">Giữ nguyên bộ tách nhạc nền sạch và AI Clone 1:1 theo từng nhân vật.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">🧠</span><div><b>Nấc 6: Phân tích bối cảnh & từ đa nghĩa</b><div style="font-size:11.5px;color:var(--text-muted);">AI đọc toàn bộ kịch bản, chốt vai vế, xưng hô và nghĩa chuẩn của từ nhiều nghĩa trước khi dịch.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">📊</span><div><b>10 Nấc Chi Tiết %</b><div style="font-size:11.5px;color:var(--text-muted);">Theo dõi rõ từng nấc đã tải/chạy đến bao nhiêu MB, câu, khung hình và %.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">🧬</span><div><b>VieNeu-TTS v3 Turbo + HTDemucs</b><div style="font-size:11.5px;color:var(--text-muted);">Triệt sạch giọng gốc, giữ nhạc nền và clone chất giọng từng nhân vật 1:1.</div></div></div>
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;padding:13px;" onclick="closeWelcomeModalNow()">🚀 Vào Studio Ngay</button>
     </div>
@@ -1073,15 +1031,18 @@ const DARK_MODE_KEY = "nda_dark_mode_v3";
 const APP_ICON_KEY = "nda_app_icon_v3";
 const ACTIVE_JOB_KEY = "nda_active_job_id_v1";
 const ACTIVE_JOBS_KEY = "nda_active_jobs_list_v1";
-const EIGHT_STEPS_META = [
-    { idx: 1, title: "Nấc 1/8 • Tải video lên & Khởi tạo tác vụ" },
-    { idx: 2, title: "Nấc 2/8 • Tách giọng HTDemucs + Triệt giọng rò Wiener STFT" },
-    { idx: 3, title: "Nấc 3/8 • Nghe & lọc ảo giác (Whisper word_timestamps)" },
-    { idx: 4, title: "Nấc 4/8 • Bắt hộp & thời gian phụ đề gốc (RapidOCR)" },
-    { idx: 5, title: "Nấc 5/8 • Phân cụm YIN F0 + MFCC & Dịch AI đối chiếu OCR" },
-    { idx: 6, title: "Nấc 6/8 • Xóa Logo / chữ gốc (hoặc giữ nét khi đè hộp)" },
-    { idx: 7, title: "Nấc 7/8 • AI Clone giọng gốc (VieNeu-TTS v3 Turbo)" },
-    { idx: 8, title: "Nấc 8/8 • Ducking nhạc nền + Phụ đề .ASS đè kín & Xuất MP4" }
+
+const TEN_STEPS_META = [
+    { idx: 1, title: "Nấc 1/10 • Tải video lên & Khởi tạo tác vụ" },
+    { idx: 2, title: "Nấc 2/10 • Tách giọng HTDemucs + Triệt rò Wiener STFT" },
+    { idx: 3, title: "Nấc 3/10 • Nghe & tách câu word_timestamps (Whisper)" },
+    { idx: 4, title: "Nấc 4/10 • Quét chữ gốc động theo mốc thoại (RapidOCR)" },
+    { idx: 5, title: "Nấc 5/10 • Phân cụm nhân vật (YIN F0 + MFCC) & trích mẫu" },
+    { idx: 6, title: "Nấc 6/10 • Hiểu bối cảnh nhân vật & giải nghĩa từ đa nghĩa" },
+    { idx: 7, title: "Nấc 7/10 • Dịch kịch bản theo bối cảnh & xưng hô chuẩn vai" },
+    { idx: 8, title: "Nấc 8/10 • Xóa chữ gốc [t0, t1] & Logo 1:1 HD" },
+    { idx: 9, title: "Nấc 9/10 • AI Clone giọng gốc (VieNeu-TTS v3 Turbo)" },
+    { idx: 10, title: "Nấc 10/10 • Ducking nhạc nền + Phụ đề .ASS & Xuất MP4" }
 ];
 
 let selectedFile = null;
@@ -1090,7 +1051,7 @@ let isDrawModeEnabled = false;
 let isDrawingBox = false;
 let drawStartX = 0, drawStartY = 0, drawCurX = 0, drawCurY = 0;
 
-let selectedSubStyle = "de_phu_de_goc";
+let selectedSubStyle = "mac_dinh";
 let selectedCustomVoice = null;
 let jobHistory = [];
 let focusedJobId = null;
@@ -1188,11 +1149,11 @@ async function safeFetchJson(url, options = {}) {
 function openModal(id) { const el = document.getElementById(id); if (el) el.style.display = "flex"; }
 function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
 function openCloneVoiceModal() { renderSavedCustomVoices(); openModal("cloneVoiceModal"); }
-function adjustRangeSlider(inputId, delta, labelId, unit = "%") {
+function adjustRangeSlider(inputId, delta, labelId) {
     const inp = document.getElementById(inputId); if (!inp) return;
     const next = Math.max(Number(inp.min || 0), Math.min(Number(inp.max || 100), Number(inp.value || 0) + delta));
     inp.value = String(next);
-    const lbl = document.getElementById(labelId); if (lbl) lbl.textContent = `${next}${unit}`;
+    const lbl = document.getElementById(labelId); if (lbl) lbl.textContent = `${next}%`;
 }
 function toggleDarkMode(isDark) { document.body.classList.toggle("dark-theme", Boolean(isDark)); safeStorageSet(DARK_MODE_KEY, isDark ? "1" : "0", 365); }
 function applySavedAppIcon() {
@@ -1369,7 +1330,7 @@ function showProgressPanel(jobId) {
     isProgressPanelOpened = true; viewedProgressJobId = tid;
     document.getElementById("activeProgressCard").style.display = "block";
     document.getElementById("circularProgressBox").style.display = "flex";
-    if (!document.getElementById("steps8List")?.children?.length) renderInitialSteps8List();
+    if (!document.getElementById("steps10List")?.children?.length) renderInitialSteps10List();
     const cached = activeUploadStates.get(tid)?.lastStatus || jobStatusCacheMap[tid];
     if (cached) updateCircularAndStepsUI(cached);
 }
@@ -1690,54 +1651,10 @@ async function previewSelectedVoice() {
     finally { btn.disabled = false; btn.textContent = "🔊 Nghe thử"; }
 }
 
-function updateCoverOptionsVisibility() {
-    const box = document.getElementById("coverSubOptionsPanel");
-    if (!box) return;
-    const isCover = selectedSubStyle === "de_phu_de_goc" || document.getElementById("subSyncMode")?.value === "follow_ocr";
-    box.style.display = isCover ? "flex" : "none";
-}
-function onEraseModeChange() {
-    const eraseMode = document.getElementById("eraseMode")?.value || "de_phu_de_goc";
-    if (eraseMode === "de_phu_de_goc") {
-        selectedSubStyle = "de_phu_de_goc";
-        document.querySelectorAll(".sub-style-card").forEach(el => el.classList.toggle("active", el.dataset.style === "de_phu_de_goc"));
-        const syncSel = document.getElementById("subSyncMode");
-        if (syncSel) syncSel.value = "follow_ocr";
-        const anchorChk = document.getElementById("ocrAnchorEnabled");
-        if (anchorChk) anchorChk.checked = true;
-    }
-    updateCoverOptionsVisibility();
-    markSubtitleNeedsReRender();
-}
 function selectSubStyle(k) {
     selectedSubStyle = k;
     document.querySelectorAll(".sub-style-card").forEach(el => el.classList.toggle("active", el.dataset.style === k));
-    const syncSel = document.getElementById("subSyncMode");
-    if (k === "de_phu_de_goc") {
-        if (syncSel) syncSel.value = "follow_ocr";
-        const em = document.getElementById("eraseMode");
-        if (em && em.value === "tat") em.value = "de_phu_de_goc";
-    } else if (syncSel && syncSel.value === "follow_ocr") {
-        syncSel.value = "follow_audio";
-    }
-    updateCoverOptionsVisibility();
     markSubtitleNeedsReRender();
-}
-function getSubtitleOptionsPayload() {
-    const syncMode = selectedSubStyle === "de_phu_de_goc"
-        ? (document.getElementById("subSyncMode")?.value || "follow_ocr")
-        : (document.getElementById("subSyncMode")?.value || "follow_audio");
-    return {
-        burn_sub: document.getElementById("burnSubToggle").checked,
-        sub_style: selectedSubStyle,
-        sub_position: document.getElementById("subPosition").value,
-        sub_scale: Number(document.getElementById("subScale").value || 100) / 100,
-        sub_sync_mode: syncMode,
-        cover_bg_mode: document.getElementById("coverBgMode")?.value || "solid_black",
-        cover_text_color: document.getElementById("coverTextColor")?.value || "white",
-        cover_pad_px: Number(document.getElementById("coverPadPx")?.value || 10),
-        ocr_anchor_enabled: Boolean(document.getElementById("ocrAnchorEnabled")?.checked),
-    };
 }
 function markSubtitleNeedsReRender(needsReDub = false) {
     const subBtn = document.getElementById("reRenderSubBtn");
@@ -1748,11 +1665,11 @@ function markSubtitleNeedsReRender(needsReDub = false) {
     }
 }
 
-/* UPLOAD, PROGRESS & PIPELINE */
+/* UPLOAD, PROGRESS & PIPELINE (10 NẤC) */
 function restoreStartBtnIfIdle() {
     if (activeUploadStates.size > 0) return;
     const b = document.getElementById("startBtn");
-    if (b) { b.disabled = false; b.textContent = "🚀 Bắt Đầu Xóa Giọng Gốc, Đè Phụ Đề & AI Clone"; }
+    if (b) { b.disabled = false; b.textContent = "🚀 Bắt Đầu Dịch Bối Cảnh & AI Clone (10 Nấc)"; }
 }
 function updateBgJobsHint() {
     const row = document.getElementById("bgJobsHintRow"); if (!row) return;
@@ -1786,9 +1703,9 @@ function normalizeMonotonicJobStatus(incoming, opts = {}) {
     } else if (floor) jobProgressFloor.delete(id);
     return out;
 }
-function renderInitialSteps8List() {
-    const el = document.getElementById("steps8List"); if (!el) return;
-    el.innerHTML = EIGHT_STEPS_META.map(s => `<div class="step8-item" id="step8Item_${s.idx}"><div class="step8-top"><span>${escapeHtml(s.title)}</span><span id="step8Pct_${s.idx}" style="color:var(--primary);">0%</span></div><div class="step8-detail" id="step8Detail_${s.idx}">Đang chờ...</div><div class="step8-bar"><div class="step8-bar-fill" id="step8Fill_${s.idx}"></div></div></div>`).join("");
+function renderInitialSteps10List() {
+    const el = document.getElementById("steps10List"); if (!el) return;
+    el.innerHTML = TEN_STEPS_META.map(s => `<div class="step10-item" id="step10Item_${s.idx}"><div class="step10-top"><span>${escapeHtml(s.title)}</span><span id="step10Pct_${s.idx}" style="color:var(--primary);">0%</span></div><div class="step10-detail" id="step10Detail_${s.idx}">Đang chờ...</div><div class="step10-bar"><div class="step10-bar-fill" id="step10Fill_${s.idx}"></div></div></div>`).join("");
 }
 function updateCircularAndStepsUI(raw, opts = {}) {
     if (!raw) return;
@@ -1797,23 +1714,23 @@ function updateCircularAndStepsUI(raw, opts = {}) {
     lastJobStatusData = data;
     if (!isProgressPanelOpened || currentActiveTab !== "watch") return;
     if (viewedProgressJobId && data.job_id && viewedProgressJobId !== data.job_id) return;
-    const prog = Math.max(0, Math.min(100, Number(data.progress || 0))), stepIdx = Math.max(1, Math.min(8, Number(data.step_index || 1)));
+    const prog = Math.max(0, Math.min(100, Number(data.progress || 0))), stepIdx = Math.max(1, Math.min(10, Number(data.step_index || 1)));
     document.getElementById("circleFg").style.strokeDashoffset = String(326.7 - (prog / 100) * 326.7);
     document.getElementById("circlePctText").textContent = `${prog}%`;
-    document.getElementById("circleStepText").textContent = data.status === "error" ? `Lỗi ${stepIdx}/8` : `Nấc ${stepIdx}/8`;
+    document.getElementById("circleStepText").textContent = data.status === "error" ? `Lỗi ${stepIdx}/10` : `Nấc ${stepIdx}/10`;
     document.getElementById("liveStatusMsg").textContent = data.message || "Đang xử lý...";
     document.getElementById("activeJobBadge").textContent = `${data.status} • ${data.job_id || ""}`;
-    for (let i = 1; i <= 8; i++) {
-        const it = document.getElementById(`step8Item_${i}`); if (!it) continue;
+    for (let i = 1; i <= 10; i++) {
+        const it = document.getElementById(`step10Item_${i}`); if (!it) continue;
         let sp = Number(data.step_percents?.[String(i)] ?? 0);
         if (i < stepIdx || data.status === "completed") sp = 100;
         else if (i === stepIdx && sp === 0) sp = Number(data.step_percent || 0);
         it.classList.toggle("done", !(i === stepIdx && data.status === "error") && sp >= 100);
         it.classList.toggle("active", i === stepIdx && (data.status === "processing" || data.status === "uploading"));
         it.classList.toggle("error", i === stepIdx && data.status === "error");
-        document.getElementById(`step8Pct_${i}`).textContent = `${sp}%`;
-        document.getElementById(`step8Fill_${i}`).style.width = `${sp}%`;
-        if (data.step_details?.[String(i)]) document.getElementById(`step8Detail_${i}`).textContent = data.step_details[String(i)];
+        document.getElementById(`step10Pct_${i}`).textContent = `${sp}%`;
+        document.getElementById(`step10Fill_${i}`).style.width = `${sp}%`;
+        if (data.step_details?.[String(i)]) document.getElementById(`step10Detail_${i}`).textContent = data.step_details[String(i)];
     }
 }
 function uploadSingleChunkXHR(apiUrl, fd, timeoutMs, uploadState, onBytes) {
@@ -1892,15 +1809,14 @@ async function startProcessing() {
         if (startBtn) { startBtn.disabled = true; startBtn.textContent = "⏳ Đang tải video..."; }
         await uploadFileInChunks(url, jobId, upFile, upState, ({ confirmedBytes, totalBytes }) => {
             const pct1 = Math.max(1, Math.min(100, Math.round((confirmedBytes / Math.max(1, totalBytes)) * 100)));
-            const ov = Math.max(1, Math.min(14, Math.round(pct1 * 0.14)));
+            const ov = Math.max(1, Math.min(12, Math.round(pct1 * 0.12)));
             const st = { job_id: jobId, status: "uploading", progress: ov, step_index: 1, step_percent: pct1, step_percents: { "1": pct1 }, step_details: { "1": `Đã gửi ${(confirmedBytes / 1048576).toFixed(1)}/${(totalBytes / 1048576).toFixed(1)} MB (${pct1}%)` }, message: `Đang tải video (${pct1}%)...` };
             upState.lastStatus = st; updateCircularAndStepsUI(st, { fromLocalUpload: true });
         });
-        jobProgressFloor.set(jobId, { minProgress: 14, minStepIdx: 1, minStepPct: 100 });
+        jobProgressFloor.set(jobId, { minProgress: 12, minStepIdx: 1, minStepPct: 100 });
         const rawVm = document.getElementById("voiceMode")?.value || "mimic_orig";
         let cv = rawVm.startsWith("custom_idx_") ? getSavedCustomVoices()[Number(rawVm.replace("custom_idx_", ""))] : null;
         if (cv) cv = await ensureCustomVoiceSyncedToServer(url, cv);
-        const subOpts = getSubtitleOptionsPayload();
         const payload = {
             client_job_id: jobId, orig_filename: upFile.name, expected_size: upFile.size,
             src_lang: document.getElementById("srcLang").value, tgt_lang: document.getElementById("tgtLang").value,
@@ -1911,14 +1827,14 @@ async function startProcessing() {
             duck_bg_during_dub: document.getElementById("duckBgDuringDub").checked,
             strict_clone: document.getElementById("strictClone").checked,
             anti_clipping: document.getElementById("antiClipping").checked,
-            erase_mode: document.getElementById("eraseMode").value,
-            ...subOpts,
+            erase_mode: document.getElementById("eraseMode").value, burn_sub: document.getElementById("burnSubToggle").checked,
+            sub_style: selectedSubStyle, sub_position: document.getElementById("subPosition").value, sub_scale: Number(document.getElementById("subScale").value || 100) / 100,
             logo_boxes: upBoxes, ai_provider: document.getElementById("aiProviderSelect").value, gemini_keys_csv: gCsv, groq_keys_csv: qCsv
         };
         const { ok, data } = await safeFetchJson(`${url}/api/process`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!ok) throw new Error(data.error || "Không khởi chạy được tiến trình.");
         activeUploadStates.delete(jobId); restoreStartBtnIfIdle(); pollJobStatus(jobId, 900); updateBgJobsHint();
-        showNoticeToast("✅ Đã khởi chạy HTDemucs + OCR Anchor + VieNeu-TTS!");
+        showNoticeToast("✅ Đã khởi chạy quy trình 10 nấc AI!");
     } catch (e) {
         activeUploadStates.delete(jobId); jobProgressFloor.delete(jobId); saveActiveJobsList();
         updateCircularAndStepsUI({ job_id: jobId, status: "error", progress: 2, step_index: 1, step_percent: 0, message: e.message }, { fromLocalUpload: true });
@@ -1946,7 +1862,8 @@ function pollJobStatus(jobId, delay = 0) {
             upsertJobHistory({
                 job_id: jobId, file_name: data.file_name || jobId, status: data.status, progress: data.progress || 0,
                 ai_engine: data.ai_engine || "", tts_engine_mode: data.tts_engine_mode || "", bg_mode: data.bg_mode || "",
-                demucs_diag: data.demucs_diag || "", clone_diag: data.clone_diag || "", ocr_diag: data.ocr_diag || "",
+                demucs_diag: data.demucs_diag || "", clone_diag: data.clone_diag || "",
+                context_summary: data.context_summary || "",
                 has_bg_stem: Boolean(data.has_bg_stem), has_vocals_stem: Boolean(data.has_vocals_stem),
                 speakers_info: data.speakers_info || [], duration_str: data.duration_str || "", segments: data.segments || []
             });
@@ -1985,7 +1902,7 @@ function downloadCheckpointZip() {
     if (url && id) window.open(`${url}/api/checkpoint/${encodeURIComponent(id)}`, "_blank", "noopener,noreferrer");
 }
 
-/* RESULT VIEW, VERIFICATION AUDIO, SPEAKER OVERRIDE & RE-DUB */
+/* RESULT VIEW, CONTEXT SUMMARY, VERIFICATION AUDIO, SPEAKER OVERRIDE & RE-DUB */
 function playVerifyAudio(audioUrl, btnEl) {
     const ae = document.getElementById("verifyAudioEl"); if (!ae) return;
     document.querySelectorAll("#verifyChipsRow .verify-chip-btn").forEach(b => b.classList.remove("active"));
@@ -2026,15 +1943,20 @@ async function finalizeResult(url, jobId, meta) {
     };
     const bgLabel = bgLabels[meta.bg_mode] || `Âm gốc: ${meta.bg_mode || "?"}`;
     const ttsLabel = meta.tts_engine_mode ? ` • 🎙️ ${meta.tts_engine_mode}` : "";
-    const ocrCount = currentEditingSegments.filter(s => s.from_ocr).length;
-    const ocrLabel = ocrCount > 0 ? ` • ⬛ Khóa ${ocrCount} hộp OCR` : "";
-    document.getElementById("resultVoiceMetaLine").textContent = bgLabel + ttsLabel + ocrLabel;
+    document.getElementById("resultVoiceMetaLine").textContent = bgLabel + ttsLabel;
+
+    const ctxBox = document.getElementById("resultContextBox");
+    if (ctxBox) {
+        if (meta.context_summary) {
+            ctxBox.innerHTML = `🧠 <b>Bối cảnh AI đã nhận diện:</b> ${escapeHtml(meta.context_summary)}`;
+            ctxBox.style.display = "block";
+        } else ctxBox.style.display = "none";
+    }
 
     const warnBox = document.getElementById("resultDiagWarnBox");
     const warns = [];
     if (meta.demucs_diag) warns.push(`🔇 HTDemucs cảnh báo: ${meta.demucs_diag}`);
     if (meta.clone_diag) warns.push(`🧬 AI Clone (VieNeu-TTS) cảnh báo: ${meta.clone_diag}`);
-    if (meta.ocr_diag) warns.push(`⬛ OCR phụ đề cảnh báo: ${meta.ocr_diag}`);
     if (warns.length) {
         warnBox.textContent = warns.join("\n");
         warnBox.style.display = "block";
@@ -2078,12 +2000,8 @@ function renderTranscriptEditor(segments) {
         const val = s.trans ?? s.text ?? s.orig ?? "";
         const badge = String(s.mimic_badge || "");
         const badgeCls = badge.includes("AI Clone") ? "cloned" : (badge.includes("Dự phòng") || badge.includes("Lỗi") ? "warn" : "");
-        const ocrPill = s.from_ocr ? `<span class="seg-mimic-pill ocr">⬛ OCR</span>` : "";
         const selOptions = spOpts.map(sp => `<option value="${sp.char_id}" ${Number(s.char_id || 0) === Number(sp.char_id) ? "selected" : ""}>${escapeHtml(sp.role || ("NV" + (sp.char_id + 1)))}</option>`).join("");
-        const origHtml = (s.ocr_text && s.orig && s.ocr_text !== s.orig)
-            ? `<div class="seg-orig">Âm thanh: ${escapeHtml(s.orig)} • OCR: ${escapeHtml(s.ocr_text)}</div>`
-            : (s.orig && s.orig !== val ? `<div class="seg-orig">Gốc: ${escapeHtml(s.orig)}</div>` : "");
-        return `<div class="seg-card"><div class="seg-meta"><span><b>#${i + 1}</b> • ${Number(s.start || 0).toFixed(2)}s → ${Number(s.end || 0).toFixed(2)}s</span><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${ocrPill}<select class="seg-role-select" onchange="currentEditingSegments[${i}].char_id=Number(this.value); markSubtitleNeedsReRender(true);">${selOptions}</select>${badge ? `<span class="seg-mimic-pill ${badgeCls}">${escapeHtml(badge)}</span>` : ""}</div></div>${origHtml}<input type="text" class="seg-edit-input" data-seg-idx="${i}" value="${escapeAttr(val)}" oninput="currentEditingSegments[${i}].trans=this.value; markSubtitleNeedsReRender(true);"></div>`;
+        return `<div class="seg-card"><div class="seg-meta"><span><b>#${i + 1}</b> • ${Number(s.start || 0).toFixed(1)}s → ${Number(s.end || 0).toFixed(1)}s</span><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"><select class="seg-role-select" onchange="currentEditingSegments[${i}].char_id=Number(this.value); markSubtitleNeedsReRender(true);">${selOptions}</select>${badge ? `<span class="seg-mimic-pill ${badgeCls}">${escapeHtml(badge)}</span>` : ""}</div></div>${s.orig && s.orig !== val ? `<div class="seg-orig">Gốc: ${escapeHtml(s.orig)}</div>` : ""}<input type="text" class="seg-edit-input" data-seg-idx="${i}" value="${escapeAttr(val)}" oninput="currentEditingSegments[${i}].trans=this.value; markSubtitleNeedsReRender(true);"></div>`;
     }).join("");
 }
 async function applyEditedSubtitles() {
@@ -2091,10 +2009,9 @@ async function applyEditedSubtitles() {
     const btn = document.getElementById("reRenderSubBtn");
     try {
         btn.disabled = true; btn.textContent = "⏳ Đang gắn phụ đề...";
-        const subOpts = getSubtitleOptionsPayload();
         const { ok, data } = await safeFetchJson(`${url}/api/re_render/${encodeURIComponent(focusedJobId)}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ segments: currentEditingSegments, ...subOpts })
+            body: JSON.stringify({ segments: currentEditingSegments, sub_style: selectedSubStyle, sub_position: document.getElementById("subPosition").value, sub_scale: Number(document.getElementById("subScale").value || 100) / 100, burn_sub: document.getElementById("burnSubToggle").checked })
         });
         if (!ok || !data.ok) throw new Error(data.error || "Lỗi xuất lại.");
         const vid = document.getElementById("resultVideo"); vid.src = `${url}/api/download/${encodeURIComponent(focusedJobId)}/video?_t=${Date.now()}`; vid.load();
@@ -2106,13 +2023,15 @@ async function applyReDubAndSubtitles() {
     const url = getCleanApiUrl(); if (!url || !focusedJobId) return;
     const jobId = focusedJobId;
     try {
-        const subOpts = getSubtitleOptionsPayload();
         const { ok, data } = await safeFetchJson(`${url}/api/re_dub/${encodeURIComponent(jobId)}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 segments: currentEditingSegments,
                 speakers_info: currentSpeakersInfo,
-                ...subOpts,
+                sub_style: selectedSubStyle,
+                sub_position: document.getElementById("subPosition").value,
+                sub_scale: Number(document.getElementById("subScale").value || 100) / 100,
+                burn_sub: document.getElementById("burnSubToggle").checked,
                 dub_volume: Number(document.getElementById("dubVolume").value || 155),
                 orig_volume: Number(document.getElementById("origVolume").value || 65),
                 vocal_remove_mode: document.getElementById("vocalRemoveMode").value,
@@ -2204,8 +2123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const isDark = safeStorageGet(DARK_MODE_KEY) === "1";
     const dt = document.getElementById("darkModeToggle"); if (dt) dt.checked = isDark; toggleDarkMode(isDark);
     applySavedAppIcon(); loadAiKeys(); syncCustomVoicesToDropdown(); onVoiceModeChange();
-    updateCoverOptionsVisibility();
-    renderInitialSteps8List(); loadJobHistory(); renderHistoryModal(); initLogoCanvasEvents(); initLiquidGlassDragGestures();
+    renderInitialSteps10List(); loadJobHistory(); renderHistoryModal(); initLogoCanvasEvents(); initLiquidGlassDragGestures();
     window.addEventListener("resize", () => { positionLiquidNavPill(currentActiveTab, true); resizeOverlayCanvas(); redrawLogoBoxes(); });
     updateAuthUI(); positionLiquidNavPill(currentActiveTab, true);
     const savedUrl = safeStorageGet(TOKEN_KEY);
