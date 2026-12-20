@@ -102,7 +102,7 @@
         body.dark-theme .status-badge.cpu-warn { color: #fbbf24 !important; }
         .container {
             max-width: 780px; margin: 0 auto;
-            padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 116px);
+            padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 132px);
             display: flex; flex-direction: column; gap: 14px;
         }
 
@@ -316,7 +316,7 @@
 
         .speaker-cards-row { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
         .speaker-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 6px 9px; font-size: 11.5px; }
-        .speaker-edit-row select { width: auto; min-width: 92px; padding: 4px 7px; font-size: 12px; border-radius: 8px; }
+        .speaker-edit-row select { width: auto; min-width: 104px; padding: 4px 7px; font-size: 12px; border-radius: 8px; }
 
         .transcript-box { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 2px; }
         .seg-card { background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 12px; padding: 9px 11px; }
@@ -368,8 +368,8 @@
     <div class="login-gate-card">
         <div class="login-gate-logo" id="gateAppIcon">🎬</div>
         <div style="text-align:center;margin-bottom:18px;">
-            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v3</span></div>
-            <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">10 Nấc Chi Tiết • Dịch Hiểu Bối Cảnh Nhân Vật</div>
+            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v4</span></div>
+            <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">Gemini Vision • Khớp Khẩu Hình 1:1 • Fast Stream</div>
         </div>
         <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:16px;text-align:center;">
             🔒 Khu vực giới hạn quyền truy cập. Vui lòng đăng nhập để vào studio.
@@ -553,8 +553,8 @@ updateAuthUI();
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div class="header-icon" id="headerAppIcon">🎬</div>
                         <div>
-                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v3 CONTEXT AI</span></div>
-                            <div style="font-size:11.5px;color:#cbd5e1;">10 Nấc Chi Tiết • Hiểu Bối Cảnh Nhân Vật</div>
+                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v4 VISION</span></div>
+                            <div style="font-size:11.5px;color:#cbd5e1;">Nhìn Hình Chốt Vai • Khớp Miệng 1:1 • Fast Stream</div>
                         </div>
                     </div>
                     <div class="status-badge" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.22);color:#fff;" onclick="switchTab('settings')">
@@ -563,10 +563,10 @@ updateAuthUI();
                     </div>
                 </div>
                 <div style="font-size:20px;font-weight:900;line-height:1.3;margin-bottom:8px;">
-                    Dịch Đúng Bối Cảnh Nhân Vật & AI Clone Giọng 1:1
+                    Gemini Vision Nhìn Trực Tiếp Từng Khung & Streaming Siêu Tốc
                 </div>
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;margin-bottom:16px;">
-                    Nâng cấp mới: Quy trình <b>10 nấc chi tiết + bước con (1a–10c)</b>. AI gộp trọn <b>bối cảnh, chốt nhân vật, giải nghĩa từ đa nghĩa & dịch kịch bản</b> trong <b>1 lần gọi duy nhất (Nấc 6)</b> để tiết kiệm quota, sau đó đo lại <b>YIN F0 thật & cắt mẫu sạch 3–7.4s (Nấc 7)</b>. Kết hợp <b>HTDemucs + Wiener STFT</b> và <b>VieNeu-TTS v3 Turbo</b>.
+                    Bản <b>v4</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206 (1–2 MB)</b> giúp xem/lưu/tải nhanh gấp nhiều lần trên iPhone.
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary" onclick="switchTab('features')">🎬 Bắt Đầu Làm Video</button>
@@ -601,7 +601,7 @@ updateAuthUI();
                     <input type="file" id="videoFileInput" accept="video/*" onchange="handleVideoSelected(event)">
                     <div style="font-size:32px;margin-bottom:6px;">📲</div>
                     <div style="font-weight:800;font-size:14px;">Chạm để chọn video từ điện thoại hoặc máy tính</div>
-                    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Giữ nguyên độ phân giải gốc 1:1 HD</div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Hỗ trợ xuất nén thông minh siêu nhanh cho iPhone</div>
                 </div>
                 <div class="video-stage" id="videoStage">
                     <div class="canvas-box" id="previewCanvasBox">
@@ -621,7 +621,7 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">2</span> Cấu Hình Dịch AI, AI Clone Giọng & Xóa Giọng Gốc</div>
+                    <div class="card-title"><span class="step-num">2</span> Cấu Hình Dịch Vision, AI Clone & Chất Lượng Xuất</div>
                 </div>
                 <div class="config-grid">
                     <div class="field">
@@ -647,6 +647,23 @@ updateAuthUI();
                     </div>
                 </div>
 
+                <div class="switch-row">
+                    <div>
+                        <div>👁️ AI nhìn khung hình video (Gemini Vision Storyboard)</div>
+                        <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Gửi ảnh lưới #i để AI thấy ai đang mở miệng, phân biệt đúng Bé trai / Nữ và đọc phụ đề gốc trên hình.</div>
+                    </div>
+                    <input type="checkbox" id="useVisionToggle" checked>
+                </div>
+
+                <div class="field" style="margin-top:9px;">
+                    <label>Chất lượng & tốc độ xem / lưu / tải MP4</label>
+                    <select id="videoQuality">
+                        <option value="balanced" selected>⚡ HD Cân bằng (Khuyên dùng • nhẹ gấp ~3x, xem & lưu nhanh)</option>
+                        <option value="fast_720p">🚀 Siêu nhanh 720p (File rất nhẹ • tốt nhất khi mạng yếu)</option>
+                        <option value="original_1_1">💎 Gốc 1:1 (Nét tối đa • file nặng, tải chậm hơn)</option>
+                    </select>
+                </div>
+
                 <div class="sub-panel">
                     <div class="sub-panel-title">
                         <span>🎙️ Lồng Tiếng & AI Clone Chất Giọng Gốc</span>
@@ -658,7 +675,7 @@ updateAuthUI();
                         <label>Chọn chế độ giọng lồng tiếng</label>
                         <select id="voiceMode" onchange="onVoiceModeChange()">
                             <option value="mimic_orig" selected>🧬 Nhại giọng gốc 100% (AI Clone chất giọng từng nhân vật • VieNeu-TTS)</option>
-                            <option value="multi">👥 Phân vai đa nhân vật AI Clone (YIN F0 + MFCC)</option>
+                            <option value="multi">👥 Phân vai đa nhân vật AI Clone (YIN F0 + Vision)</option>
                             <option value="single_auto">🤖 1 Giọng AI Clone theo nhân vật chính của video</option>
                             <option value="fem_panda_fast">🐼 Giọng Preset Nữ Panda Review (MS Neural)</option>
                             <option value="fem_panda_google">👩 Giọng Preset Chị Google (MS Neural)</option>
@@ -677,7 +694,7 @@ updateAuthUI();
                     </div>
 
                     <div id="mimicOrigInfoBanner" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);font-size:11.5px;font-weight:600;line-height:1.5;">
-                        🧬 <b>AI Clone thật 100% (HTDemucs + VieNeu-TTS v3 Turbo 48kHz):</b> Tách sạch <code>vocals.wav</code> → nghe <code>word_timestamps</code> + cứu câu trẻ em/ngắn → phân cụm <b>YIN F0 + MFCC</b> → <b>1 lần gọi AI ở Nấc 6</b> để phân vai & dịch đúng bối cảnh → đo lại F0 thật & cắt mẫu liền mạch 3–7.4s ở <b>Nấc 7</b>.
+                        🧬 <b>AI Clone + Khớp khẩu hình 1:1:</b> Tách sạch <code>vocals.wav</code> → khóa biên năng lượng từng câu + cứu câu cuối → <b>Gemini Vision Storyboard</b> chốt vai & dịch ngắn đúng hạn mức <code>max_words</code> → cắt lặng sát miệng & <code>atempo</code> khớp khít.
                     </div>
 
                     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -723,7 +740,7 @@ updateAuthUI();
                     <div class="switch-row">
                         <div>
                             <div>🔇 Bật xóa giọng nói gốc (Không dùng lọc FFmpeg lọt tiếng)</div>
-                            <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Nếu HTDemucs lỗi trên Colab, máy chủ sẽ tự tắt hẳn âm gốc & báo rõ chứ không cho tiếng gốc rò vào.</div>
+                            <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Nếu HTDemucs lỗi trên Colab, máy chủ tự tắt hẳn âm gốc thay vì để lọt tiếng gốc.</div>
                         </div>
                         <input type="checkbox" id="removeOrigVoice" checked>
                     </div>
@@ -743,7 +760,7 @@ updateAuthUI();
 
                 <div class="sub-panel">
                     <div class="sub-panel-title">
-                        <span>🧹 Xóa Chữ Cứng Gốc Động & Phụ Đề .ASS Chuẩn Tỷ Lệ</span>
+                        <span>🧹 Xóa Chữ Cứng Stroke-Mask & Phụ Đề .ASS</span>
                         <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
                             <input type="checkbox" id="burnSubToggle" checked onchange="markSubtitleNeedsReRender()" style="width:17px;height:17px;accent-color:var(--primary);"> Gắn phụ đề cứng
                         </label>
@@ -751,11 +768,11 @@ updateAuthUI();
                     <div class="field" style="margin-bottom:8px;">
                         <label>Chế độ xóa phụ đề cứng gốc</label>
                         <select id="eraseMode">
-                            <option value="xoa_ai_lama" selected>✨ Quét OCR theo từng mốc thoại & Xóa chữ nét mảnh [t0, t1]</option>
+                            <option value="xoa_ai_lama" selected>✨ Quét OCR 4 khung & Tẩy nét chữ gốc Stroke-Mask [t0, t1]</option>
                             <option value="tat">🚫 Tắt tự động (Chỉ xóa Logo khoanh tay)</option>
                         </select>
                     </div>
-                    <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Kiểu hiển thị phụ đề (.ASS chuẩn HD/9:16)</label>
+                    <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Kiểu hiển thị phụ đề (.ASS chuẩn HD/9:16 — khuyên dùng <b>Mặc định gọn</b> nếu gốc có chữ)</label>
                     <div class="sub-style-grid">
                         <div class="sub-style-card active" data-style="mac_dinh" onclick="selectSubStyle('mac_dinh')"><div class="sub-preview-pill" style="background:rgba(0,0,0,0.68);color:#fff;">Phụ đề mờ</div><div style="font-size:11px;font-weight:700;">Mặc định gọn</div></div>
                         <div class="sub-style-card" data-style="vang_dien_anh" onclick="selectSubStyle('vang_dien_anh')"><div class="sub-preview-pill" style="background:#0f172a;color:#fde047;">Vàng điện ảnh</div><div style="font-size:11px;font-weight:700;">Phim bộ</div></div>
@@ -786,10 +803,10 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI (10 Nấc)</div>
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v4 (10 Nấc)</div>
                     <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Theo dõi ở tab <b>Xem video</b></span>
                 </div>
-                <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">🚀 Bắt Đầu Dịch Bối Cảnh & AI Clone (10 Nấc)</button>
+                <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">🚀 Bắt Đầu Gemini Vision & AI Clone (10 Nấc)</button>
                 <div class="bg-jobs-hint" id="bgJobsHintRow"></div>
             </section>
         </div>
@@ -947,15 +964,15 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header" style="margin-bottom:8px;">
-                    <div class="card-title">🔑 API Keys Dịch Ngữ Cảnh AI</div>
+                    <div class="card-title">🔑 API Keys Dịch Vision & Ngữ Cảnh AI</div>
                 </div>
                 <div class="field" style="margin-bottom:12px;">
-                    <label>Thứ tự ưu tiên AI dịch</label>
+                    <label>Thứ tự ưu tiên AI dịch (Nên ưu tiên Gemini để bật nhìn khung hình)</label>
                     <select id="aiProviderSelect" onchange="saveAiKeys()">
-                        <option value="auto" selected>⚡ Tự động (Gemini → Groq)</option>
-                        <option value="gemini">💎 Chỉ dùng Google Gemini</option>
-                        <option value="groq">🚀 Chỉ dùng Groq Cloud</option>
-                        <option value="groq_first">🔄 Ưu tiên Groq → Gemini</option>
+                        <option value="auto" selected>⚡ Tự động (Gemini Vision → Groq)</option>
+                        <option value="gemini">💎 Chỉ dùng Google Gemini Vision</option>
+                        <option value="groq">🚀 Chỉ dùng Groq Cloud (Text-only)</option>
+                        <option value="groq_first">🔄 Ưu tiên Groq (khi bật Vision vẫn ưu tiên Gemini)</option>
                     </select>
                 </div>
                 <div class="sub-panel" style="margin-top:0;margin-bottom:12px;">
@@ -1007,16 +1024,16 @@ updateAuthUI();
 <!-- MODAL CHÀO MỪNG -->
 <div class="modal-backdrop" id="welcomeModal" onclick="if (event.target === this) closeWelcomeModalNow();">
     <div class="modal-card" style="max-width:450px;" onclick="event.stopPropagation();">
-        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v3</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
+        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v4</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
         <div class="welcome-hero-banner">
-            <div style="font-size:32px;margin-bottom:6px;">🎉🧠</div>
+            <div style="font-size:32px;margin-bottom:6px;">👁️⚡</div>
             <div style="font-size:18px;font-weight:900;">Chào mừng <span id="welcomeUserDisplay" style="color:#fde047;">nguyendinhanh2009</span>!</div>
-            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Nâng cấp 10 nấc chi tiết + bước con (1a–10c) & AI hiểu bối cảnh nhân vật.</div>
+            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v4: Gemini Vision + Khớp miệng 1:1 + Streaming siêu tốc.</div>
         </div>
         <div class="welcome-feature-list">
-            <div class="welcome-feature-item"><span style="font-size:20px;">⚡</span><div><b>Nấc 6: 1 lần gọi AI duy nhất</b><div style="font-size:11.5px;color:var(--text-muted);">Gộp tóm tắt bối cảnh, chốt nhân vật, giải nghĩa từ đa nghĩa và dịch toàn bộ để tiết kiệm tối đa quota.</div></div></div>
-            <div class="welcome-feature-item"><span style="font-size:20px;">📊</span><div><b>10 Nấc + Bước Con (1a–10c) & Timer</b><div style="font-size:11.5px;color:var(--text-muted);">Theo dõi trực tiếp MB/s, ETA, số câu cứu được, F0 thật, tỉ lệ Clone và thời gian xử lý từng nấc.</div></div></div>
-            <div class="welcome-feature-item"><span style="font-size:20px;">🧬</span><div><b>VieNeu-TTS v3 Turbo + HTDemucs</b><div style="font-size:11.5px;color:var(--text-muted);">Triệt sạch giọng gốc, cắt mẫu liền mạch 3–7.4s và clone chất giọng từng nhân vật 1:1.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">👁️</span><div><b>Gemini Vision Storyboard</b><div style="font-size:11.5px;color:var(--text-muted);">AI nhìn trực tiếp từng khung hình để chốt đúng nhân vật, giới tính/tuổi (chống lỗi bé trai bị gán Nữ) & sửa phụ đề gốc.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">🎯</span><div><b>Khớp khẩu hình & phụ đề 1:1</b><div style="font-size:11.5px;color:var(--text-muted);">Khóa biên [start, end] theo vocals thật, giới hạn số từ theo dur & cắt lặng sát miệng.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">⚡</span><div><b>Xem / Lưu / Tải nhanh trên iPhone</b><div style="font-size:11.5px;color:var(--text-muted);">Nén HD thông minh nhẹ gấp 3x + HTTP 206 cắt gói 1–2MB + hiển thị % tải khi lưu vào Thư viện.</div></div></div>
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;padding:13px;" onclick="closeWelcomeModalNow()">🚀 Vào Studio Ngay</button>
     </div>
@@ -1050,27 +1067,27 @@ const ACTIVE_JOBS_KEY = "nda_active_jobs_list_v1";
 const TEN_STEPS_META = [
     { idx: 1, title: "Nấc 1/10 • Tải video lên & Khởi tạo tác vụ (ffprobe HD)" },
     { idx: 2, title: "Nấc 2/10 • Tách giọng HTDemucs + Triệt rò Wiener STFT" },
-    { idx: 3, title: "Nấc 3/10 • Nghe Whisper + word_timestamps & Gap Rescue" },
-    { idx: 4, title: "Nấc 4/10 • Quét chữ gốc động theo mốc thoại (RapidOCR)" },
-    { idx: 5, title: "Nấc 5/10 • Phân cụm âm học sơ bộ (YIN F0 + MFCC)" },
-    { idx: 6, title: "Nấc 6/10 • 1 lần gọi AI: Bối cảnh + Vai + Giải nghĩa + Dịch" },
-    { idx: 7, title: "Nấc 7/10 • Áp vai AI, đo lại YIN F0 thật & cắt mẫu 3–7.4s" },
-    { idx: 8, title: "Nấc 8/10 • Xóa chữ gốc [t0, t1] & Logo 1:1 HD" },
-    { idx: 9, title: "Nấc 9/10 • AI Clone giọng (VieNeu-TTS) & Ducking Mix" },
-    { idx: 10, title: "Nấc 10/10 • Phụ đề .ASS bám đúng chữ & Xuất MP4 HD" }
+    { idx: 3, title: "Nấc 3/10 • Whisper + Gap Rescue cuối video & Khóa biên vocals" },
+    { idx: 4, title: "Nấc 4/10 • Quét chữ gốc 4 khung hình (RapidOCR)" },
+    { idx: 5, title: "Nấc 5/10 • Phân cụm âm học & Dựng ảnh Storyboard Vision" },
+    { idx: 6, title: "Nấc 6/10 • 1 lần gọi AI: Vision + Director Prompt + Dịch ngắn" },
+    { idx: 7, title: "Nấc 7/10 • Khóa Nam/Nữ/Bé trai, đo F0 thật & cắt mẫu 3–7.4s" },
+    { idx: 8, title: "Nấc 8/10 • Tẩy nét chữ gốc Stroke-Mask [t0, t1] & Logo" },
+    { idx: 9, title: "Nấc 9/10 • AI Clone VieNeu-TTS & Cắt lặng khớp miệng 1:1" },
+    { idx: 10, title: "Nấc 10/10 • Phụ đề .ASS bám tiếng & Nén MP4 Fast-Start" }
 ];
 
 const STEP_SUBSTEPS_LABELS = {
     1: [["1a", "Đọc & kiểm tra video gốc"], ["1b", "Gửi gói dữ liệu lên Colab"], ["1c", "Ghép tệp & ffprobe HD"]],
     2: [["2a", "Trích xuất audio 44.1kHz Stereo"], ["2b", "Tách giọng & nền AI (HTDemucs)"], ["2c", "Khử giọng rò Wiener STFT"], ["2d", "Hạ mẫu vocals 16kHz Mono"]],
-    3: [["3a", "Nghe Whisper + word_timestamps"], ["3b", "Tách lượt thoại theo từ & nghỉ"], ["3c", "Khử lặp câu ảo giác"], ["3d", "Gap Rescue cứu câu ngắn/trẻ em"]],
-    4: [["4a", "Kiểm tra RapidOCR"], ["4b", "Quét đa khung (18% / 50% / 82%)"], ["4c", "Khóa vùng chữ gốc [t0, t1]"]],
-    5: [["5a", "Đo YIN F0 từng câu"], ["5b", "Trích MFCC & phân cụm nhân vật"], ["5c", "Tổng hợp hồ sơ âm học"]],
-    6: [["6a", "Đóng gói kịch bản & thời lượng"], ["6b", "1 lần gọi AI (Gemini / Groq)"], ["6c", "Phân tích JSON bối cảnh & vai"], ["6d", "Kiểm tra câu sót / dự phòng"]],
-    7: [["7a", "Áp phân vai AI vào từng câu"], ["7b", "Đo lại YIN F0 thật (chống 0Hz)"], ["7c", "Cắt mẫu sạch liền mạch 3–7.4s"]],
-    8: [["8a", "Chuẩn bị khung hình & vùng tẩy"], ["8b", "Tẩy chữ gốc [t0, t1] & Logo"], ["8c", "Xuất clean_video.mp4"]],
-    9: [["9a", "Tổng hợp giọng AI Clone / Neural"], ["9b", "Cắt lặng & atempo khớp khẩu hình"], ["9c", "Trộn nhạc nền Ducking & Limiter"]],
-    10: [["10a", "Xuất phụ đề .SRT"], ["10b", "Xuất phụ đề .ASS bám chữ"], ["10c", "Ghép MP4 CRF 22 + faststart"]]
+    3: [["3a", "Nghe Whisper + word_timestamps"], ["3b", "Tách lượt thoại nhanh theo nhịp miệng"], ["3c", "Khử lặp & cứu câu ngắn/cuối video"], ["3d", "Khóa biên [start, end] theo vocals"]],
+    4: [["4a", "Kiểm tra RapidOCR"], ["4b", "Quét đa khung (15% / 40% / 65% / 88%)"], ["4c", "Khóa vùng chữ gốc [t0, t1]"]],
+    5: [["5a", "Đo YIN F0 từng câu"], ["5b", "Trích MFCC & phân cụm nhân vật"], ["5c", "Dựng bảng ảnh Storyboard Vision"]],
+    6: [["6a", "Đóng gói ảnh lưới + hạn mức từ"], ["6b", "1 lần gọi AI (Vision + Director Prompt)"], ["6c", "Phân tích JSON bối cảnh, vai & chữ sửa"], ["6d", "Kiểm tra câu sót / dự phòng"]],
+    7: [["7a", "Áp vai AI & khóa chuẩn Nam/Nữ/Bé trai"], ["7b", "Đo lại YIN F0 thật (chống 0Hz)"], ["7c", "Cắt mẫu sạch liền mạch 3–7.4s"]],
+    8: [["8a", "Chuẩn bị mặt nạ nét chữ gốc & logo"], ["8b", "Tẩy chữ gốc [t0, t1] & Logo ROI"], ["8c", "Xuất clean_video.mp4"]],
+    9: [["9a", "Tổng hợp giọng AI Clone / Neural"], ["9b", "Cắt lặng sát miệng & atempo khớp 1:1"], ["9c", "Trộn nhạc nền Ducking & Limiter"]],
+    10: [["10a", "Xuất phụ đề .SRT"], ["10b", "Xuất phụ đề .ASS bám đúng tiếng"], ["10c", "Nén MP4 Fast-Start siêu tốc"]]
 };
 
 let selectedFile = null;
@@ -1084,6 +1101,7 @@ let selectedSubStyle = "mac_dinh";
 let selectedCustomVoice = null;
 let jobHistory = [];
 let focusedJobId = null;
+let focusedJobMeta = null;
 let activeProcessingJobId = "";
 let lastJobStatusData = null;
 let jobStatusCacheMap = {};
@@ -1095,7 +1113,7 @@ let aiModelPollerTimer = null;
 let currentEditingSegments = [];
 let currentSpeakersInfo = [];
 let cachedFileName = "nda_tool_vietsub.mp4";
-let cachedVideoFile = null; // { jobId, fileName, blob, file }
+let cachedVideoFile = null; // { jobId, fileVer, fileName, blob, file, blobUrl }
 let isDownloadingVideo = false;
 
 let currentActiveTab = "home";
@@ -1208,10 +1226,17 @@ function onVocalRemoveModeChange() {
     const rmChk = document.getElementById("removeOrigVoice");
     if (mode === "mute_orig" && rmChk) rmChk.checked = true;
 }
+function releaseCachedVideoFile() {
+    if (cachedVideoFile?.blobUrl) {
+        try { URL.revokeObjectURL(cachedVideoFile.blobUrl); } catch (e) {}
+    }
+    cachedVideoFile = null;
+}
 function resetSaveButtonsUI() {
     const sb = document.getElementById("saveLibraryBtn");
     const db = document.getElementById("downloadMp4Btn");
-    if (sb) { sb.disabled = false; sb.textContent = cachedVideoFile && cachedVideoFile.jobId === focusedJobId ? "📲 Bấm lưu vào Ảnh" : "📱 Lưu vào Thư viện"; }
+    const hasReady = cachedVideoFile && cachedVideoFile.jobId === focusedJobId;
+    if (sb) { sb.disabled = false; sb.textContent = hasReady ? "📲 Chạm để lưu vào Ảnh" : "📱 Lưu vào Thư viện"; }
     if (db) { db.disabled = false; db.textContent = "⬇️ Tải MP4 về máy"; }
 }
 function cleanupActiveTasksOnLogout() {
@@ -1221,10 +1246,10 @@ function cleanupActiveTasksOnLogout() {
     activeJobPollers.clear();
     clearInterval(aiModelPollerTimer);
     jobProgressFloor.clear();
-    cachedVideoFile = null;
+    releaseCachedVideoFile();
     safeStorageRemove(ACTIVE_JOB_KEY);
     safeStorageRemove(ACTIVE_JOBS_KEY);
-    activeProcessingJobId = ""; focusedJobId = null;
+    activeProcessingJobId = ""; focusedJobId = null; focusedJobMeta = null;
     resetSaveButtonsUI();
     hideVideoPlayerPanel(); hideProgressPanel(); restoreStartBtnIfIdle(); updateBgJobsHint();
 }
@@ -1739,11 +1764,11 @@ function markSubtitleNeedsReRender(needsReDub = false) {
     }
 }
 
-/* UPLOAD, PROGRESS & PIPELINE (10 NẤC + BƯỚC CON 1a–10c) */
+/* UPLOAD, PROGRESS & PIPELINE */
 function restoreStartBtnIfIdle() {
     if (activeUploadStates.size > 0) return;
     const b = document.getElementById("startBtn");
-    if (b) { b.disabled = false; b.textContent = "🚀 Bắt Đầu Dịch Bối Cảnh & AI Clone (10 Nấc)"; }
+    if (b) { b.disabled = false; b.textContent = "🚀 Bắt Đầu Gemini Vision & AI Clone (10 Nấc)"; }
 }
 function updateBgJobsHint() {
     const row = document.getElementById("bgJobsHintRow"); if (!row) return;
@@ -1994,6 +2019,8 @@ async function startProcessing() {
         const payload = {
             client_job_id: jobId, orig_filename: upFile.name, expected_size: upFile.size,
             src_lang: document.getElementById("srcLang").value, tgt_lang: document.getElementById("tgtLang").value,
+            use_vision: document.getElementById("useVisionToggle")?.checked !== false,
+            video_quality: document.getElementById("videoQuality")?.value || "balanced",
             dubbing: document.getElementById("dubbingToggle").checked, voice_mode: cv ? "custom" : rawVm, custom_voice: cv,
             dub_volume: Number(document.getElementById("dubVolume").value || 155), orig_volume: Number(document.getElementById("origVolume").value || 65),
             vocal_remove_mode: document.getElementById("vocalRemoveMode").value,
@@ -2008,7 +2035,7 @@ async function startProcessing() {
         const { ok, data } = await safeFetchJson(`${url}/api/process`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!ok) throw new Error(data.error || "Không khởi chạy được tiến trình.");
         activeUploadStates.delete(jobId); restoreStartBtnIfIdle(); pollJobStatus(jobId, 900); updateBgJobsHint();
-        showNoticeToast("✅ Đã khởi chạy quy trình 10 nấc AI!");
+        showNoticeToast("✅ Đã khởi chạy quy trình 10 nấc AI v4!");
     } catch (e) {
         activeUploadStates.delete(jobId); jobProgressFloor.delete(jobId); saveActiveJobsList();
         updateCircularAndStepsUI({ job_id: jobId, status: "error", progress: 2, step_index: 1, step_percent: 0, message: e.message }, { fromLocalUpload: true });
@@ -2038,7 +2065,7 @@ function pollJobStatus(jobId, delay = 0) {
                 ai_engine: data.ai_engine || "", ai_calls_count: data.ai_calls_count || 0,
                 tts_engine_mode: data.tts_engine_mode || "", bg_mode: data.bg_mode || "",
                 demucs_diag: data.demucs_diag || "", clone_diag: data.clone_diag || "",
-                context_summary: data.context_summary || "",
+                context_summary: data.context_summary || "", file_size_mb: data.file_size_mb || 0, file_ver: data.file_ver || 1,
                 has_bg_stem: Boolean(data.has_bg_stem), has_vocals_stem: Boolean(data.has_vocals_stem),
                 speakers_info: data.speakers_info || [], duration_str: data.duration_str || "", segments: data.segments || []
             });
@@ -2077,7 +2104,7 @@ function downloadCheckpointZip() {
     if (url && id) window.open(`${url}/api/checkpoint/${encodeURIComponent(id)}`, "_blank", "noopener,noreferrer");
 }
 
-/* RESULT VIEW, CONTEXT SUMMARY, VERIFICATION AUDIO, SPEAKER OVERRIDE & RE-DUB */
+/* RESULT VIEW, SPEAKER ROLE/AGE OVERRIDE & FAST STREAMING SAVE/DOWNLOAD */
 function playVerifyAudio(audioUrl, btnEl) {
     const ae = document.getElementById("verifyAudioEl"); if (!ae) return;
     document.querySelectorAll("#verifyChipsRow .verify-chip-btn").forEach(b => b.classList.remove("active"));
@@ -2085,40 +2112,75 @@ function playVerifyAudio(audioUrl, btnEl) {
     ae.src = audioUrl; ae.style.display = "block";
     ae.play().catch(() => {});
 }
-function updateSpeakerGenderOverride(idx, newGender) {
+function getSpeakerRoleKey(sp) {
+    const g = sp.gender === "male" ? "male" : "female";
+    const a = ["child", "elder"].includes(sp.age_group) ? sp.age_group : "adult";
+    return `${g}_${a}`;
+}
+function updateSpeakerProfileOverride(idx, profileKey) {
     const sp = currentSpeakersInfo[idx];
     if (!sp) return;
-    sp.gender = newGender;
-    const baseName = String(sp.role || `Nhân vật ${sp.char_id + 1}`).replace(/\s*\((Nam|Nữ|Male|Female)\)\s*$/i, "").trim() || `Nhân vật ${sp.char_id + 1}`;
-    sp.role = `${baseName} (${newGender === "male" ? "Nam" : "Nữ"})`;
+    const [newGender, newAge] = String(profileKey || "female_adult").split("_");
+    sp.gender = newGender === "male" ? "male" : "female";
+    sp.age_group = ["child", "elder"].includes(newAge) ? newAge : "adult";
+    const labelMap = {
+        male_adult: "Nam", female_adult: "Nữ",
+        male_child: "Bé trai", female_child: "Bé gái",
+        male_elder: "Ông lão", female_elder: "Bà lão"
+    };
+    const baseName = String(sp.role || `Nhân vật ${sp.char_id + 1}`)
+        .replace(/\s*\((Nam|Nữ|Male|Female|Bé trai|Bé gái|Ông lão|Bà lão|Trẻ em)\)\s*$/i, "")
+        .trim() || `Nhân vật ${sp.char_id + 1}`;
+    sp.role = `${baseName} (${labelMap[profileKey] || "Nữ"})`;
+    currentEditingSegments.forEach(seg => {
+        if (Number(seg.char_id || 0) === Number(sp.char_id || 0)) {
+            seg.gender = sp.gender;
+            seg.age_group = sp.age_group;
+            seg.role = sp.role;
+        }
+    });
     renderTranscriptEditor(currentEditingSegments);
     markSubtitleNeedsReRender(true);
 }
 function renderSpeakerOverrides() {
     const box = document.getElementById("speakerOverrideList"); if (!box) return;
     if (!currentSpeakersInfo.length) { box.innerHTML = ""; return; }
-    box.innerHTML = currentSpeakersInfo.map((sp, idx) => `
+    box.innerHTML = currentSpeakersInfo.map((sp, idx) => {
+        const curKey = getSpeakerRoleKey(sp);
+        return `
         <div class="speaker-edit-row">
             <div><b>NV${sp.char_id + 1}:</b> ${escapeHtml(sp.role)} <span style="color:var(--text-muted);">(${sp.f0 || 0}Hz • ${sp.count || 0} câu • ${sp.duration_s || 0}s)</span></div>
             <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:10.5px;color:var(--text-muted);">Dự phòng:</span>
-                <select onchange="updateSpeakerGenderOverride(${idx}, this.value)">
-                    <option value="male" ${sp.gender === "male" ? "selected" : ""}>Nam</option>
-                    <option value="female" ${sp.gender === "female" ? "selected" : ""}>Nữ</option>
+                <span style="font-size:10.5px;color:var(--text-muted);">Giọng:</span>
+                <select onchange="updateSpeakerProfileOverride(${idx}, this.value)">
+                    <option value="male_adult" ${curKey === "male_adult" ? "selected" : ""}>👨 Nam</option>
+                    <option value="female_adult" ${curKey === "female_adult" ? "selected" : ""}>👩 Nữ</option>
+                    <option value="male_child" ${curKey === "male_child" ? "selected" : ""}>👦 Bé trai</option>
+                    <option value="female_child" ${curKey === "female_child" ? "selected" : ""}>👧 Bé gái</option>
+                    <option value="male_elder" ${curKey === "male_elder" ? "selected" : ""}>👴 Ông lão</option>
+                    <option value="female_elder" ${curKey === "female_elder" ? "selected" : ""}>👵 Bà lão</option>
                 </select>
             </div>
-        </div>
-    `).join("");
+        </div>`;
+    }).join("");
+}
+function getVideoStreamUrl(url, jobId, ver) {
+    return `${url}/api/download/${encodeURIComponent(jobId)}/video?v=${encodeURIComponent(String(ver || 1))}`;
 }
 async function finalizeResult(url, jobId, meta) {
     focusedJobId = jobId;
-    if (cachedVideoFile && cachedVideoFile.jobId !== jobId) cachedVideoFile = null;
+    focusedJobMeta = { ...meta };
+    const ver = meta.file_ver || 1;
+    if (cachedVideoFile && (cachedVideoFile.jobId !== jobId || cachedVideoFile.fileVer !== ver)) {
+        releaseCachedVideoFile();
+    }
     resetSaveButtonsUI();
     const fileName = meta.file_name || jobId;
     cachedFileName = `${String(fileName).replace(/\.[^.]+$/, "")}_vietsub.mp4`;
     currentEditingSegments = Array.isArray(meta.segments) ? meta.segments.map(s => ({ ...s })) : [];
     currentSpeakersInfo = Array.isArray(meta.speakers_info) ? meta.speakers_info.map(sp => ({ ...sp })) : [];
-    document.getElementById("resultTitle").textContent = `🎬 ${fileName}${meta.duration_str ? ` (${meta.duration_str})` : ""}`;
+    const szTxt = Number(meta.file_size_mb || 0) > 0 ? ` • ${meta.file_size_mb} MB` : "";
+    document.getElementById("resultTitle").textContent = `🎬 ${fileName}${meta.duration_str ? ` (${meta.duration_str}${szTxt})` : szTxt}`;
     document.getElementById("resultAiEngineTag").textContent = meta.ai_engine ? `✨ ${meta.ai_engine}` : "";
 
     const bgLabels = {
@@ -2153,16 +2215,16 @@ async function finalizeResult(url, jobId, meta) {
     ae.pause(); ae.style.display = "none";
     const chipBtns = [];
     if (meta.has_bg_stem) {
-        const bgUrl = `${url}/api/download/${encodeURIComponent(jobId)}/bg?_t=${Date.now()}`;
+        const bgUrl = `${url}/api/download/${encodeURIComponent(jobId)}/bg?v=${encodeURIComponent(ver)}`;
         chipBtns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(bgUrl)}', this)">🎵 Nhạc nền đã xóa giọng</button>`);
     }
     if (meta.has_vocals_stem) {
-        const vocUrl = `${url}/api/download/${encodeURIComponent(jobId)}/vocals?_t=${Date.now()}`;
+        const vocUrl = `${url}/api/download/${encodeURIComponent(jobId)}/vocals?v=${encodeURIComponent(ver)}`;
         chipBtns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(vocUrl)}', this)">🗣️ Giọng tách riêng (vocals)</button>`);
     }
     currentSpeakersInfo.forEach(sp => {
         if (sp.clone_ready) {
-            const refUrl = `${url}/api/download/${encodeURIComponent(jobId)}/ref/${sp.char_id}?_t=${Date.now()}`;
+            const refUrl = `${url}/api/download/${encodeURIComponent(jobId)}/ref/${sp.char_id}?v=${encodeURIComponent(ver)}`;
             chipBtns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(refUrl)}', this)">🎙️ Mẫu NV${sp.char_id + 1} (${sp.duration_s}s)</button>`);
         }
     });
@@ -2175,7 +2237,13 @@ async function finalizeResult(url, jobId, meta) {
     document.getElementById("reRenderSubBtn").style.display = "none";
     document.getElementById("reDubBtn").style.display = "none";
     const vid = document.getElementById("resultVideo");
-    vid.src = `${url}/api/download/${encodeURIComponent(jobId)}/video?_t=${Date.now()}`; vid.load();
+    vid.setAttribute("preload", "metadata");
+    if (cachedVideoFile && cachedVideoFile.jobId === jobId && cachedVideoFile.fileVer === ver && cachedVideoFile.blobUrl) {
+        vid.src = cachedVideoFile.blobUrl;
+    } else {
+        vid.src = getVideoStreamUrl(url, jobId, ver);
+    }
+    vid.load();
     renderTranscriptEditor(currentEditingSegments);
     showVideoPlayerPanel(); window.scrollTo(0, 0);
 }
@@ -2188,7 +2256,7 @@ function renderTranscriptEditor(segments) {
         const badge = String(s.mimic_badge || "");
         const badgeCls = badge.includes("AI Clone") ? "cloned" : (badge.includes("Dự phòng") || badge.includes("Lỗi") ? "warn" : "");
         const selOptions = spOpts.map(sp => `<option value="${sp.char_id}" ${Number(s.char_id || 0) === Number(sp.char_id) ? "selected" : ""}>${escapeHtml(sp.role || ("NV" + (sp.char_id + 1)))}</option>`).join("");
-        return `<div class="seg-card"><div class="seg-meta"><span><b>#${i + 1}</b> • ${Number(s.start || 0).toFixed(1)}s → ${Number(s.end || 0).toFixed(1)}s</span><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"><select class="seg-role-select" onchange="currentEditingSegments[${i}].char_id=Number(this.value); markSubtitleNeedsReRender(true);">${selOptions}</select>${badge ? `<span class="seg-mimic-pill ${badgeCls}">${escapeHtml(badge)}</span>` : ""}</div></div>${s.orig && s.orig !== val ? `<div class="seg-orig">Gốc: ${escapeHtml(s.orig)}</div>` : ""}<input type="text" class="seg-edit-input" data-seg-idx="${i}" value="${escapeAttr(val)}" oninput="currentEditingSegments[${i}].trans=this.value; markSubtitleNeedsReRender(true);"></div>`;
+        return `<div class="seg-card"><div class="seg-meta"><span><b>#${i + 1}</b> • ${Number(s.dub_start ?? s.start ?? 0).toFixed(1)}s → ${Number(s.dub_end ?? s.end ?? 0).toFixed(1)}s</span><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"><select class="seg-role-select" onchange="currentEditingSegments[${i}].char_id=Number(this.value); markSubtitleNeedsReRender(true);">${selOptions}</select>${badge ? `<span class="seg-mimic-pill ${badgeCls}">${escapeHtml(badge)}</span>` : ""}</div></div>${s.orig && s.orig !== val ? `<div class="seg-orig">Gốc: ${escapeHtml(s.orig)}</div>` : ""}<input type="text" class="seg-edit-input" data-seg-idx="${i}" value="${escapeAttr(val)}" oninput="currentEditingSegments[${i}].trans=this.value; markSubtitleNeedsReRender(true);"></div>`;
     }).join("");
 }
 async function applyEditedSubtitles() {
@@ -2198,12 +2266,26 @@ async function applyEditedSubtitles() {
         btn.disabled = true; btn.textContent = "⏳ Đang gắn phụ đề...";
         const { ok, data } = await safeFetchJson(`${url}/api/re_render/${encodeURIComponent(focusedJobId)}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ segments: currentEditingSegments, sub_style: selectedSubStyle, sub_position: document.getElementById("subPosition").value, sub_scale: Number(document.getElementById("subScale").value || 100) / 100, burn_sub: document.getElementById("burnSubToggle").checked })
+            body: JSON.stringify({
+                segments: currentEditingSegments,
+                sub_style: selectedSubStyle,
+                sub_position: document.getElementById("subPosition").value,
+                sub_scale: Number(document.getElementById("subScale").value || 100) / 100,
+                burn_sub: document.getElementById("burnSubToggle").checked,
+                video_quality: document.getElementById("videoQuality")?.value || "balanced"
+            })
         });
         if (!ok || !data.ok) throw new Error(data.error || "Lỗi xuất lại.");
-        cachedVideoFile = null; resetSaveButtonsUI();
-        const vid = document.getElementById("resultVideo"); vid.src = `${url}/api/download/${encodeURIComponent(focusedJobId)}/video?_t=${Date.now()}`; vid.load();
-        btn.style.display = "none"; showNoticeToast("✅ Đã cập nhật phụ đề .ASS!");
+        releaseCachedVideoFile();
+        if (focusedJobMeta) {
+            focusedJobMeta.file_ver = data.file_ver || Date.now();
+            if (data.file_size_mb) focusedJobMeta.file_size_mb = data.file_size_mb;
+        }
+        resetSaveButtonsUI();
+        const vid = document.getElementById("resultVideo");
+        vid.src = getVideoStreamUrl(url, focusedJobId, data.file_ver || Date.now());
+        vid.load();
+        btn.style.display = "none"; showNoticeToast(`✅ Đã cập nhật phụ đề .ASS (${data.file_size_mb || "?"} MB)!`);
     } catch (e) { showNoticeToast("❌ " + e.message); }
     finally { btn.disabled = false; btn.textContent = "📝 Chỉ cập nhật phụ đề"; }
 }
@@ -2220,6 +2302,7 @@ async function applyReDubAndSubtitles() {
                 sub_position: document.getElementById("subPosition").value,
                 sub_scale: Number(document.getElementById("subScale").value || 100) / 100,
                 burn_sub: document.getElementById("burnSubToggle").checked,
+                video_quality: document.getElementById("videoQuality")?.value || "balanced",
                 dub_volume: Number(document.getElementById("dubVolume").value || 155),
                 orig_volume: Number(document.getElementById("origVolume").value || 65),
                 vocal_remove_mode: document.getElementById("vocalRemoveMode").value,
@@ -2227,7 +2310,7 @@ async function applyReDubAndSubtitles() {
             })
         });
         if (!ok || !data.ok) throw new Error(data.error || "Không khởi chạy lại được.");
-        cachedVideoFile = null; resetSaveButtonsUI();
+        releaseCachedVideoFile(); resetSaveButtonsUI();
         hideVideoPlayerPanel(); showProgressPanel(jobId); pollJobStatus(jobId, 500);
         showNoticeToast("🔄 Đang tạo lại giọng lồng tiếng & phụ đề .ASS!");
     } catch (e) { showNoticeToast("❌ " + e.message); }
@@ -2236,8 +2319,9 @@ async function saveToLibrary() {
     const url = getCleanApiUrl(); if (!url || !focusedJobId) return showNoticeToast("⚠️ Chưa có video để lưu!");
     if (isDownloadingVideo) return;
     const btn = document.getElementById("saveLibraryBtn");
-    // Nếu đã tải sẵn vào cache -> gọi share ngay trong cùng cử chỉ chạm (fix lỗi iOS Safari)
-    if (cachedVideoFile && cachedVideoFile.jobId === focusedJobId && cachedVideoFile.file) {
+    const ver = focusedJobMeta?.file_ver || 1;
+    // Nếu đã tải sẵn vào cache -> mở menu Share ngay lập tức trong cùng thao tác chạm iOS Safari
+    if (cachedVideoFile && cachedVideoFile.jobId === focusedJobId && cachedVideoFile.fileVer === ver && cachedVideoFile.file) {
         try {
             if (navigator.canShare && navigator.canShare({ files: [cachedVideoFile.file] })) {
                 await navigator.share({ files: [cachedVideoFile.file], title: cachedVideoFile.fileName });
@@ -2247,36 +2331,72 @@ async function saveToLibrary() {
             if (err && err.name === "AbortError") return;
         }
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(cachedVideoFile.blob);
+        a.href = cachedVideoFile.blobUrl || URL.createObjectURL(cachedVideoFile.blob);
         a.download = cachedVideoFile.fileName;
         a.click();
-        setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
         return;
     }
     try {
         isDownloadingVideo = true;
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang chuẩn bị..."; }
-        const res = await fetch(`${url}/api/download/${encodeURIComponent(focusedJobId)}/video?_t=${Date.now()}`, { headers: getTunnelHeaders(url) });
+        // Tạm dừng player nếu đang kẹt buffer để dồn 100% băng thông đường hầm cho việc tải lưu
+        const vid = document.getElementById("resultVideo");
+        if (vid && vid.readyState < 3 && !vid.paused) {
+            try { vid.pause(); } catch (e) {}
+        }
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kết nối..."; }
+        const res = await fetch(getVideoStreamUrl(url, focusedJobId, ver), { headers: getTunnelHeaders(url) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
+        const total = Number(res.headers.get("Content-Length") || 0);
+        let blob;
+        if (res.body && res.body.getReader) {
+            const reader = res.body.getReader();
+            const chunks = [];
+            let received = 0;
+            let lastUi = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                received += value.byteLength;
+                const now = Date.now();
+                if (btn && (now - lastUi >= 160 || (total && received >= total))) {
+                    lastUi = now;
+                    const recMb = (received / 1048576).toFixed(1);
+                    if (total > 0) {
+                        const pct = Math.min(100, Math.round((received / total) * 100));
+                        btn.textContent = `⏳ ${pct}% (${recMb}/${(total / 1048576).toFixed(1)} MB)`;
+                    } else {
+                        btn.textContent = `⏳ Đang tải (${recMb} MB)...`;
+                    }
+                }
+            }
+            blob = new Blob(chunks, { type: "video/mp4" });
+        } else {
+            blob = await res.blob();
+        }
+        releaseCachedVideoFile();
+        const blobUrl = URL.createObjectURL(blob);
         const file = new File([blob], cachedFileName, { type: "video/mp4" });
-        cachedVideoFile = { jobId: focusedJobId, fileName: cachedFileName, blob, file };
+        cachedVideoFile = { jobId: focusedJobId, fileVer: ver, fileName: cachedFileName, blob, file, blobUrl };
+        // Đưa thẳng blob đã tải vào player nếu video chưa phát để người dùng xem mượt không cần mạng nữa!
+        if (vid && (vid.paused && vid.currentTime < 0.2)) {
+            vid.src = blobUrl;
+        }
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
                 await navigator.share({ files: [file], title: cachedFileName });
                 showNoticeToast("✅ Đã mở menu lưu vào Thư viện!");
             } catch (shareErr) {
                 if (shareErr && shareErr.name === "NotAllowedError") {
-                    if (btn) btn.textContent = "📲 Bấm lưu vào Ảnh";
-                    showNoticeToast("📲 Video đã sẵn sàng! Chạm lại nút Lưu để mở hộp thoại Lưu video.", 4800);
+                    if (btn) btn.textContent = "📲 Chạm để lưu vào Ảnh";
+                    showNoticeToast("📲 Video đã tải xong 100%! Chạm lại nút Lưu để đưa vào Ảnh.", 5000);
                 }
             }
         } else {
             const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
+            a.href = blobUrl;
             a.download = cachedFileName;
             a.click();
-            setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
             showNoticeToast("✅ Đang tải video về máy!");
         }
     } catch (e) {
@@ -2285,11 +2405,21 @@ async function saveToLibrary() {
         isDownloadingVideo = false;
         if (btn) {
             btn.disabled = false;
-            if (btn.textContent === "⏳ Đang chuẩn bị...") resetSaveButtonsUI();
+            if (btn.textContent.startsWith("⏳")) resetSaveButtonsUI();
         }
     }
 }
-function downloadVideoFile() { const u = getCleanApiUrl(); if (u && focusedJobId) window.open(`${u}/api/download/${encodeURIComponent(focusedJobId)}/video?dl=1`, "_blank", "noopener,noreferrer"); }
+function downloadVideoFile() {
+    const u = getCleanApiUrl();
+    if (!u || !focusedJobId) return;
+    const ver = focusedJobMeta?.file_ver || 1;
+    const a = document.createElement("a");
+    a.href = `${u}/api/download/${encodeURIComponent(focusedJobId)}/video?dl=1&v=${encodeURIComponent(ver)}`;
+    a.download = cachedFileName;
+    a.rel = "noopener noreferrer";
+    a.target = "_blank";
+    a.click();
+}
 function downloadSrtFile() { const u = getCleanApiUrl(); if (u && focusedJobId) window.open(`${u}/api/download/${encodeURIComponent(focusedJobId)}/srt?dl=1`, "_blank", "noopener,noreferrer"); }
 function copyAllTranslatedText() {
     const t = currentEditingSegments.map(s => String(s.trans ?? s.text ?? s.orig ?? "").trim()).filter(Boolean).join("\n");
@@ -2299,7 +2429,7 @@ function copyAllTranslatedText() {
 function resetWorkspaceForNewVideo() {
     if (selectedFileUrl) { try { URL.revokeObjectURL(selectedFileUrl); } catch (e) {} selectedFileUrl = ""; }
     selectedFile = null; logoBoxes = []; toggleLogoDrawMode(false); updateLogoBoxCount(); redrawLogoBoxes();
-    focusedJobId = null; cachedVideoFile = null; currentEditingSegments = []; currentSpeakersInfo = [];
+    focusedJobId = null; focusedJobMeta = null; releaseCachedVideoFile(); currentEditingSegments = []; currentSpeakersInfo = [];
     resetSaveButtonsUI();
     document.getElementById("videoFileInput").value = "";
     document.getElementById("videoStage").style.display = "none"; hideProgressPanel(); hideVideoPlayerPanel(); switchTab("features");
@@ -2322,7 +2452,8 @@ function renderHistoryModal() {
     if (!jobHistory.length) { el.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:18px;">Chưa có video nào.</div>`; return; }
     el.innerHTML = jobHistory.map(j => {
         const done = j.status === "completed";
-        const st = done ? "✅ Hoàn tất 100%" : (j.status === "error" ? `❌ Lỗi` : (j.status === "paused" ? `⏸ Tạm dừng` : `⏳ ${j.progress || 0}%`));
+        const sz = Number(j.file_size_mb || 0) > 0 ? ` • ${j.file_size_mb} MB` : "";
+        const st = done ? `✅ Hoàn tất 100%${sz}` : (j.status === "error" ? `❌ Lỗi` : (j.status === "paused" ? `⏸ Tạm dừng` : `⏳ ${j.progress || 0}%`));
         return `<div class="history-item"><div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(j.file_name || j.job_id)}</div><div style="font-size:11px;color:var(--text-muted);">${st}${j.tts_engine_mode ? ` • ${escapeHtml(j.tts_engine_mode)}` : ""}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="openHistoryJob('${escapeAttr(j.job_id)}')">${done ? "▶️ Xem" : "⏳ Mở"}</button><button type="button" class="btn btn-danger-soft" style="padding:6px 9px;font-size:11.5px;" onclick="deleteHistoryJob('${escapeAttr(j.job_id)}')">🗑️</button></div></div>`;
     }).join("");
 }
@@ -2340,7 +2471,7 @@ async function openHistoryJob(jobId) {
 async function deleteHistoryJob(jobId) {
     if (activeUploadStates.has(jobId)) { activeUploadStates.get(jobId).cancelled = true; try { activeUploadStates.get(jobId).xhr?.abort(); } catch (e) {} }
     clearInterval(activeJobPollers.get(jobId)); activeJobPollers.delete(jobId);
-    if (focusedJobId === jobId) { focusedJobId = null; cachedVideoFile = null; hideVideoPlayerPanel(); }
+    if (focusedJobId === jobId) { focusedJobId = null; focusedJobMeta = null; releaseCachedVideoFile(); hideVideoPlayerPanel(); }
     if (viewedProgressJobId === jobId) hideProgressPanel();
     jobHistory = jobHistory.filter(x => x.job_id !== jobId); persistJobHistory(); renderHistoryModal();
     const u = getCleanApiUrl(); if (u) fetch(`${u}/api/delete/${encodeURIComponent(jobId)}`, { method: "DELETE", headers: getTunnelHeaders(u) }).catch(() => {});
@@ -2361,7 +2492,7 @@ async function syncJobsFromServer(manual = false) {
     } catch (e) {}
 }
 
-/* ĐẢM BẢO AUTOFILL SAFARI/CHROME & HIỆN MẬT KHẨU HOẠT ĐỘNG ỔN ĐỊNH */
+/* AUTOFILL SAFARI/CHROME */
 (function initLoginGateEnhancer() {
     let lastAutoSig = "";
     let autoTimer = null;
