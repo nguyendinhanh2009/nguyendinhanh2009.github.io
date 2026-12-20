@@ -925,7 +925,10 @@ setTimeout(() => {
                     <div class="drive-bar-track"><div class="drive-bar-fill" id="driveBarFill"></div></div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);gap:8px;flex-wrap:wrap;">
                         <span id="driveAppUsageText">Dữ liệu nđa tool: 0 MB</span>
-                        <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupServerStorage()">🧹 Dọn video tạm</button>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            <button type="button" class="btn btn-outline" id="refreshStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="refreshServerStorage()">🔄 Cập nhật</button>
+                            <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupServerStorage()">🧹 Dọn video tạm</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1442,6 +1445,27 @@ function updateDriveStorageUI(st) {
     bar.style.width = `${Math.min(100, Number(st.percent || 0))}%`;
     bar.classList.toggle("warn", Number(st.percent || 0) >= 85);
     document.getElementById("driveAppUsageText").textContent = `Dữ liệu nđa tool: ${st.app_mb} MB • Trống: ${st.free_gb} GB`;
+}
+async function refreshServerStorage() {
+    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ AI!");
+    const btn = document.getElementById("refreshStorageBtn");
+    try {
+        if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
+        const { ok, data } = await safeFetchJson(`${url}/api/drive/status?_t=${Date.now()}`);
+        if (ok && data.drive_storage) {
+            updateDriveStorageUI(data.drive_storage);
+            showNoticeToast(`🔄 Đã cập nhật bộ nhớ: Tool dùng ${data.drive_storage.app_mb} MB • Trống ${data.drive_storage.free_gb} GB`);
+        } else {
+            const hRes = await safeFetchJson(`${url}/health?_t=${Date.now()}`);
+            if (hRes.ok && hRes.data.drive_storage) {
+                updateDriveStorageUI(hRes.data.drive_storage);
+                showNoticeToast(`🔄 Đã cập nhật bộ nhớ: Tool dùng ${hRes.data.drive_storage.app_mb} MB • Trống ${hRes.data.drive_storage.free_gb} GB`);
+            } else {
+                throw new Error(data.error || "Không lấy được thông tin bộ nhớ");
+            }
+        }
+    } catch (e) { showNoticeToast("❌ " + e.message); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = "🔄 Cập nhật"; } }
 }
 async function cleanupServerStorage() {
     const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ!");
