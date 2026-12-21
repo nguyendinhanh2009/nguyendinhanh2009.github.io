@@ -183,6 +183,8 @@
         body.dark-theme .btn-outline { background: rgba(30, 41, 59, 0.65); border-color: #232f48; color: #f1f5f9; }
         .btn-danger-soft { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); }
         body.dark-theme .btn-danger-soft { background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.32); }
+        .btn-warn-confirm { background: rgba(245, 158, 11, 0.22) !important; color: #b45309 !important; border: 1px solid rgba(245, 158, 11, 0.55) !important; }
+        body.dark-theme .btn-warn-confirm { color: #fde68a !important; }
 
         .input-group { display: flex; gap: 8px; }
         input[type="text"], input[type="password"], select, textarea {
@@ -339,7 +341,20 @@
         .modal-title { font-size: 16px; font-weight: 900; }
         .modal-close { background: var(--bg-soft); border: 1px solid var(--border-color); color: var(--text-main); width: 30px; height: 30px; border-radius: 9px; font-size: 16px; cursor: pointer; font-weight: 800; }
 
-        .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 13px; margin-bottom: 8px; }
+        .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 13px; margin-bottom: 8px; flex-wrap: wrap; }
+        .history-meta { flex: 1; min-width: 170px; overflow-wrap: anywhere; }
+        .history-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .history-status-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-top: 3px; }
+        .history-status-pill.done { background: rgba(16,185,129,0.16); color: #047857; }
+        body.dark-theme .history-status-pill.done { color: #6ee7b7; }
+        .history-status-pill.processing { background: rgba(59,130,246,0.16); color: #1d4ed8; }
+        body.dark-theme .history-status-pill.processing { color: #93c5fd; }
+        .history-status-pill.paused { background: rgba(245,158,11,0.18); color: #b45309; }
+        body.dark-theme .history-status-pill.paused { color: #fde68a; }
+        .history-status-pill.error { background: rgba(239,68,68,0.16); color: #dc2626; }
+        body.dark-theme .history-status-pill.error { color: #fca5a5; }
+
+        .custom-voice-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 11px; padding: 8px 10px; margin-top: 6px; font-size: 12px; }
         .toast-banner { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.90); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 700; z-index: 2500; display: none; max-width: 92vw; text-align: center; border: 1px solid #232f48; }
 
         .login-gate-screen {
@@ -368,7 +383,7 @@
     <div class="login-gate-card">
         <div class="login-gate-logo" id="gateAppIcon">🎬</div>
         <div style="text-align:center;margin-bottom:18px;">
-            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v4.2</span>span></div>
+            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v4.2</span></div>
             <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">Gemini Vision • Khớp Khẩu Hình 1:1 • Fast Stream</div>
         </div>
         <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:16px;text-align:center;">
@@ -406,143 +421,6 @@
     </div>
 </div>
 
-<script>
-(function lockViewportZoom() {
-    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
-    document.addEventListener("touchstart", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
-    window.addEventListener("scroll", () => {
-        if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
-    }, { passive: true });
-})();
-
-const ACCOUNTS_LIST = [
-    { user: "nguyendinhanh2009", pass: "28082009" },
-    { user: "1", pass: "1" },
-];
-const AUTH_USER_KEY = "nda_auth_verified_v4";
-const TOKEN_KEY = "nda_colab_api_url_v3";
-const _memFallbackStore = {};
-
-function safeStorageSet(key, val, persistDays = 365) {
-    const strVal = String(val ?? "");
-    _memFallbackStore[key] = strVal;
-    try { window.localStorage.setItem(key, strVal); } catch (e) {}
-    try { window.sessionStorage.setItem(key, strVal); } catch (e) {}
-    if (persistDays > 0 && strVal.length <= 2048) {
-        try { document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(strVal)}; max-age=${persistDays * 86400}; path=/; SameSite=Lax`; } catch (e) {}
-    }
-}
-function safeStorageGet(key) {
-    try { const v = window.localStorage.getItem(key); if (v) return v; } catch (e) {}
-    try {
-        const prefix = encodeURIComponent(key) + "=";
-        for (const raw of (document.cookie || "").split(";")) {
-            const c = raw.trim();
-            if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
-        }
-    } catch (e) {}
-    try { const sv = window.sessionStorage.getItem(key); if (sv) return sv; } catch (e) {}
-    return _memFallbackStore[key] || "";
-}
-function safeStorageRemove(key) {
-    delete _memFallbackStore[key];
-    try { window.localStorage.removeItem(key); } catch (e) {}
-    try { window.sessionStorage.removeItem(key); } catch (e) {}
-    try { document.cookie = `${encodeURIComponent(key)}=; max-age=0; path=/; SameSite=Lax`; } catch (e) {}
-}
-function getCurrentAuthUser() {
-    const saved = safeStorageGet(AUTH_USER_KEY);
-    if (!saved) return "";
-    const found = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === saved.toLowerCase());
-    return found ? found.user : "";
-}
-function isUserAuthenticated() { return Boolean(getCurrentAuthUser()); }
-function fallbackCopyText(text, okMsg) {
-    const ta = document.createElement("textarea");
-    ta.value = String(text || "");
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.focus(); ta.select();
-    try { document.execCommand("copy"); if (typeof showNoticeToast === "function" && okMsg) showNoticeToast(okMsg); } catch (e) {}
-    document.body.removeChild(ta);
-}
-function copyAuthorTelegramId() {
-    const teleId = "@nguyendinhanh2k9";
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(teleId).then(() => showNoticeToast("📋 Đã sao chép ID Telegram: @nguyendinhanh2k9")).catch(() => fallbackCopyText(teleId, "📋 Đã sao chép ID Telegram"));
-    } else fallbackCopyText(teleId, "📋 Đã sao chép ID Telegram");
-}
-function openAuthorTelegram(e) {
-    if (e) e.preventDefault();
-    const w = window.open("https://t.me/nguyendinhanh2k9", "_blank", "noopener,noreferrer");
-    if (!w) window.location.href = "https://t.me/nguyendinhanh2k9";
-}
-function closeWelcomeModalNow() { const el = document.getElementById("welcomeModal"); if (el) el.style.display = "none"; }
-function toggleGatePasswordVisibility() {
-    const inp = document.getElementById("gatePasswordInput");
-    const btn = document.getElementById("gatePassToggleBtn");
-    if (!inp) return;
-    const isPass = inp.type === "password";
-    inp.type = isPass ? "text" : "password";
-    if (btn) btn.textContent = isPass ? "🙈" : "👁️";
-}
-function updateAuthUI() {
-    const authed = isUserAuthenticated();
-    const curUser = getCurrentAuthUser();
-    const gatePage = document.getElementById("loginGatePage");
-    const mainShell = document.getElementById("appMainShell");
-    if (authed) {
-        if (gatePage) gatePage.style.display = "none";
-        if (mainShell) mainShell.style.display = "block";
-        const menuUser = document.getElementById("menuUserDisplay");
-        if (menuUser) menuUser.textContent = curUser;
-        const welcomeUser = document.getElementById("welcomeUserDisplay");
-        if (welcomeUser) welcomeUser.textContent = curUser;
-        if (typeof positionLiquidNavPill === "function" && typeof currentActiveTab !== "undefined") {
-            requestAnimationFrame(() => positionLiquidNavPill(currentActiveTab, true));
-        }
-    } else {
-        if (gatePage) gatePage.style.display = "flex";
-        if (mainShell) mainShell.style.display = "none";
-    }
-}
-function loginFromGatePage() {
-    const userVal = (document.getElementById("gateUsernameInput")?.value || "").trim();
-    const passVal = (document.getElementById("gatePasswordInput")?.value || "").trim();
-    const errEl = document.getElementById("gateErrorMsg");
-    const matched = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === userVal.toLowerCase() && acc.pass === passVal);
-    if (!matched) {
-        if (errEl) { errEl.textContent = "❌ Sai tài khoản hoặc mật khẩu!"; errEl.style.display = "block"; }
-        return;
-    }
-    if (errEl) errEl.style.display = "none";
-    safeStorageSet(AUTH_USER_KEY, matched.user, document.getElementById("rememberLoginCheck")?.checked ? 365 : 0);
-    updateAuthUI();
-    const wm = document.getElementById("welcomeModal");
-    if (wm) wm.style.display = "flex";
-    const savedUrl = safeStorageGet(TOKEN_KEY);
-    if (savedUrl && typeof checkServer === "function") {
-        document.getElementById("apiUrl").value = savedUrl;
-        checkServer(false);
-        if (typeof resumeStoredActiveJobs === "function") resumeStoredActiveJobs();
-    }
-}
-function checkAutoLoginOnInput() {
-    if (isUserAuthenticated()) return;
-    const userVal = (document.getElementById("gateUsernameInput")?.value || "").trim();
-    const passVal = (document.getElementById("gatePasswordInput")?.value || "").trim();
-    if (!userVal || !passVal) return;
-    const matched = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === userVal.toLowerCase() && acc.pass === passVal);
-    if (matched) loginFromGatePage();
-}
-function logoutLocalUser() {
-    if (typeof window.__ndaCleanupActiveTasks === "function") window.__ndaCleanupActiveTasks();
-    safeStorageRemove(AUTH_USER_KEY);
-    closeWelcomeModalNow();
-    updateAuthUI();
-}
-updateAuthUI();
-</script>
-
 <!-- GIAO DIỆN CHÍNH -->
 <div id="appMainShell" style="display:none;">
     <main class="container">
@@ -553,7 +431,7 @@ updateAuthUI();
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div class="header-icon" id="headerAppIcon">🎬</div>
                         <div>
-                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v4 VISION</span></div>
+                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v4.2 VISION</span></div>
                             <div style="font-size:11.5px;color:#cbd5e1;">Nhìn Hình Chốt Vai • Khớp Miệng 1:1 • Fast Stream</div>
                         </div>
                     </div>
@@ -566,7 +444,7 @@ updateAuthUI();
                     Gemini Vision Nhìn Trực Tiếp Từng Khung & Streaming Siêu Tốc
                 </div>
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;margin-bottom:16px;">
-                    Bản <b>v4</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206 (1–2 MB)</b> giúp xem/lưu/tải nhanh gấp nhiều lần trên iPhone.
+                    Bản <b>v4.2</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary" onclick="switchTab('features')">🎬 Bắt Đầu Làm Video</button>
@@ -601,7 +479,7 @@ updateAuthUI();
                     <input type="file" id="videoFileInput" accept="video/*" onchange="handleVideoSelected(event)">
                     <div style="font-size:32px;margin-bottom:6px;">📲</div>
                     <div style="font-weight:800;font-size:14px;">Chạm để chọn video từ điện thoại hoặc máy tính</div>
-                    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Hỗ trợ xuất nén thông minh siêu nhanh cho iPhone</div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Hỗ trợ cắt gói an toàn chống lỗi mạng trên iPhone</div>
                 </div>
                 <div class="video-stage" id="videoStage">
                     <div class="canvas-box" id="previewCanvasBox">
@@ -694,7 +572,7 @@ updateAuthUI();
                     </div>
 
                     <div id="mimicOrigInfoBanner" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);font-size:11.5px;font-weight:600;line-height:1.5;">
-                        🧬 <b>AI Clone + Khớp khẩu hình 1:1:</b> Tách sạch <code>vocals.wav</code> → khóa biên năng lượng từng câu + cứu câu cuối → <b>Gemini Vision Storyboard</b> chốt vai & dịch ngắn đúng hạn mức <code>max_words</code> → cắt lặng sát miệng & <code>atempo</code> khớp khít.
+                        🧬 <b>AI Clone + Khớp khẩu hình 1:1:</b> Tách sạch <code>vocals.wav</code> → khóa biên năng lượng từng câu + cứu câu cuối → <b>Gemini Vision Storyboard</b> chốt vai & dịch ngắn đúng hạn mức <code>max_words</code> → nén lặng nội câu & <code>atempo</code> 1-pass.
                     </div>
 
                     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -740,7 +618,7 @@ updateAuthUI();
                     <div class="switch-row">
                         <div>
                             <div>🔇 Bật xóa giọng nói gốc (Không dùng lọc FFmpeg lọt tiếng)</div>
-                            <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Nếu HTDemucs lỗi trên Colab, máy chủ tự tắt hẳn âm gốc thay vì để lọt tiếng gốc.</div>
+                            <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;">Nếu HTDemucs lỗi trên Colab, máy chủ sẽ báo lỗi rõ thay vì để lọt tiếng gốc.</div>
                         </div>
                         <input type="checkbox" id="removeOrigVoice" checked>
                     </div>
@@ -760,7 +638,7 @@ updateAuthUI();
 
                 <div class="sub-panel">
                     <div class="sub-panel-title">
-                        <span>🧹 Xóa Chữ Cứng Stroke-Mask & Phụ Đề .ASS</span>
+                        <span>🧹 Xóa Chữ Cứng SimpleLama AI & Phụ Đề .ASS</span>
                         <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
                             <input type="checkbox" id="burnSubToggle" checked onchange="markSubtitleNeedsReRender()" style="width:17px;height:17px;accent-color:var(--primary);"> Gắn phụ đề cứng
                         </label>
@@ -768,7 +646,7 @@ updateAuthUI();
                     <div class="field" style="margin-bottom:8px;">
                         <label>Chế độ xóa phụ đề cứng gốc</label>
                         <select id="eraseMode">
-                            <option value="xoa_ai_lama" selected>✨ Quét OCR 4 khung & Tẩy nét chữ gốc Stroke-Mask [t0, t1]</option>
+                            <option value="xoa_ai_lama" selected>✨ Quét OCR đa khung & Tẩy chữ bằng SimpleLama AI [t0, t1]</option>
                             <option value="tat">🚫 Tắt tự động (Chỉ xóa Logo khoanh tay)</option>
                         </select>
                     </div>
@@ -803,7 +681,7 @@ updateAuthUI();
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v4 (10 Nấc)</div>
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v4.2 (10 Nấc)</div>
                     <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Theo dõi ở tab <b>Xem video</b></span>
                 </div>
                 <button type="button" class="btn btn-success" id="startBtn" onclick="startProcessing()">🚀 Bắt Đầu Gemini Vision & AI Clone (10 Nấc)</button>
@@ -956,7 +834,7 @@ updateAuthUI();
                         <span id="driveAppUsageText">Dữ liệu nđa tool: 0 MB</span>
                         <div style="display:flex;gap:6px;align-items:center;">
                             <button type="button" class="btn btn-outline" id="refreshStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="refreshServerStorage()">🔄 Cập nhật</button>
-                            <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupServerStorage()">🧹 Dọn video tạm</button>
+                            <button type="button" class="btn btn-danger-soft" id="cleanupStorageBtn" style="padding:5px 10px;font-size:11px;" onclick="cleanupServerStorage(this)">🧹 Dọn video tạm</button>
                         </div>
                     </div>
                 </div>
@@ -1024,16 +902,16 @@ updateAuthUI();
 <!-- MODAL CHÀO MỪNG -->
 <div class="modal-backdrop" id="welcomeModal" onclick="if (event.target === this) closeWelcomeModalNow();">
     <div class="modal-card" style="max-width:450px;" onclick="event.stopPropagation();">
-        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v4</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
+        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v4.2</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
         <div class="welcome-hero-banner">
             <div style="font-size:32px;margin-bottom:6px;">👁️⚡</div>
             <div style="font-size:18px;font-weight:900;">Chào mừng <span id="welcomeUserDisplay" style="color:#fde047;">nguyendinhanh2009</span>!</div>
-            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v4: Gemini Vision + Khớp miệng 1:1 + Streaming siêu tốc.</div>
+            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v4.2: Gemini Vision + Khớp miệng 1:1 + CUDA 13 ổn định.</div>
         </div>
         <div class="welcome-feature-list">
-            <div class="welcome-feature-item"><span style="font-size:20px;">👁️</span><div><b>Gemini Vision Storyboard</b><div style="font-size:11.5px;color:var(--text-muted);">AI nhìn trực tiếp từng khung hình để chốt đúng nhân vật, giới tính/tuổi (chống lỗi bé trai bị gán Nữ) & sửa phụ đề gốc.</div></div></div>
-            <div class="welcome-feature-item"><span style="font-size:20px;">🎯</span><div><b>Khớp khẩu hình & phụ đề 1:1</b><div style="font-size:11.5px;color:var(--text-muted);">Khóa biên [start, end] theo vocals thật, giới hạn số từ theo dur & cắt lặng sát miệng.</div></div></div>
-            <div class="welcome-feature-item"><span style="font-size:20px;">⚡</span><div><b>Xem / Lưu / Tải nhanh trên iPhone</b><div style="font-size:11.5px;color:var(--text-muted);">Nén HD thông minh nhẹ gấp 3x + HTTP 206 cắt gói 1–2MB + hiển thị % tải khi lưu vào Thư viện.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">👁️</span><div><b>Gemini Vision Storyboard</b><div style="font-size:11.5px;color:var(--text-muted);">AI nhìn trực tiếp từng khung hình để chốt đúng nhân vật, giới tính/tuổi & sửa phụ đề gốc.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">🎯</span><div><b>Khớp khẩu hình & phụ đề 1:1</b><div style="font-size:11.5px;color:var(--text-muted);">Khóa biên [start, end] theo vocals thật, giới hạn số từ & nén lặng nội câu + atempo 1-pass.</div></div></div>
+            <div class="welcome-feature-item"><span style="font-size:20px;">⚡</span><div><b>Xem / Lưu / Tải nhanh trên iPhone</b><div style="font-size:11.5px;color:var(--text-muted);">Upload theo gói an toàn + HTTP 206 + hiển thị % tải khi lưu vào Thư viện.</div></div></div>
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;padding:13px;" onclick="closeWelcomeModalNow()">🚀 Vào Studio Ngay</button>
     </div>
@@ -1055,7 +933,25 @@ updateAuthUI();
 
 <div class="toast-banner" id="toastBanner"></div>
 
+<!-- TOÀN BỘ SCRIPT ĐƯỢC ĐẶT SAU #appMainShell ĐỂ TRÁNH TRẮNG TRANG SAFARI -->
 <script>
+(function lockViewportZoom() {
+    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+    document.addEventListener("touchstart", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    window.addEventListener("scroll", () => {
+        if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
+    }, { passive: true });
+})();
+
+/* ============================================================================
+ * 1. HẰNG SỐ, TÀI KHOẢN & LƯU TRỮ AN TOÀN
+ * ============================================================================ */
+const ACCOUNTS_LIST = [
+    { user: "nguyendinhanh2009", pass: "28082009" },
+    { user: "1", pass: "1" },
+];
+const AUTH_USER_KEY = "nda_auth_verified_v4";
+const TOKEN_KEY = "nda_colab_api_url_v3";
 const AI_KEYS_STORAGE = "nda_ai_keys_v3";
 const HISTORY_KEY = "nda_job_history_v3";
 const CUSTOM_VOICES_KEY = "nda_custom_voices_v4";
@@ -1063,17 +959,19 @@ const DARK_MODE_KEY = "nda_dark_mode_v3";
 const APP_ICON_KEY = "nda_app_icon_v3";
 const ACTIVE_JOB_KEY = "nda_active_job_id_v1";
 const ACTIVE_JOBS_KEY = "nda_active_jobs_list_v1";
+const UPLOAD_CHUNK_BYTES = 1536 * 1024; // 1.5 MB mỗi gói (ổn định qua Cloudflare Tunnel)
+const _memFallbackStore = {};
 
 const TEN_STEPS_META = [
     { idx: 1, title: "Nấc 1/10 • Tải video lên & Khởi tạo tác vụ (ffprobe HD)" },
     { idx: 2, title: "Nấc 2/10 • Tách giọng HTDemucs + Triệt rò Wiener STFT" },
     { idx: 3, title: "Nấc 3/10 • Whisper + Gap Rescue cuối video & Khóa biên vocals" },
-    { idx: 4, title: "Nấc 4/10 • Quét chữ gốc 4 khung hình (RapidOCR)" },
+    { idx: 4, title: "Nấc 4/10 • Quét chữ gốc đa khung hình (RapidOCR)" },
     { idx: 5, title: "Nấc 5/10 • Phân cụm âm học & Dựng ảnh Storyboard Vision" },
     { idx: 6, title: "Nấc 6/10 • 1 lần gọi AI: Vision + Director Prompt + Dịch ngắn" },
     { idx: 7, title: "Nấc 7/10 • Khóa Nam/Nữ/Bé trai, đo F0 thật & cắt mẫu 3–7.4s" },
-    { idx: 8, title: "Nấc 8/10 • Tẩy nét chữ gốc Stroke-Mask [t0, t1] & Logo" },
-    { idx: 9, title: "Nấc 9/10 • AI Clone VieNeu-TTS & Cắt lặng khớp miệng 1:1" },
+    { idx: 8, title: "Nấc 8/10 • Tẩy nét chữ SimpleLama AI + EMA Stroke-Mask & Logo" },
+    { idx: 9, title: "Nấc 9/10 • AI Clone VieNeu-TTS & Nén lặng + atempo 1-pass" },
     { idx: 10, title: "Nấc 10/10 • Phụ đề .ASS bám tiếng & Nén MP4 Fast-Start" }
 ];
 
@@ -1081,13 +979,13 @@ const STEP_SUBSTEPS_LABELS = {
     1: [["1a", "Đọc & kiểm tra video gốc"], ["1b", "Gửi gói dữ liệu lên Colab"], ["1c", "Ghép tệp & ffprobe HD"]],
     2: [["2a", "Trích xuất audio 44.1kHz Stereo"], ["2b", "Tách giọng & nền AI (HTDemucs)"], ["2c", "Khử giọng rò Wiener STFT"], ["2d", "Hạ mẫu vocals 16kHz Mono"]],
     3: [["3a", "Nghe Whisper + word_timestamps"], ["3b", "Tách lượt thoại nhanh theo nhịp miệng"], ["3c", "Khử lặp & cứu câu ngắn/cuối video"], ["3d", "Khóa biên [start, end] theo vocals"]],
-    4: [["4a", "Kiểm tra RapidOCR"], ["4b", "Quét đa khung (15% / 40% / 65% / 88%)"], ["4c", "Khóa vùng chữ gốc [t0, t1]"]],
+    4: [["4a", "Kiểm tra RapidOCR & hướng xoay"], ["4b", "Quét đa khung (downscale tăng tốc)"], ["4c", "Khóa vùng chữ gốc [t0, t1]"]],
     5: [["5a", "Đo YIN F0 từng câu"], ["5b", "Trích MFCC & phân cụm nhân vật"], ["5c", "Dựng bảng ảnh Storyboard Vision"]],
-    6: [["6a", "Đóng gói ảnh lưới + hạn mức từ"], ["6b", "1 lần gọi AI (Vision + Director Prompt)"], ["6c", "Phân tích JSON bối cảnh, vai & chữ sửa"], ["6d", "Kiểm tra câu sót / dự phòng"]],
+    6: [["6a", "Đóng gói ảnh lưới + hạn mức từ"], ["6b", "1 lần gọi AI (Vision + Director Prompt)"], ["6c", "Phân tích JSON bối cảnh, vai & chữ sửa"], ["6d", "Kiểm tra câu sót / đồng bộ vai đuôi"]],
     7: [["7a", "Áp vai AI & khóa chuẩn Nam/Nữ/Bé trai"], ["7b", "Đo lại YIN F0 thật (chống 0Hz)"], ["7c", "Cắt mẫu sạch liền mạch 3–7.4s"]],
-    8: [["8a", "Chuẩn bị mặt nạ nét chữ gốc & logo"], ["8b", "Tẩy chữ gốc [t0, t1] & Logo ROI"], ["8c", "Xuất clean_video.mp4"]],
-    9: [["9a", "Tổng hợp giọng AI Clone / Neural"], ["9b", "Cắt lặng sát miệng & atempo khớp 1:1"], ["9c", "Trộn nhạc nền Ducking & Limiter"]],
-    10: [["10a", "Xuất phụ đề .SRT"], ["10b", "Xuất phụ đề .ASS bám đúng tiếng"], ["10c", "Nén MP4 Fast-Start siêu tốc"]]
+    8: [["8a", "Chuẩn bị Stroke-Mask EMA & nạp SimpleLama"], ["8b", "Tẩy chữ SimpleLama AI (Pipe 1-pass CFR)"], ["8c", "Xuất nguyên tử clean_video.mp4 + .done"]],
+    9: [["9a", "Lazy-load VieNeu & tổng hợp giọng"], ["9b", "Nén lặng nội câu & atempo 1-pass"], ["9c", "Trộn nhạc nền Ducking & Limiter"]],
+    10: [["10a", "Xuất phụ đề .SRT (STT liên tục)"], ["10b", "Xuất phụ đề .ASS bám đúng tiếng"], ["10c", "Nén MP4 Fast-Start siêu tốc"]]
 };
 
 let selectedFile = null;
@@ -1098,6 +996,7 @@ let isDrawingBox = false;
 let drawStartX = 0, drawStartY = 0, drawCurX = 0, drawCurY = 0;
 
 let selectedSubStyle = "mac_dinh";
+let customVoicesList = [];
 let selectedCustomVoice = null;
 let jobHistory = [];
 let focusedJobId = null;
@@ -1113,7 +1012,7 @@ let aiModelPollerTimer = null;
 let currentEditingSegments = [];
 let currentSpeakersInfo = [];
 let cachedFileName = "nda_tool_vietsub.mp4";
-let cachedVideoFile = null; // { jobId, fileVer, fileName, blob, file, blobUrl }
+let cachedVideoFile = null;
 let isDownloadingVideo = false;
 let deleteConfirmTimers = {};
 
@@ -1126,7 +1025,131 @@ let toastHideTimer = null;
 let geminiKeySlots = [""];
 let groqKeySlots = [""];
 
-/* INDEXEDDB CHO CLIP GIỌNG MẪU */
+function safeStorageSet(key, val, persistDays = 365) {
+    const strVal = String(val ?? "");
+    _memFallbackStore[key] = strVal;
+    try { window.localStorage.setItem(key, strVal); } catch (e) {}
+    try { window.sessionStorage.setItem(key, strVal); } catch (e) {}
+    if (persistDays > 0 && strVal.length <= 2048) {
+        try { document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(strVal)}; max-age=${persistDays * 86400}; path=/; SameSite=Lax`; } catch (e) {}
+    }
+}
+function safeStorageGet(key) {
+    try { const v = window.localStorage.getItem(key); if (v) return v; } catch (e) {}
+    try {
+        const prefix = encodeURIComponent(key) + "=";
+        for (const raw of (document.cookie || "").split(";")) {
+            const c = raw.trim();
+            if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
+        }
+    } catch (e) {}
+    try { const sv = window.sessionStorage.getItem(key); if (sv) return sv; } catch (e) {}
+    return _memFallbackStore[key] || "";
+}
+function safeStorageRemove(key) {
+    delete _memFallbackStore[key];
+    try { window.localStorage.removeItem(key); } catch (e) {}
+    try { window.sessionStorage.removeItem(key); } catch (e) {}
+    try { document.cookie = `${encodeURIComponent(key)}=; max-age=0; path=/; SameSite=Lax`; } catch (e) {}
+}
+
+function getCurrentAuthUser() {
+    const saved = safeStorageGet(AUTH_USER_KEY);
+    if (!saved) return "";
+    const found = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === saved.toLowerCase());
+    return found ? found.user : "";
+}
+function isUserAuthenticated() { return Boolean(getCurrentAuthUser()); }
+
+function fallbackCopyText(text, okMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = String(text || "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand("copy"); if (okMsg) showNoticeToast(okMsg); } catch (e) {}
+    document.body.removeChild(ta);
+}
+function copyAuthorTelegramId() {
+    const teleId = "@nguyendinhanh2k9";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teleId).then(() => showNoticeToast("📋 Đã sao chép ID Telegram: @nguyendinhanh2k9")).catch(() => fallbackCopyText(teleId, "📋 Đã sao chép ID Telegram"));
+    } else fallbackCopyText(teleId, "📋 Đã sao chép ID Telegram");
+}
+function openAuthorTelegram(e) {
+    if (e) e.preventDefault();
+    const w = window.open("https://t.me/nguyendinhanh2k9", "_blank", "noopener,noreferrer");
+    if (!w) window.location.href = "https://t.me/nguyendinhanh2k9";
+}
+function closeWelcomeModalNow() { const el = document.getElementById("welcomeModal"); if (el) el.style.display = "none"; }
+function toggleGatePasswordVisibility() {
+    const inp = document.getElementById("gatePasswordInput");
+    const btn = document.getElementById("gatePassToggleBtn");
+    if (!inp) return;
+    const isPass = inp.type === "password";
+    inp.type = isPass ? "text" : "password";
+    if (btn) btn.textContent = isPass ? "🙈" : "👁️";
+}
+
+function updateAuthUI() {
+    const gatePage = document.getElementById("loginGatePage");
+    const mainShell = document.getElementById("appMainShell");
+    const authed = isUserAuthenticated();
+    const curUser = getCurrentAuthUser();
+    // Bảo đảm ít nhất 1 trong 2 khung luôn hiển thị, tuyệt đối không bao giờ trắng trang
+    if (authed && mainShell) {
+        if (gatePage) gatePage.style.display = "none";
+        mainShell.style.display = "block";
+        const menuUser = document.getElementById("menuUserDisplay");
+        if (menuUser) menuUser.textContent = curUser;
+        const welcomeUser = document.getElementById("welcomeUserDisplay");
+        if (welcomeUser) welcomeUser.textContent = curUser;
+        requestAnimationFrame(() => positionLiquidNavPill(currentActiveTab, true));
+    } else {
+        if (gatePage) gatePage.style.display = "flex";
+        if (mainShell) mainShell.style.display = "none";
+    }
+}
+
+function loginFromGatePage() {
+    const userVal = (document.getElementById("gateUsernameInput")?.value || "").trim();
+    const passVal = (document.getElementById("gatePasswordInput")?.value || "").trim();
+    const errEl = document.getElementById("gateErrorMsg");
+    const matched = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === userVal.toLowerCase() && acc.pass === passVal);
+    if (!matched) {
+        if (errEl) { errEl.textContent = "❌ Sai tài khoản hoặc mật khẩu!"; errEl.style.display = "block"; }
+        return;
+    }
+    if (errEl) errEl.style.display = "none";
+    safeStorageSet(AUTH_USER_KEY, matched.user, document.getElementById("rememberLoginCheck")?.checked ? 365 : 0);
+    updateAuthUI();
+    const wm = document.getElementById("welcomeModal");
+    if (wm) wm.style.display = "flex";
+    const savedUrl = safeStorageGet(TOKEN_KEY);
+    if (savedUrl) {
+        const apiInp = document.getElementById("apiUrl");
+        if (apiInp) apiInp.value = savedUrl;
+        checkServer(false);
+        resumeStoredActiveJobs();
+    }
+}
+function checkAutoLoginOnInput() {
+    if (isUserAuthenticated()) return;
+    const userVal = (document.getElementById("gateUsernameInput")?.value || "").trim();
+    const passVal = (document.getElementById("gatePasswordInput")?.value || "").trim();
+    if (!userVal || !passVal) return;
+    const matched = ACCOUNTS_LIST.find(acc => acc.user.toLowerCase() === userVal.toLowerCase() && acc.pass === passVal);
+    if (matched) loginFromGatePage();
+}
+function logoutLocalUser() {
+    cleanupActiveTasksOnLogout();
+    safeStorageRemove(AUTH_USER_KEY);
+    closeWelcomeModalNow();
+    updateAuthUI();
+}
+
+/* ============================================================================
+ * 2. TIỆN ÍCH CHUNG, INDEXEDDB & AN TOÀN XSS
+ * ============================================================================ */
 function openVoiceIdb() {
     return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error("No IndexedDB"));
@@ -1270,61 +1293,84 @@ function cleanupActiveTasksOnLogout() {
 }
 window.__ndaCleanupActiveTasks = cleanupActiveTasksOnLogout;
 
-/* CHUYỂN ĐỔI CẤU TRÚC TRẠNG THÁI TỪ COLAB v4.2 SANG GIAO DIỆN WEB */
+/* BỘ CHUYỂN ĐỔI CẤU TRÚC STATUS KHỚP 100% VỚI nda_tool_colab_v4_2.py */
+function _normalizeSubstepArray(list) {
+    return list.map(sub => {
+        const rawSt = String(sub.status || "pending").toLowerCase();
+        const normSt = rawSt === "running" ? "active" : rawSt;
+        const pct = Number(sub.pct !== undefined ? sub.pct : (sub.percent !== undefined ? sub.percent : 0));
+        return {
+            id: sub.id || "",
+            label: sub.label || "",
+            pct: Math.max(0, Math.min(100, pct)),
+            status: normSt,
+            detail: sub.detail || "",
+            elapsed_s: Number(sub.elapsed_s || 0),
+        };
+    });
+}
 function adaptColabStatus(raw) {
     if (!raw || typeof raw !== "object") return raw;
     const out = { ...raw };
-    // Map step / percent / step_timings của Colab v4.2 sang step_index / progress / step_elapsed của Web
     if (out.progress === undefined && out.percent !== undefined) out.progress = Number(out.percent || 0);
     if (out.step_index === undefined && out.step !== undefined) out.step_index = Number(out.step || 1);
-    if (!out.step_elapsed && out.step_timings && typeof out.step_timings === "object") {
-        out.step_elapsed = { ...out.step_timings };
-    }
-    const stepSub = out.step_sub_details && typeof out.step_sub_details === "object"
-        ? { ...out.step_sub_details }
-        : {};
-    const stepPercs = out.step_percents && typeof out.step_percents === "object"
-        ? { ...out.step_percents }
-        : {};
-    const stepDetails = out.step_details && typeof out.step_details === "object"
-        ? { ...out.step_details }
-        : {};
+    out.step_index = Math.max(1, Math.min(10, Number(out.step_index || 1)));
 
-    if (out.substeps && typeof out.substeps === "object") {
+    const stepElapsed = {};
+    if (out.step_timings && typeof out.step_timings === "object") Object.assign(stepElapsed, out.step_timings);
+    if (out.step_durations && typeof out.step_durations === "object") Object.assign(stepElapsed, out.step_durations);
+    if (out.step_elapsed && typeof out.step_elapsed === "object") Object.assign(stepElapsed, out.step_elapsed);
+    if (Number(out.step_elapsed_s || 0) > 0 && stepElapsed[String(out.step_index)] === undefined) {
+        stepElapsed[String(out.step_index)] = Number(out.step_elapsed_s);
+    }
+    out.step_elapsed = stepElapsed;
+
+    const stepSub = out.step_sub_details && typeof out.step_sub_details === "object" ? { ...out.step_sub_details } : {};
+    const stepPercs = out.step_percents && typeof out.step_percents === "object" ? { ...out.step_percents } : {};
+    const stepDetails = out.step_details && typeof out.step_details === "object" ? { ...out.step_details } : {};
+
+    // Colab v4.2 trả substeps dạng MẢNG cho bước hiện tại; hỗ trợ thêm dạng Object để tương thích ngược
+    if (Array.isArray(out.substeps)) {
+        const curKey = String(out.step_index);
+        const mapped = _normalizeSubstepArray(out.substeps);
+        stepSub[curKey] = mapped;
+        if (out.step_progress !== undefined) stepPercs[curKey] = Number(out.step_progress || 0);
+        else if (mapped.length) {
+            stepPercs[curKey] = Math.round(mapped.reduce((a, s) => a + ((s.status === "skipped" || s.status === "done") ? 100 : s.pct), 0) / mapped.length);
+        }
+        if (out.step_detail) stepDetails[curKey] = String(out.step_detail);
+    } else if (out.substeps && typeof out.substeps === "object") {
         for (const [k, list] of Object.entries(out.substeps)) {
             if (!Array.isArray(list)) continue;
-            const mapped = list.map(sub => {
-                const rawSt = String(sub.status || "pending").toLowerCase();
-                const normSt = rawSt === "running" ? "active" : rawSt;
-                const pct = Number(sub.pct !== undefined ? sub.pct : (sub.percent !== undefined ? sub.percent : 0));
-                return {
-                    id: sub.id || "",
-                    label: sub.label || "",
-                    pct: Math.max(0, Math.min(100, pct)),
-                    status: normSt,
-                    detail: sub.detail || "",
-                    elapsed_s: Number(sub.elapsed_s || 0),
-                };
-            });
+            const mapped = _normalizeSubstepArray(list);
             stepSub[k] = mapped;
             if (stepPercs[k] === undefined && mapped.length) {
-                const avg = Math.round(mapped.reduce((acc, s) => acc + (s.status === "skipped" || s.status === "done" ? 100 : s.pct), 0) / mapped.length);
-                stepPercs[k] = avg;
+                stepPercs[k] = Math.round(mapped.reduce((a, s) => a + ((s.status === "skipped" || s.status === "done") ? 100 : s.pct), 0) / mapped.length);
             }
             if (!stepDetails[k] && mapped.length) {
-                const curActive = mapped.find(s => s.status === "active") || mapped.find(s => s.status === "error") || mapped[mapped.length - 1];
-                if (curActive?.detail) stepDetails[k] = curActive.detail;
+                const curA = mapped.find(s => s.status === "active") || mapped.find(s => s.status === "error") || mapped[mapped.length - 1];
+                if (curA?.detail) stepDetails[k] = curA.detail;
             }
         }
     }
+
+    if (out.step_progress !== undefined && stepPercs[String(out.step_index)] === undefined) {
+        stepPercs[String(out.step_index)] = Number(out.step_progress || 0);
+    }
+    if (out.step_detail && !stepDetails[String(out.step_index)]) {
+        stepDetails[String(out.step_index)] = String(out.step_detail);
+    }
+
     out.step_sub_details = stepSub;
     out.step_percents = stepPercs;
     out.step_details = stepDetails;
-    if (out.status === "completed") out.progress = 100;
+    if (out.status === "done" || out.status === "completed") out.progress = 100;
     return out;
 }
 
-/* API KEYS */
+/* ============================================================================
+ * 3. API KEYS
+ * ============================================================================ */
 function renderKeySlots(type) {
     const listEl = document.getElementById(type === "gemini" ? "geminiKeySlotsList" : "groqKeySlotsList");
     if (!listEl) return;
@@ -1413,7 +1459,9 @@ async function testAllApiKeys() {
     } finally { if (btn) { btn.disabled = false; btn.textContent = "🧪 Kiểm Tra Key"; } }
 }
 
-/* LIQUID GLASS NAV */
+/* ============================================================================
+ * 4. LIQUID GLASS NAV & CHUYỂN TAB
+ * ============================================================================ */
 function positionLiquidNavPill(tabKey, instant = false) {
     const nav = document.getElementById("liquidGlassNav"), pill = document.getElementById("liquidNavPill");
     if (!nav || !pill || nav.clientWidth <= 0) return;
@@ -1476,7 +1524,7 @@ function switchTab(tabKey, options = {}) {
     if (!isUserAuthenticated()) return updateAuthUI();
     if (!TAB_ORDER.includes(tabKey)) tabKey = "home";
     currentActiveTab = tabKey;
-    if (tabKey !== "watch") { hideVideoPlayerPanel(); hideProgressPanel(); }
+    if (tabKey !== "watch" && !options.keepWatchPanels) { hideVideoPlayerPanel(); hideProgressPanel(); }
     document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `view-${tabKey}`));
     document.querySelectorAll(".liquid-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabKey));
     positionLiquidNavPill(tabKey, false); window.scrollTo(0, 0);
@@ -1486,7 +1534,9 @@ function switchTab(tabKey, options = {}) {
     else if (tabKey === "home") { renderHistoryModal(); syncJobsFromServer(false); }
 }
 
-/* SERVER CONNECTION */
+/* ============================================================================
+ * 5. KẾT NỐI MÁY CHỦ, MÔ HÌNH AI & BỘ NHỚ DRIVE
+ * ============================================================================ */
 function setServerDisconnectedUI(errText = "") {
     const dot = document.getElementById("serverDot"), txt = document.getElementById("serverStatusText");
     const dotSet = document.getElementById("settingsServerDot"), txtSet = document.getElementById("settingsServerText");
@@ -1534,8 +1584,8 @@ async function checkServer(manual = false) {
         clearInterval(aiModelPollerTimer);
         if (data.ai_models?.is_loading) aiModelPollerTimer = setInterval(() => pollAiModelsOnly(), 3000);
         if (manual) {
-            if (data.demucs_error || data.vieneu_error) {
-                showNoticeToast(`⚠️ Server kết nối OK nhưng có mô hình lỗi: ${data.vieneu_error || data.demucs_error}`, 5500);
+            if (data.demucs_error || data.vieneu_error || data.lama_error) {
+                showNoticeToast(`⚠️ Server OK nhưng có lưu ý: ${data.lama_error || data.vieneu_error || data.demucs_error}`, 5500);
             } else {
                 showNoticeToast(isGpu ? `✅ Kết nối thành công (${data.gpu})!` : "⚠️ Đang chạy CPU — nên bật GPU T4 trên Colab.");
             }
@@ -1573,1307 +1623,1323 @@ function renderAiModelsList(aiData) {
         return `<div class="ai-model-row"><div class="ai-model-top"><div><div style="font-weight:800;">${escapeHtml(m.name)} <span style="font-size:10px;color:var(--text-muted);">(${escapeHtml(m.size || "")})</span></div><div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(m.detail || m.role || "")}</div></div><span class="ai-model-badge ${cls}">${txt}</span></div></div>`;
     }).join("");
 }
+
 function updateDriveStorageUI(st) {
-    if (!st) return;
-    const used = st.used_gb ?? 0, total = st.total_gb ?? 0, pct = Number(st.percent || 0);
-    document.getElementById("driveStorageText").textContent = `${used} GB / ${total} GB (${pct}%)`;
+    if (!st || typeof st !== "object") return;
     const bar = document.getElementById("driveBarFill");
-    bar.style.width = `${Math.min(100, pct)}%`;
-    bar.classList.toggle("warn", pct >= 85);
-    document.getElementById("driveAppUsageText").textContent = `Dữ liệu nđa tool: ${st.app_mb ?? 0} MB • Trống: ${st.free_gb ?? 0} GB`;
+    const txt = document.getElementById("driveStorageText");
+    const appTxt = document.getElementById("driveAppUsageText");
+    const total = Number(st.total_gb || 0);
+    const used = Number(st.used_gb || 0);
+    const free = Number(st.free_gb || 0);
+    const pct = Math.max(0, Math.min(100, Number(st.percent || 0)));
+    const appMb = Number(st.app_mb || 0);
+    if (txt) {
+        txt.textContent = total > 0 ? `${used.toFixed(1)} / ${total.toFixed(1)} GB (còn ${free.toFixed(1)} GB)` : "Đang cập nhật...";
+    }
+    if (bar) {
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle("warn", pct >= 82);
+    }
+    if (appTxt) appTxt.textContent = `Dữ liệu nđa tool: ${appMb.toFixed(1)} MB`;
 }
+
 async function refreshServerStorage() {
     const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ AI!");
     const btn = document.getElementById("refreshStorageBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
     try {
-        if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
         const { ok, data } = await safeFetchJson(`${url}/api/drive/status?_t=${Date.now()}`);
         if (ok && data.drive_storage) {
             updateDriveStorageUI(data.drive_storage);
-            showNoticeToast(`🔄 Đã cập nhật bộ nhớ: Tool dùng ${data.drive_storage.app_mb} MB • Trống ${data.drive_storage.free_gb} GB`);
-        } else {
-            const hRes = await safeFetchJson(`${url}/health?_t=${Date.now()}`);
-            if (hRes.ok && hRes.data.drive_storage) {
-                updateDriveStorageUI(hRes.data.drive_storage);
-                showNoticeToast(`🔄 Đã cập nhật bộ nhớ: Tool dùng ${hRes.data.drive_storage.app_mb} MB • Trống ${hRes.data.drive_storage.free_gb} GB`);
-            } else {
-                throw new Error(data.error || "Không lấy được thông tin bộ nhớ");
-            }
+            showNoticeToast("✅ Đã cập nhật dung lượng bộ nhớ máy chủ!");
         }
-    } catch (e) { showNoticeToast("❌ " + e.message); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = "🔄 Cập nhật"; } }
+    } catch (e) {
+        showNoticeToast(`❌ Lỗi cập nhật bộ nhớ: ${e.message}`);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Cập nhật"; }
+    }
 }
-async function cleanupServerStorage() {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ!");
+
+async function cleanupServerStorage(btnEl) {
+    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ AI!");
+    const key = "__cleanup__";
+    if (!deleteConfirmTimers[key]) {
+        if (btnEl) { btnEl.classList.add("btn-warn-confirm"); btnEl.textContent = "Chạm lần nữa để dọn"; }
+        deleteConfirmTimers[key] = setTimeout(() => {
+            delete deleteConfirmTimers[key];
+            if (btnEl) { btnEl.classList.remove("btn-warn-confirm"); btnEl.textContent = "🧹 Dọn video tạm"; }
+        }, 4000);
+        return;
+    }
+    clearTimeout(deleteConfirmTimers[key]); delete deleteConfirmTimers[key];
+    if (btnEl) { btnEl.disabled = true; btnEl.classList.remove("btn-warn-confirm"); btnEl.textContent = "⏳ Đang dọn..."; }
     try {
         const { ok, data } = await safeFetchJson(`${url}/api/drive/cleanup`, { method: "POST" });
-        if (!ok) throw new Error(data.error || "Lỗi dọn tệp");
-        cleanupActiveTasksOnLogout(); safeStorageRemove(HISTORY_KEY); jobHistory = []; renderHistoryModal();
-        if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-        showNoticeToast(`🧹 Đã xóa ${data.deleted_jobs || 0} video tạm (${data.freed_mb || 0} MB)!`);
-    } catch (e) { showNoticeToast("❌ " + e.message); }
+        if (ok) {
+            if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
+            showNoticeToast(`🧹 Đã dọn ${data.deleted_jobs || 0} mục, giải phóng ${data.freed_mb || 0} MB!`);
+            await syncJobsFromServer(false);
+        } else showNoticeToast(`❌ ${data.error || "Không dọn được bộ nhớ."}`);
+    } catch (e) {
+        showNoticeToast(`❌ Lỗi dọn bộ nhớ: ${e.message}`);
+    } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "🧹 Dọn video tạm"; }
+    }
 }
 
-/* VIDEO PREVIEW & LOGO BOXES */
-function handleVideoSelected(evt) {
-    const file = evt.target?.files?.[0]; if (!file) return;
-    if (selectedFileUrl) { try { URL.revokeObjectURL(selectedFileUrl); } catch (e) {} }
-    selectedFile = file; selectedFileUrl = URL.createObjectURL(file);
-    logoBoxes = []; updateLogoBoxCount(); toggleLogoDrawMode(false);
-    const vid = document.getElementById("previewVideo");
-    vid.src = selectedFileUrl;
-    vid.onloadedmetadata = () => {
-        document.getElementById("videoMetaBadge").textContent = `${vid.videoWidth}x${vid.videoHeight} • ${(file.size / 1048576).toFixed(1)} MB`;
-        resizeOverlayCanvas(); redrawLogoBoxes();
-    };
-    document.getElementById("videoStage").style.display = "flex";
-}
-function toggleLogoDrawMode(force) {
-    isDrawModeEnabled = typeof force === "boolean" ? force : !isDrawModeEnabled;
-    document.getElementById("previewCanvasBox").classList.toggle("draw-active", isDrawModeEnabled);
-    const btn = document.getElementById("toggleDrawModeBtn");
-    btn.classList.toggle("btn-primary", isDrawModeEnabled); btn.classList.toggle("btn-outline", !isDrawModeEnabled);
-    btn.textContent = isDrawModeEnabled ? "✅ Đang khoanh (Tắt)" : "🖌️ Bật khoanh vùng";
-    const hint = document.getElementById("drawModeHintText");
-    if (hint) {
-        hint.innerHTML = isDrawModeEnabled
-            ? `🖌️ Đang bật khoanh vùng. Kéo trên video để vẽ ô xóa Logo (<b id="logoBoxCount">${logoBoxes.length}</b> vùng)`
-            : `▶️ Đang xem video. Bấm <b>Bật khoanh vùng</b> để vẽ ô xóa Logo (<b id="logoBoxCount">${logoBoxes.length}</b> vùng)`;
+/* ============================================================================
+ * 6. CHỌN VIDEO & KHOANH VÙNG XÓA LOGO TRÊN CANVAS
+ * ============================================================================ */
+function handleVideoSelected(event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    if (selectedFileUrl) {
+        try { URL.revokeObjectURL(selectedFileUrl); } catch (e) {}
     }
-    if (isDrawModeEnabled) { resizeOverlayCanvas(); redrawLogoBoxes(); }
+    selectedFile = file;
+    selectedFileUrl = URL.createObjectURL(file);
+    logoBoxes = [];
+    const vid = document.getElementById("previewVideo");
+    const stage = document.getElementById("videoStage");
+    const badge = document.getElementById("videoMetaBadge");
+    if (stage) stage.style.display = "flex";
+    if (badge) badge.textContent = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+    if (vid) {
+        vid.src = selectedFileUrl;
+        vid.onloadedmetadata = () => {
+            if (badge) badge.textContent = `${vid.videoWidth}x${vid.videoHeight} • ${fmtTimecode(vid.duration)} • ${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+            resizeOverlayCanvas();
+            redrawLogoBoxes();
+        };
+    }
+    updateLogoBoxCounter();
+    showNoticeToast(`🎬 Đã chọn video: ${file.name}`);
 }
+
+function getDisplayedVideoRect() {
+    const vid = document.getElementById("previewVideo");
+    if (!vid) return { x: 0, y: 0, w: 0, h: 0 };
+    const cw = vid.clientWidth || 0;
+    const ch = vid.clientHeight || 0;
+    const vw = vid.videoWidth || cw;
+    const vh = vid.videoHeight || ch;
+    if (!cw || !ch || !vw || !vh) return { x: 0, y: 0, w: cw, h: ch };
+    const boxRatio = cw / ch;
+    const vidRatio = vw / vh;
+    if (vidRatio > boxRatio) {
+        const h = cw / vidRatio;
+        return { x: 0, y: (ch - h) / 2, w: cw, h };
+    }
+    const w = ch * vidRatio;
+    return { x: (cw - w) / 2, y: 0, w, h: ch };
+}
+
 function resizeOverlayCanvas() {
-    const box = document.getElementById("previewCanvasBox"), vid = document.getElementById("previewVideo"), cvs = document.getElementById("logoOverlayCanvas");
-    if (!cvs || !box || !vid?.videoWidth) return;
-    const bw = box.clientWidth, bh = box.clientHeight, vr = vid.videoWidth / vid.videoHeight, br = bw / bh;
-    const rw = vr > br ? bw : bh * vr, rh = vr > br ? bw / vr : bh;
-    cvs.style.left = `${Math.round((bw - rw) / 2)}px`; cvs.style.top = `${Math.round((bh - rh) / 2)}px`;
-    cvs.style.width = `${Math.round(rw)}px`; cvs.style.height = `${Math.round(rh)}px`;
-    cvs.width = Math.round(rw); cvs.height = Math.round(rh);
+    const vid = document.getElementById("previewVideo");
+    const canvas = document.getElementById("logoOverlayCanvas");
+    if (!vid || !canvas) return;
+    const w = Math.max(1, vid.clientWidth || 0);
+    const h = Math.max(1, vid.clientHeight || 0);
+    if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+    }
 }
+
 function redrawLogoBoxes() {
-    const cvs = document.getElementById("logoOverlayCanvas"); if (!cvs) return;
-    const ctx = cvs.getContext("2d"); ctx.clearRect(0, 0, cvs.width, cvs.height);
-    logoBoxes.forEach((b, i) => {
-        ctx.fillStyle = "rgba(239,68,68,0.24)"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2;
-        ctx.fillRect(b.x * cvs.width, b.y * cvs.height, b.w * cvs.width, b.h * cvs.height);
-        ctx.strokeRect(b.x * cvs.width, b.y * cvs.height, b.w * cvs.width, b.h * cvs.height);
-        ctx.fillStyle = "#ef4444"; ctx.font = "bold 11px sans-serif"; ctx.fillText(`Logo #${i + 1}`, b.x * cvs.width + 4, Math.max(13, b.y * cvs.height + 13));
+    const canvas = document.getElementById("logoOverlayCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const vr = getDisplayedVideoRect();
+    logoBoxes.forEach((b, idx) => {
+        const x = vr.x + b.x * vr.w;
+        const y = vr.y + b.y * vr.h;
+        const w = b.w * vr.w;
+        const h = b.h * vr.h;
+        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(x, Math.max(0, y - 16), 22, 16);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`#${idx + 1}`, x + 3, Math.max(12, y - 4));
     });
     if (isDrawingBox) {
-        const x = Math.min(drawStartX, drawCurX), y = Math.min(drawStartY, drawCurY), w = Math.abs(drawCurX - drawStartX), h = Math.abs(drawCurY - drawStartY);
-        ctx.strokeStyle = "#3b82f6"; ctx.fillStyle = "rgba(59,130,246,0.25)"; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+        const rx = Math.min(drawStartX, drawCurX);
+        const ry = Math.min(drawStartY, drawCurY);
+        const rw = Math.abs(drawCurX - drawStartX);
+        const rh = Math.abs(drawCurY - drawStartY);
+        ctx.fillStyle = "rgba(59, 130, 246, 0.22)";
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.setLineDash([]);
     }
-}
-function updateLogoBoxCount() { const el = document.getElementById("logoBoxCount"); if (el) el.textContent = String(logoBoxes.length); }
-function undoLastLogoBox() { logoBoxes.pop(); updateLogoBoxCount(); redrawLogoBoxes(); }
-function clearAllLogoBoxes() { logoBoxes = []; updateLogoBoxCount(); redrawLogoBoxes(); }
-function initLogoCanvasEvents() {
-    const cvs = document.getElementById("logoOverlayCanvas"); if (!cvs) return;
-    const pos = e => {
-        const r = cvs.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: Math.max(0, Math.min(cvs.width, (cx - r.left) * (cvs.width / Math.max(1, r.width)))), y: Math.max(0, Math.min(cvs.height, (cy - r.top) * (cvs.height / Math.max(1, r.height)))) };
-    };
-    const start = e => { if (!isDrawModeEnabled) return; if (e.cancelable) e.preventDefault(); resizeOverlayCanvas(); const p = pos(e); isDrawingBox = true; drawStartX = drawCurX = p.x; drawStartY = drawCurY = p.y; };
-    const move = e => { if (!isDrawModeEnabled || !isDrawingBox) return; if (e.cancelable) e.preventDefault(); const p = pos(e); drawCurX = p.x; drawCurY = p.y; redrawLogoBoxes(); };
-    const end = () => {
-        if (!isDrawModeEnabled || !isDrawingBox) return; isDrawingBox = false;
-        const x = Math.min(drawStartX, drawCurX), y = Math.min(drawStartY, drawCurY), w = Math.abs(drawCurX - drawStartX), h = Math.abs(drawCurY - drawStartY);
-        if (w > 8 && h > 8 && cvs.width > 0) { logoBoxes.push({ x: +(x / cvs.width).toFixed(4), y: +(y / cvs.height).toFixed(4), w: +(w / cvs.width).toFixed(4), h: +(h / cvs.height).toFixed(4) }); updateLogoBoxCount(); }
-        redrawLogoBoxes();
-    };
-    cvs.addEventListener("mousedown", start); cvs.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
-    cvs.addEventListener("touchstart", start, { passive: false }); cvs.addEventListener("touchmove", move, { passive: false }); cvs.addEventListener("touchend", end);
 }
 
-/* CUSTOM VOICE AI CLONE */
-function getSavedCustomVoices() { try { return JSON.parse(safeStorageGet(CUSTOM_VOICES_KEY) || "[]"); } catch (e) { return []; } }
-function saveCustomVoicesList(list) { safeStorageSet(CUSTOM_VOICES_KEY, JSON.stringify(list), 365); }
-function syncCustomVoicesToDropdown() {
-    const g = document.getElementById("customVoicesOptGroup"); if (!g) return;
-    const list = getSavedCustomVoices();
-    if (!list.length) { g.innerHTML = `<option value="" disabled>Chưa có giọng mẫu AI Clone</option>`; return; }
-    g.innerHTML = list.map((v, i) => `<option value="custom_idx_${i}">🧬 ${escapeHtml(v.name)} (${v.gender === "male" ? "Nam" : "Nữ"} • ${v.orig_f0 || 0}Hz • Clip thật)</option>`).join("");
+function updateLogoBoxCounter() {
+    const cnt = document.getElementById("logoBoxCount");
+    if (cnt) cnt.textContent = String(logoBoxes.length);
 }
-function renderSavedCustomVoices() {
-    syncCustomVoicesToDropdown();
-    const el = document.getElementById("savedCustomVoicesList"); if (!el) return;
-    const list = getSavedCustomVoices();
-    if (!list.length) { el.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;">Chưa có giọng mẫu riêng nào.</div>`; return; }
-    el.innerHTML = list.map((v, i) => `
-        <div class="history-item" style="margin-bottom:6px;">
-            <div>
-                <div style="font-weight:800;font-size:12.5px;">🧬 ${escapeHtml(v.name)}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${v.gender === "male" ? "Nam" : "Nữ"} • ${v.duration_s || "?"}s • ${escapeHtml(v.engine || "VieNeu-TTS")}</div>
-            </div>
-            <div style="display:flex;gap:5px;">
-                <button type="button" class="btn btn-primary" style="padding:5px 9px;font-size:11px;" onclick="selectSavedCustomVoice(${i})">Dùng</button>
-                <button type="button" class="btn btn-danger-soft" style="padding:5px 8px;font-size:11px;" onclick="deleteSavedCustomVoice(${i})">✕</button>
-            </div>
-        </div>
-    `).join("");
-}
-function selectSavedCustomVoice(idx) {
-    const item = getSavedCustomVoices()[idx]; if (!item) return;
-    syncCustomVoicesToDropdown();
-    document.getElementById("voiceMode").value = `custom_idx_${idx}`;
-    selectedCustomVoice = item;
-    document.getElementById("customVoiceTag").textContent = `🧬 Đang dùng giọng AI Clone riêng: ${item.name} (${item.duration_s || "?"}s clip thật)`;
-    closeModal("cloneVoiceModal");
-    showNoticeToast(`✅ Đã chọn giọng AI Clone: ${item.name}`);
-}
-async function deleteSavedCustomVoice(idx) {
-    const list = getSavedCustomVoices();
-    const removed = list[idx];
-    if (!removed) return;
-    list.splice(idx, 1); saveCustomVoicesList(list);
-    if (removed.voice_id) {
-        await idbDeleteVoiceBlob(removed.voice_id);
-        const url = getCleanApiUrl();
-        if (url) fetch(`${url}/api/custom_voices/${encodeURIComponent(removed.voice_id)}`, { method: "DELETE", headers: getTunnelHeaders(url) }).catch(() => {});
+function toggleLogoDrawMode() {
+    isDrawModeEnabled = !isDrawModeEnabled;
+    const box = document.getElementById("previewCanvasBox");
+    const btn = document.getElementById("toggleDrawModeBtn");
+    const hint = document.getElementById("drawModeHintText");
+    if (box) box.classList.toggle("draw-active", isDrawModeEnabled);
+    if (btn) btn.textContent = isDrawModeEnabled ? "✅ Tắt khoanh vùng" : "🖌️ Bật khoanh vùng";
+    if (hint) {
+        hint.innerHTML = isDrawModeEnabled
+            ? `✏️ Đang khoanh vùng xóa Logo: kéo ngón tay/chuột trên video (<b>${logoBoxes.length}</b> vùng)`
+            : `▶️ Đang xem video. Bấm <b>Bật khoanh vùng</b> để vẽ ô xóa Logo (<b id="logoBoxCount">${logoBoxes.length}</b> vùng)`;
     }
-    if (selectedCustomVoice?.voice_id === removed.voice_id) {
-        selectedCustomVoice = null;
-        document.getElementById("voiceMode").value = "mimic_orig";
-        document.getElementById("customVoiceTag").textContent = "";
+    resizeOverlayCanvas(); redrawLogoBoxes();
+}
+function undoLastLogoBox() {
+    if (!logoBoxes.length) return;
+    logoBoxes.pop(); updateLogoBoxCounter(); redrawLogoBoxes();
+}
+function clearAllLogoBoxes() {
+    logoBoxes = []; updateLogoBoxCounter(); redrawLogoBoxes();
+}
+function initLogoCanvasEvents() {
+    const canvas = document.getElementById("logoOverlayCanvas");
+    if (!canvas) return;
+    const getPos = e => {
+        const r = canvas.getBoundingClientRect();
+        return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)) };
+    };
+    canvas.addEventListener("pointerdown", e => {
+        if (!isDrawModeEnabled) return;
+        e.preventDefault();
+        resizeOverlayCanvas();
+        const p = getPos(e);
+        isDrawingBox = true;
+        drawStartX = drawCurX = p.x;
+        drawStartY = drawCurY = p.y;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    canvas.addEventListener("pointermove", e => {
+        if (!isDrawingBox) return;
+        e.preventDefault();
+        const p = getPos(e);
+        drawCurX = p.x; drawCurY = p.y;
+        redrawLogoBoxes();
+    });
+    const finish = e => {
+        if (!isDrawingBox) return;
+        isDrawingBox = false;
+        const p = getPos(e);
+        drawCurX = p.x; drawCurY = p.y;
+        const vr = getDisplayedVideoRect();
+        const rx = Math.max(vr.x, Math.min(drawStartX, drawCurX));
+        const ry = Math.max(vr.y, Math.min(drawStartY, drawCurY));
+        const rx2 = Math.min(vr.x + vr.w, Math.max(drawStartX, drawCurX));
+        const ry2 = Math.min(vr.y + vr.h, Math.max(drawStartY, drawCurY));
+        if (vr.w > 10 && vr.h > 10 && (rx2 - rx) > 10 && (ry2 - ry) > 10) {
+            logoBoxes.push({
+                x: Number(((rx - vr.x) / vr.w).toFixed(4)),
+                y: Number(((ry - vr.y) / vr.h).toFixed(4)),
+                w: Number(((rx2 - rx) / vr.w).toFixed(4)),
+                h: Number(((ry2 - ry) / vr.h).toFixed(4)),
+            });
+            updateLogoBoxCounter();
+        }
+        redrawLogoBoxes();
+    };
+    canvas.addEventListener("pointerup", finish);
+    canvas.addEventListener("pointercancel", () => { isDrawingBox = false; redrawLogoBoxes(); });
+    window.addEventListener("resize", () => {
+        resizeOverlayCanvas(); redrawLogoBoxes();
+        positionLiquidNavPill(currentActiveTab, true);
+    });
+}
+
+/* ============================================================================
+ * 7. GIỌNG NÓI, AI CLONE RIÊNG & PHỤ ĐỀ
+ * ============================================================================ */
+function loadCustomVoices() {
+    try {
+        const raw = safeStorageGet(CUSTOM_VOICES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        customVoicesList = Array.isArray(parsed) ? parsed : [];
+    } catch (e) { customVoicesList = []; }
+    populateCustomVoicesDropdown();
+}
+function saveCustomVoicesMeta() {
+    safeStorageSet(CUSTOM_VOICES_KEY, JSON.stringify(customVoicesList), 365);
+}
+function populateCustomVoicesDropdown() {
+    const grp = document.getElementById("customVoicesOptGroup");
+    if (!grp) return;
+    grp.innerHTML = customVoicesList.map(v =>
+        `<option value="custom:${escapeAttr(v.voice_id)}">🧬 ${escapeHtml(v.name)} (${v.gender === "male" ? "Nam" : "Nữ"} • ${Number(v.duration_s || 0).toFixed(1)}s)</option>`
+    ).join("");
+}
+function resolveSelectedVoicePayload() {
+    const rawVal = document.getElementById("voiceMode")?.value || "mimic_orig";
+    if (rawVal.startsWith("custom:")) {
+        const vid = rawVal.slice(7);
+        const found = customVoicesList.find(v => v.voice_id === vid) || selectedCustomVoice;
+        return { voice_mode: "custom", custom_voice: found ? { voice_id: found.voice_id, name: found.name, gender: found.gender } : { voice_id: vid } };
     }
-    renderSavedCustomVoices();
+    return { voice_mode: rawVal, custom_voice: null };
 }
 function onVoiceModeChange() {
-    const val = document.getElementById("voiceMode").value;
+    const rawVal = document.getElementById("voiceMode")?.value || "mimic_orig";
     const banner = document.getElementById("mimicOrigInfoBanner");
-    if (banner) banner.style.display = (val === "mimic_orig" || val === "multi" || val === "single_auto") ? "block" : "none";
-    if (val.startsWith("custom_idx_")) {
-        const idx = Number(val.replace("custom_idx_", ""));
-        const item = getSavedCustomVoices()[idx];
-        selectedCustomVoice = item || null;
-        document.getElementById("customVoiceTag").textContent = item ? `🧬 Giọng AI Clone riêng: ${item.name} (${item.duration_s || "?"}s)` : "";
+    const tag = document.getElementById("customVoiceTag");
+    if (rawVal.startsWith("custom:")) {
+        const found = customVoicesList.find(v => v.voice_id === rawVal.slice(7));
+        selectedCustomVoice = found || null;
+        if (tag) tag.textContent = found ? `🧬 Đang chọn giọng riêng: ${found.name} (${found.orig_f0 || 0}Hz • ${found.duration_s || 0}s)` : "";
+        if (banner) banner.innerHTML = `🧬 <b>Giọng AI Clone riêng:</b> Sử dụng file mẫu thật bạn đã tải lên để lồng tiếng toàn bộ video bằng VieNeu-TTS v3 Turbo.`;
     } else {
         selectedCustomVoice = null;
-        document.getElementById("customVoiceTag").textContent = "";
+        if (tag) tag.textContent = "";
+        if (banner) {
+            if (rawVal === "mimic_orig" || rawVal === "multi" || rawVal === "single_auto") {
+                banner.innerHTML = `🧬 <b>AI Clone + Khớp khẩu hình 1:1:</b> Tách sạch <code>vocals.wav</code> → khóa biên năng lượng từng câu + cứu câu cuối → <b>Gemini Vision Storyboard</b> chốt vai & dịch ngắn đúng hạn mức <code>max_words</code> → nén lặng nội câu & <code>atempo</code> 1-pass.`;
+            } else {
+                banner.innerHTML = `🎙️ <b>Chế độ giọng đơn cố định (MS Neural):</b> Khóa cứng 1 giọng duy nhất xuyên suốt toàn bộ video (không bị tự đổi giọng trẻ em/người già).`;
+            }
+        }
     }
-}
-async function ensureCustomVoiceSyncedToServer(url, cv) {
-    if (!cv || !cv.voice_id) return false;
-    try {
-        const r = await fetch(`${url}/api/custom_voices/${encodeURIComponent(cv.voice_id)}/sample`, { method: "HEAD", headers: getTunnelHeaders(url) });
-        if (r.ok) return true;
-    } catch (e) {}
-    const blob = await idbGetVoiceBlob(cv.voice_id);
-    if (!blob) return false;
-    const fd = new FormData();
-    fd.append("sample_audio", blob, cv.file_name || "sample.wav");
-    fd.append("name", cv.name || "Giọng mẫu");
-    fd.append("voice_id", cv.voice_id);
-    try {
-        const res = await fetch(`${url}/api/custom_voices`, { method: "POST", headers: getTunnelHeaders(url), body: fd });
-        return res.ok;
-    } catch (e) { return false; }
-}
-async function analyzeAndSaveCustomVoice() {
-    const f = document.getElementById("voiceSampleFileInput")?.files?.[0];
-    const name = (document.getElementById("customVoiceNameInput")?.value || "").trim() || "Giọng AI Clone riêng";
-    if (!f) return showNoticeToast("⚠️ Chọn file audio/video giọng mẫu trước!");
-    const url = getCleanApiUrl();
-    if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI Colab trước để trích chất giọng thật!");
-    const btn = document.getElementById("analyzeVoiceBtn");
-    const vid = `cv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    try {
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang gửi clip mẫu & trích đặc trưng..."; }
-        const fd = new FormData();
-        fd.append("sample_audio", f);
-        fd.append("name", name);
-        fd.append("voice_id", vid);
-        const { ok, data } = await safeFetchJson(`${url}/api/custom_voices`, { method: "POST", body: fd });
-        if (!ok || !data.ok) throw new Error(data.error || "Không tạo được giọng mẫu");
-        await idbPutVoiceBlob(data.voice.voice_id, f);
-        const rec = { ...data.voice, file_name: f.name };
-        const list = getSavedCustomVoices(); list.push(rec); saveCustomVoicesList(list);
-        selectSavedCustomVoice(list.length - 1);
-        document.getElementById("voiceSampleFileInput").value = "";
-        document.getElementById("customVoiceNameInput").value = "";
-        showNoticeToast(`🧬 Đã tạo giọng AI Clone "${rec.name}" (${rec.duration_s}s)!`);
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = "🧬 Tải Lên & Tạo Giọng AI Clone"; } }
 }
 async function previewSelectedVoice() {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI trước!");
-    const btn = document.getElementById("previewVoiceBtn"), audioEl = document.getElementById("voicePreviewAudioEl");
-    let vMode = document.getElementById("voiceMode").value;
-    let cvPayload = null;
-    if (vMode.startsWith("custom_idx_")) {
-        cvPayload = selectedCustomVoice || getSavedCustomVoices()[Number(vMode.replace("custom_idx_", ""))];
-        vMode = "custom";
-        if (cvPayload) await ensureCustomVoiceSyncedToServer(url, cvPayload);
-    }
+    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI ở tab Cài đặt trước!");
+    const btn = document.getElementById("previewVoiceBtn");
+    const audioEl = document.getElementById("voicePreviewAudioEl");
+    const tgtLang = document.getElementById("tgtLang")?.value || "vi";
+    const vp = resolveSelectedVoicePayload();
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang tạo..."; }
     try {
         const res = await fetch(`${url}/api/preview_voice`, {
             method: "POST",
             headers: { "Content-Type": "application/json", ...getTunnelHeaders(url) },
             body: JSON.stringify({
-                text: "Xin chào, đây là giọng nói thử nghiệm từ công cụ nđa tool phiên bản bốn.",
-                voice_mode: vMode,
-                tgt_lang: document.getElementById("tgtLang").value || "vi",
-                custom_voice: cvPayload
-            })
+                text: "Xin chào, đây là giọng nói thử nghiệm từ nđa tool phiên bản bốn chấm hai.",
+                voice_mode: vp.voice_mode,
+                tgt_lang: tgtLang,
+                custom_voice: vp.custom_voice,
+            }),
         });
         if (!res.ok) {
-            let errMsg = "Không nghe thử được.";
-            try { const ej = await res.json(); errMsg = ej.error || errMsg; } catch (e) {}
-            throw new Error(errMsg);
+            let err = `HTTP ${res.status}`;
+            try { err = (await res.json()).error || err; } catch (e) {}
+            throw new Error(err);
         }
-        const eng = res.headers.get("X-NDA-Voice-Engine") || "AI Voice";
         const blob = await res.blob();
-        if (audioEl.dataset.objUrl) URL.revokeObjectURL(audioEl.dataset.objUrl);
-        const objUrl = URL.createObjectURL(blob);
-        audioEl.dataset.objUrl = objUrl; audioEl.src = objUrl; audioEl.style.display = "block";
-        audioEl.play().catch(() => {});
-        showNoticeToast(`🔊 Đang phát thử (${eng})`);
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = "🔊 Nghe thử"; } }
-}
-
-function selectSubStyle(k) {
-    selectedSubStyle = k;
-    document.querySelectorAll(".sub-style-card").forEach(c => c.classList.toggle("active", c.dataset.style === k));
-    markSubtitleNeedsReRender(false);
-}
-function markSubtitleNeedsReRender(needsReDub = false) {
-    if (!focusedJobId) return;
-    document.getElementById("reRenderSubBtn").style.display = "inline-flex";
-    if (needsReDub) document.getElementById("reDubBtn").style.display = "inline-flex";
-}
-
-/* TIẾN TRÌNH 10 NẤC */
-function renderInitialSteps10List() {
-    const listEl = document.getElementById("steps10List"); if (!listEl) return;
-    listEl.innerHTML = TEN_STEPS_META.map(s => {
-        const subs = STEP_SUBSTEPS_LABELS[s.idx] || [];
-        const subHtml = subs.map(([sid, slbl]) => `
-            <div class="step10-subitem" id="step10sub_${sid}">
-                <div class="step10-subtop">
-                    <span>• ${escapeHtml(slbl)}</span>
-                    <span class="step10-submeta"><span id="step10subtime_${sid}"></span><b id="step10subpct_${sid}">0%</b></span>
-                </div>
-                <div class="step10-subdetail" id="step10subdetail_${sid}">Đang chờ...</div>
-                <div class="step10-subbar"><div class="step10-subbar-fill" id="step10subbar_${sid}"></div></div>
-            </div>
-        `).join("");
-        return `
-            <div class="step10-item" id="step10_${s.idx}">
-                <div class="step10-top"><span>${escapeHtml(s.title)}</span><div class="step10-meta-right"><span class="step10-time" id="step10time_${s.idx}">--</span><span id="step10pct_${s.idx}">0%</span></div></div>
-                <div class="step10-detail" id="step10detail_${s.idx}">Đang chờ...</div>
-                <div class="step10-bar"><div class="step10-bar-fill" id="step10bar_${s.idx}"></div></div>
-                ${subHtml ? `<div class="step10-sublist">${subHtml}</div>` : ""}
-            </div>
-        `;
-    }).join("");
-}
-function normalizeMonotonicJobStatus(incoming, opts = {}) {
-    if (!incoming) return incoming;
-    const adapted = adaptColabStatus(incoming);
-    const jid = adapted.job_id || opts.jobId || activeProcessingJobId || "";
-    if (!jid) return adapted;
-    if (opts.reset) jobProgressFloor.delete(jid);
-    const floor = jobProgressFloor.get(jid) || { minProgress: 0 };
-    const st = adapted.status || "processing";
-    let p = Math.max(0, Math.min(100, Number(adapted.progress ?? 0)));
-    if (st === "completed") p = 100;
-    else if (st === "processing" || st === "paused" || st === "interrupted") p = Math.max(p, floor.minProgress);
-    floor.minProgress = p;
-    jobProgressFloor.set(jid, floor);
-    return { ...adapted, job_id: jid, progress: p };
-}
-function updateCircularAndStepsUI(raw, opts = {}) {
-    if (!raw) return;
-    const data = normalizeMonotonicJobStatus(raw, opts);
-    const jid = data.job_id || activeProcessingJobId || "";
-    if (jid) jobStatusCacheMap[jid] = data;
-    if (!isProgressPanelOpened || !viewedProgressJobId || (jid && jid !== viewedProgressJobId)) return;
-    lastJobStatusData = data;
-    const pct = Math.max(0, Math.min(100, Number(data.progress || 0)));
-    document.getElementById("circleFg").style.strokeDashoffset = (326.7 * (1 - pct / 100)).toFixed(1);
-    document.getElementById("circlePctText").textContent = `${pct}%`;
-    document.getElementById("circleStepText").textContent = `Nấc ${data.step_index || 1}/10`;
-    document.getElementById("liveStatusMsg").textContent = data.message || "Đang xử lý...";
-    document.getElementById("activeJobBadge").textContent = jid ? `${jid.slice(0, 12)} (${pct}%)` : `${pct}%`;
-    const prBtn = document.getElementById("pauseResumeBtn");
-    if (prBtn) {
-        if (data.status === "paused" || data.status === "interrupted") { prBtn.textContent = "▶️ Tiếp tục"; prBtn.disabled = false; }
-        else if (data.status === "processing") { prBtn.textContent = data.pause_requested ? "⏳ Đang dừng..." : "⏸ Tạm dừng"; prBtn.disabled = Boolean(data.pause_requested); }
-        else { prBtn.textContent = data.status === "completed" ? "✅ Hoàn tất" : "⚠️ Đã dừng"; prBtn.disabled = true; }
-    }
-    const curIdx = Number(data.step_index || 1);
-    const spMap = data.step_percents || {}, sdMap = data.step_details || {}, elMap = data.step_elapsed || {}, subMap = data.step_sub_details || {};
-    TEN_STEPS_META.forEach(s => {
-        const el = document.getElementById(`step10_${s.idx}`); if (!el) return;
-        const pVal = Number(spMap[String(s.idx)] ?? (s.idx < curIdx ? 100 : 0));
-        const isDone = data.status === "completed" || s.idx < curIdx || pVal >= 100;
-        const isErr = data.status === "error" && s.idx === curIdx;
-        const isAct = !isDone && !isErr && s.idx === curIdx;
-        el.className = "step10-item" + (isDone ? " done" : isErr ? " error" : isAct ? " active" : "");
-        document.getElementById(`step10pct_${s.idx}`).textContent = isDone ? "100%" : `${pVal}%`;
-        document.getElementById(`step10bar_${s.idx}`).style.width = `${isDone ? 100 : pVal}%`;
-        document.getElementById(`step10time_${s.idx}`).textContent = elMap[String(s.idx)] ? fmtElapsedShort(elMap[String(s.idx)]) : (isAct ? "đang chạy" : "--");
-        if (sdMap[String(s.idx)]) document.getElementById(`step10detail_${s.idx}`).textContent = sdMap[String(s.idx)];
-        const subArr = subMap[String(s.idx)];
-        if (Array.isArray(subArr)) {
-            subArr.forEach(sub => {
-                const subEl = document.getElementById(`step10sub_${sub.id}`); if (!subEl) return;
-                const sst = sub.status || "pending";
-                const spct = sst === "done" || sst === "skipped" ? 100 : Math.max(0, Math.min(100, Number(sub.pct || 0)));
-                subEl.className = "step10-subitem" + (sst !== "pending" ? ` ${sst}` : "");
-                const pEl = document.getElementById(`step10subpct_${sub.id}`); if (pEl) pEl.textContent = sst === "skipped" ? "Bỏ qua" : (sst === "error" ? "Lỗi" : `${spct}%`);
-                const bEl = document.getElementById(`step10subbar_${sub.id}`); if (bEl) bEl.style.width = `${spct}%`;
-                const dEl = document.getElementById(`step10subdetail_${sub.id}`); if (dEl && sub.detail) dEl.textContent = sub.detail;
-                const tEl = document.getElementById(`step10subtime_${sub.id}`); if (tEl) tEl.textContent = sub.elapsed_s ? `${fmtElapsedShort(sub.elapsed_s)} • ` : "";
-            });
+        const bUrl = URL.createObjectURL(blob);
+        if (audioEl) {
+            if (audioEl.dataset.blobUrl) { try { URL.revokeObjectURL(audioEl.dataset.blobUrl); } catch (e) {} }
+            audioEl.dataset.blobUrl = bUrl;
+            audioEl.src = bUrl;
+            audioEl.style.display = "block";
+            await audioEl.play().catch(() => {});
         }
-    });
+        const eng = res.headers.get("X-NDA-Voice-Engine") || "AI";
+        showNoticeToast(`🔊 Đã tạo audio nghe thử (${eng})`);
+    } catch (e) {
+        showNoticeToast(`❌ Lỗi nghe thử: ${e.message}`);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔊 Nghe thử"; }
+    }
 }
-function updateBgJobsHint() {
-    const row = document.getElementById("bgJobsHintRow"); if (!row) return;
-    const n = activeUploadStates.size + activeJobPollers.size;
-    if (n <= 0) { row.style.display = "none"; return; }
-    row.style.display = "flex";
-    row.innerHTML = `<span>⏳ Có <b>${n}</b> tác vụ đang chạy ngầm.</span><button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px;" onclick="switchTab('watch'); showProgressPanel('${Array.from(activeUploadStates.keys())[0] || Array.from(activeJobPollers.keys())[0]}');">📊 Xem tiến trình</button>`;
+async function analyzeAndSaveCustomVoice() {
+    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI trước!");
+    const name = (document.getElementById("customVoiceNameInput")?.value || "").trim() || "Giọng mẫu riêng";
+    const file = document.getElementById("voiceSampleFileInput")?.files?.[0];
+    if (!file) return showNoticeToast("⚠️ Vui lòng chọn file âm thanh/video mẫu!");
+    const voiceId = `cv_${Date.now().toString(36)}`;
+    const btn = document.getElementById("analyzeVoiceBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang tải & phân tích..."; }
+    try {
+        const fd = new FormData();
+        fd.append("voice_id", voiceId);
+        fd.append("name", name);
+        fd.append("sample_audio", file);
+        const { ok, data } = await safeFetchJson(`${url}/api/custom_voices`, { method: "POST", body: fd });
+        if (!ok || !data.ok) throw new Error(data.error || "Không tạo được giọng mẫu");
+        await idbPutVoiceBlob(data.voice.voice_id, file);
+        customVoicesList.unshift(data.voice);
+        saveCustomVoicesMeta();
+        populateCustomVoicesDropdown();
+        renderSavedCustomVoices();
+        const vmSel = document.getElementById("voiceMode");
+        if (vmSel) { vmSel.value = `custom:${data.voice.voice_id}`; onVoiceModeChange(); }
+        document.getElementById("customVoiceNameInput").value = "";
+        document.getElementById("voiceSampleFileInput").value = "";
+        showNoticeToast(`✅ Đã tạo giọng mẫu "${data.voice.name}" (${data.voice.duration_s}s)!`);
+    } catch (e) {
+        showNoticeToast(`❌ Lỗi tạo giọng: ${e.message}`);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🧬 Tải Lên & Tạo Giọng AI Clone"; }
+    }
+}
+function renderSavedCustomVoices() {
+    const box = document.getElementById("savedCustomVoicesList");
+    if (!box) return;
+    if (!customVoicesList.length) {
+        box.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:8px;">Chưa có giọng mẫu riêng nào.</div>`;
+        return;
+    }
+    box.innerHTML = customVoicesList.map(v => `
+        <div class="custom-voice-row">
+            <div>
+                <div style="font-weight:800;">🧬 ${escapeHtml(v.name)}</div>
+                <div style="font-size:10.5px;color:var(--text-muted);">${v.gender === "male" ? "Nam" : "Nữ"} • ${v.orig_f0 || 0}Hz • ${v.duration_s || 0}s</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+                <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="playCustomVoiceSample('${escapeAttr(v.voice_id)}')">▶️</button>
+                <button type="button" class="btn btn-primary" style="padding:4px 8px;font-size:11px;" onclick="selectCustomVoiceFromModal('${escapeAttr(v.voice_id)}')">Chọn</button>
+                <button type="button" class="btn btn-danger-soft" style="padding:4px 8px;font-size:11px;" onclick="deleteCustomVoice('${escapeAttr(v.voice_id)}', this)">🗑️</button>
+            </div>
+        </div>
+    `).join("");
+}
+async function playCustomVoiceSample(voiceId) {
+    const blob = await idbGetVoiceBlob(voiceId);
+    const url = getCleanApiUrl();
+    const audioEl = document.getElementById("voicePreviewAudioEl");
+    let src = "";
+    if (blob) src = URL.createObjectURL(blob);
+    else if (url) src = `${url}/api/custom_voices/${encodeURIComponent(voiceId)}/sample?_t=${Date.now()}`;
+    if (!src) return showNoticeToast("⚠️ Không tìm thấy file mẫu!");
+    if (audioEl) {
+        audioEl.src = src; audioEl.style.display = "block";
+        audioEl.play().catch(() => {});
+        showNoticeToast("🔊 Đang phát clip mẫu...");
+    } else new Audio(src).play().catch(() => {});
+}
+function selectCustomVoiceFromModal(voiceId) {
+    const sel = document.getElementById("voiceMode");
+    if (sel) { sel.value = `custom:${voiceId}`; onVoiceModeChange(); }
+    closeModal("cloneVoiceModal");
+    showNoticeToast("✅ Đã chọn giọng AI Clone riêng!");
+}
+async function deleteCustomVoice(voiceId, btnEl) {
+    const key = `cv_${voiceId}`;
+    if (!deleteConfirmTimers[key]) {
+        if (btnEl) { btnEl.classList.add("btn-warn-confirm"); btnEl.textContent = "Xóa?"; }
+        deleteConfirmTimers[key] = setTimeout(() => {
+            delete deleteConfirmTimers[key];
+            if (btnEl) { btnEl.classList.remove("btn-warn-confirm"); btnEl.textContent = "🗑️"; }
+        }, 3500);
+        return;
+    }
+    clearTimeout(deleteConfirmTimers[key]); delete deleteConfirmTimers[key];
+    customVoicesList = customVoicesList.filter(v => v.voice_id !== voiceId);
+    saveCustomVoicesMeta(); populateCustomVoicesDropdown(); renderSavedCustomVoices();
+    await idbDeleteVoiceBlob(voiceId);
+    const url = getCleanApiUrl();
+    if (url) {
+        try { await fetch(`${url}/api/custom_voices/${encodeURIComponent(voiceId)}`, { method: "DELETE", headers: getTunnelHeaders(url) }); } catch (e) {}
+    }
+    onVoiceModeChange();
+    showNoticeToast("🗑️ Đã xóa giọng mẫu!");
+}
+
+function selectSubStyle(styleKey) {
+    selectedSubStyle = styleKey || "mac_dinh";
+    document.querySelectorAll(".sub-style-card").forEach(el => el.classList.toggle("active", el.dataset.style === selectedSubStyle));
+    markSubtitleNeedsReRender();
+}
+function markSubtitleNeedsReRender() {
+    if (!focusedJobId || !lastJobStatusData?.has_clean_video) return;
+    const rb = document.getElementById("reRenderSubBtn");
+    const db = document.getElementById("reDubBtn");
+    if (rb) rb.style.display = "inline-flex";
+    if (db) db.style.display = "inline-flex";
+}
+
+/* ============================================================================
+ * 8. UPLOAD CHUNK AN TOÀN & KHỞI CHẠY 10 NẤC
+ * ============================================================================ */
+function buildPipelineConfig() {
+    saveAiKeys(false);
+    const vp = resolveSelectedVoicePayload();
+    const vocalMode = document.getElementById("vocalRemoveMode")?.value || "htdemucs_strict";
+    const dubEnabled = Boolean(document.getElementById("dubbingToggle")?.checked);
+    const dubPct = Number(document.getElementById("dubVolume")?.value || 155);
+    const origPct = Number(document.getElementById("origVolume")?.value || 65);
+    const useVision = Boolean(document.getElementById("useVisionToggle")?.checked);
+    let provider = document.getElementById("aiProviderSelect")?.value || "auto";
+    if (provider === "groq_first") provider = useVision && getCleanKeysArray("gemini").length ? "auto" : "groq";
+    if (!useVision && provider === "auto" && getCleanKeysArray("groq").length) provider = "groq";
+
+    return {
+        src_lang: document.getElementById("srcLang")?.value || "auto",
+        tgt_lang: document.getElementById("tgtLang")?.value || "vi",
+        use_vision: useVision,
+        video_quality: document.getElementById("videoQuality")?.value || "balanced",
+        voice_mode: vp.voice_mode,
+        custom_voice: vp.custom_voice,
+        dub_gain: dubEnabled ? Number((dubPct / 100.0).toFixed(2)) : 0.0,
+        bg_gain: vocalMode === "mute_orig" ? 0.0 : Number((origPct / 100.0).toFixed(2)),
+        strict_bleed_removal: vocalMode !== "htdemucs_std",
+        voice_clarity: "studio_clear",
+        max_speed: 1.90,
+        erase_mode: document.getElementById("eraseMode")?.value || "xoa_ai_lama",
+        burn_sub: Boolean(document.getElementById("burnSubToggle")?.checked),
+        sub_style: selectedSubStyle || "mac_dinh",
+        sub_position: document.getElementById("subPosition")?.value || "bottom",
+        sub_scale: Number((Number(document.getElementById("subScale")?.value || 100) / 100.0).toFixed(2)),
+        logo_boxes: logoBoxes.slice(),
+        provider,
+        gemini_keys_csv: getCleanKeysArray("gemini").join(","),
+        groq_keys_csv: getCleanKeysArray("groq").join(","),
+    };
+}
+
+function saveActiveJobsList(ids) {
+    const uniq = Array.from(new Set(ids.filter(Boolean)));
+    safeStorageSet(ACTIVE_JOBS_KEY, JSON.stringify(uniq), 30);
+    if (uniq.length) safeStorageSet(ACTIVE_JOB_KEY, uniq[0], 30);
+    else safeStorageRemove(ACTIVE_JOB_KEY);
+}
+function loadActiveJobsList() {
+    try {
+        const arr = JSON.parse(safeStorageGet(ACTIVE_JOBS_KEY) || "[]");
+        if (Array.isArray(arr)) return arr.filter(Boolean);
+    } catch (e) {}
+    const single = safeStorageGet(ACTIVE_JOB_KEY);
+    return single ? [single] : [];
 }
 function restoreStartBtnIfIdle() {
     const btn = document.getElementById("startBtn");
-    if (btn && activeUploadStates.size === 0) { btn.disabled = false; btn.textContent = "🚀 Bắt Đầu Gemini Vision & AI Clone (10 Nấc)"; }
+    if (!btn) return;
+    const uploading = activeUploadStates.size > 0;
+    btn.disabled = uploading;
+    btn.textContent = uploading ? "⏳ Đang gửi video lên Colab..." : "🚀 Bắt Đầu Gemini Vision & AI Clone (10 Nấc)";
 }
-function getStoredActiveJobsList() { try { return JSON.parse(safeStorageGet(ACTIVE_JOBS_KEY) || "[]"); } catch (e) { return []; } }
-function saveActiveJobsList() {
-    const ids = Array.from(new Set([...Array.from(activeJobPollers.keys()), ...Array.from(activeUploadStates.keys())]));
-    safeStorageSet(ACTIVE_JOBS_KEY, JSON.stringify(ids), 7);
-    if (ids[0]) safeStorageSet(ACTIVE_JOB_KEY, ids[0], 7); else safeStorageRemove(ACTIVE_JOB_KEY);
-}
-function resumeStoredActiveJobs() {
-    const url = getCleanApiUrl(); if (!url) return;
-    getStoredActiveJobsList().forEach(jid => { if (jid && !activeJobPollers.has(jid)) pollJobStatus(jid); });
+function updateBgJobsHint() {
+    const row = document.getElementById("bgJobsHintRow");
+    if (!row) return;
+    const ids = Array.from(new Set([...activeUploadStates.keys(), ...activeJobPollers.keys()]));
+    if (!ids.length) { row.style.display = "none"; row.innerHTML = ""; return; }
+    row.style.display = "flex";
+    row.innerHTML = `<span>⚡ Đang có <b>${ids.length}</b> tác vụ chạy nền.</span><button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:11px;" onclick="switchTab('watch', {keepWatchPanels:true}); showProgressPanel('${escapeAttr(ids[0])}');">Xem tiến trình</button>`;
 }
 
-/* UPLOAD CHUNK XHR TƯƠNG THÍCH COLAB v4.2 (upload_id + reset + kiểm tra complete) */
-function uploadSingleChunkXHR(url, jobId, chunkBlob, offset, totalSize, uploadId, isReset, onProg, stateRef) {
+function sendChunkXhr(url, fd, uploadState, onProg) {
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        if (stateRef) stateRef.xhr = xhr;
-        let settled = false;
-        const done = (fn, v) => { if (settled) return; settled = true; clearTimeout(st); if (stateRef?.xhr === xhr) stateRef.xhr = null; fn(v); };
-        const st = setTimeout(() => { try { xhr.abort(); } catch (e) {} done(reject, new Error("Timeout 45s.")); }, 45000);
+        uploadState.xhr = xhr;
         xhr.open("POST", `${url}/api/upload_chunk`, true);
-        xhr.timeout = 45000;
-        const th = getTunnelHeaders(url); Object.keys(th).forEach(k => { try { xhr.setRequestHeader(k, th[k]); } catch (e) {} });
+        const th = getTunnelHeaders(url);
+        Object.keys(th).forEach(k => xhr.setRequestHeader(k, th[k]));
+        xhr.timeout = 90000;
         xhr.upload.onprogress = e => { if (e.lengthComputable && onProg) onProg(e.loaded); };
         xhr.onload = () => {
-            let p = {}; try { p = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
-            if (xhr.status >= 200 && xhr.status < 300 && p.ok) done(resolve, p);
-            else done(reject, new Error(p.error || `HTTP ${xhr.status}`));
+            let data = {};
+            try { data = JSON.parse(xhr.responseText || "{}"); } catch (err) {}
+            if (xhr.status >= 200 && xhr.status < 300 && data.ok) resolve(data);
+            else reject(new Error(data.error || `HTTP ${xhr.status}`));
         };
-        xhr.onerror = () => done(reject, new Error("Mạng gián đoạn."));
-        xhr.ontimeout = () => done(reject, new Error("Gửi gói quá thời gian (Timeout)."));
-        xhr.onabort = () => done(reject, new Error("UPLOAD_ABORTED"));
-
-        const fd = new FormData();
-        fd.append("job_id", jobId);
-        fd.append("upload_id", uploadId);
-        fd.append("offset", String(offset));
-        fd.append("total_size", String(totalSize));
-        if (isReset) fd.append("reset", "1");
-        fd.append("chunk", chunkBlob, "chunk.bin");
+        xhr.onerror = () => reject(new Error("Mất kết nối mạng khi gửi chunk"));
+        xhr.ontimeout = () => reject(new Error("Hết thời gian chờ gửi chunk"));
+        xhr.onabort = () => reject(new Error("Đã hủy tải lên"));
         xhr.send(fd);
     });
 }
 
-/* CHUẨN HÓA MÃ NGÔN NGỮ & THU THẬP CẤU HÌNH CHO COLAB v4.2 */
-function normalizeSrcLangForColab(rawLang) {
-    const s = String(rawLang || "auto").trim().toLowerCase();
-    if (!s || s === "auto") return "auto";
-    if (s.startsWith("zh")) return "zh";
-    if (s.includes("-")) return s.split("-")[0];
-    return s;
-}
-function collectCurrentJobConfig(customVoiceObj = null) {
-    const rawVoiceMode = document.getElementById("voiceMode")?.value || "mimic_orig";
-    let voiceMode = rawVoiceMode;
-    let customVoice = customVoiceObj;
-    if (rawVoiceMode.startsWith("custom_idx_")) {
-        const idx = Number(rawVoiceMode.replace("custom_idx_", ""));
-        customVoice = customVoice || selectedCustomVoice || getSavedCustomVoices()[idx] || null;
-        voiceMode = "custom";
-    }
-    const vocalRemoveMode = document.getElementById("vocalRemoveMode")?.value || "htdemucs_strict";
-    const dubEnabled = Boolean(document.getElementById("dubbingToggle")?.checked);
-    const origVolPct = Number(document.getElementById("origVolume")?.value ?? 65);
-    const dubVolPct = Number(document.getElementById("dubVolume")?.value ?? 155);
-    const subScalePct = Number(document.getElementById("subScale")?.value ?? 100);
-    return {
-        src_lang: normalizeSrcLangForColab(document.getElementById("srcLang")?.value || "auto"),
-        tgt_lang: document.getElementById("tgtLang")?.value || "vi",
-        voice_mode: voiceMode,
-        custom_voice: customVoice,
-        use_vision: Boolean(document.getElementById("useVisionToggle")?.checked),
-        video_quality: document.getElementById("videoQuality")?.value || "balanced",
-        dubbing_enabled: dubEnabled,
-        dub_vol: dubEnabled ? +(dubVolPct / 100).toFixed(2) : 0.0,
-        bg_vol: vocalRemoveMode === "mute_orig" ? 0.0 : +(origVolPct / 100).toFixed(2),
-        strict_bleed_suppress: vocalRemoveMode !== "htdemucs_std",
-        remove_orig_voice: Boolean(document.getElementById("removeOrigVoice")?.checked),
-        duck_bg: Boolean(document.getElementById("duckBgDuringDub")?.checked),
-        anti_clipping: Boolean(document.getElementById("antiClipping")?.checked),
-        strict_clone: Boolean(document.getElementById("strictClone")?.checked),
-        voice_clarity: "studio_clear",
-        erase_mode: document.getElementById("eraseMode")?.value || "xoa_ai_lama",
-        sub_style: selectedSubStyle || "mac_dinh",
-        sub_position: document.getElementById("subPosition")?.value || "bottom",
-        sub_scale: +(subScalePct / 100).toFixed(2),
-        burn_sub: Boolean(document.getElementById("burnSubToggle")?.checked),
-        ai_provider: document.getElementById("aiProviderSelect")?.value || "auto",
-        gemini_keys_csv: getCleanKeysArray("gemini").join(","),
-        groq_keys_csv: getCleanKeysArray("groq").join(","),
-        logo_boxes: logoBoxes.slice(),
-    };
-}
-
-/* KHỞI CHẠY TẢI VIDEO LÊN (CHUNK 1.5MB) & GỌI /api/process */
 async function startProcessing() {
-    if (!isUserAuthenticated()) return updateAuthUI();
     const url = getCleanApiUrl();
-    if (!url) { showNoticeToast("⚠️ Vui lòng kết nối máy chủ AI ở tab Cài đặt trước!"); return switchTab("settings"); }
-    if (!selectedFile) return showNoticeToast("⚠️ Hãy chọn 1 video trước khi bắt đầu!");
+    if (!url) { showNoticeToast("⚠️ Vui lòng kết nối máy chủ AI ở tab Cài đặt!"); return switchTab("settings"); }
+    if (!selectedFile) return showNoticeToast("⚠️ Vui lòng chọn một video trước!");
 
-    saveAiKeys(false);
-    const fileToSend = selectedFile;
-    const jobTitle = fileToSend.name || "Video Studio";
+    const okSrv = await checkServer(false);
+    if (!okSrv) return showNoticeToast("❌ Máy chủ AI chưa phản hồi. Kiểm tra link Colab!");
+
     const jobId = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     const uploadId = `up_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    const cfg = collectCurrentJobConfig();
-
-    const startBtn = document.getElementById("startBtn");
-    if (startBtn) { startBtn.disabled = true; startBtn.textContent = "⏳ Đang gửi video lên Colab..."; }
-
+    const cfg = buildPipelineConfig();
+    const totalSize = selectedFile.size;
     const upState = { cancelled: false, xhr: null, lastStatus: null };
     activeUploadStates.set(jobId, upState);
     activeProcessingJobId = jobId;
-    saveActiveJobsList();
+    jobProgressFloor.set(jobId, 0);
+    restoreStartBtnIfIdle();
     updateBgJobsHint();
 
-    switchTab("watch", { skipSync: true });
+    saveActiveJobsList([...loadActiveJobsList(), jobId]);
+    upsertHistoryItem({ job_id: jobId, filename: selectedFile.name, status: "uploading", progress: 1, step: 1, created_at: new Date().toLocaleString("vi-VN") });
+
+    switchTab("watch", { keepWatchPanels: true, skipSync: true });
+    hideVideoPlayerPanel();
+    renderInitialSteps10List();
     showProgressPanel(jobId);
 
-    const makeUploadStatus = (upPct, detailMsg, overallPct, st = "processing", extraSub1c = null) => ({
-        job_id: jobId,
-        title: jobTitle,
-        status: st,
-        step_index: 1,
-        progress: Math.max(0, Math.min(100, overallPct)),
-        message: detailMsg,
-        step_percents: { "1": Math.min(99, Math.round(10 + upPct * 0.85)) },
-        step_details: { "1": detailMsg },
-        step_sub_details: {
-            "1": [
-                { id: "1a", label: "Đọc & kiểm tra video gốc", pct: 100, status: "done", detail: `${fileToSend.name} (${(fileToSend.size / 1048576).toFixed(1)} MB)` },
-                { id: "1b", label: "Gửi gói dữ liệu lên Colab", pct: Math.round(upPct), status: upPct >= 100 ? "done" : (st === "error" ? "error" : "active"), detail: detailMsg },
-                extraSub1c || { id: "1c", label: "Ghép tệp & ffprobe HD", pct: 0, status: "pending", detail: "Đang chờ tải xong..." },
+    const pushUploadStatus = (pct, detail, subStatus = "running") => {
+        const s = adaptColabStatus({
+            job_id: jobId, filename: selectedFile.name, status: "processing", step: 1,
+            progress: Math.min(9, Math.max(1, Math.round(pct * 0.09))),
+            step_progress: pct, step_detail: detail,
+            substeps: [
+                { id: "1a", label: "Đọc & kiểm tra video gốc", status: "done", percent: 100, detail: `${selectedFile.name} (${(totalSize / (1024 * 1024)).toFixed(1)} MB)` },
+                { id: "1b", label: "Gửi gói dữ liệu lên Colab", status: subStatus, percent: pct, detail },
+                { id: "1c", label: "Ghép tệp & ffprobe HD", status: pct >= 100 ? "running" : "pending", percent: pct >= 100 ? 40 : 0, detail: "" },
             ]
-        }
-    });
+        });
+        upState.lastStatus = s; jobStatusCacheMap[jobId] = s;
+        if (viewedProgressJobId === jobId) updateCircularAndStepsUI(s);
+    };
 
     try {
-        if (cfg.voice_mode === "custom" && cfg.custom_voice) {
-            const stCv = makeUploadStatus(0, "Đang đồng bộ giọng AI Clone riêng lên Colab...", 1);
-            upState.lastStatus = stCv;
-            updateCircularAndStepsUI(stCv, { reset: true, jobId });
-            await ensureCustomVoiceSyncedToServer(url, cfg.custom_voice);
-        }
-
-        const chunkSize = 1572864; // 1.5 MB / gói
-        const totalSize = fileToSend.size;
-        const totalChunks = Math.max(1, Math.ceil(totalSize / chunkSize));
-        let lastResp = null;
-
-        const tStart = Date.now();
-        for (let i = 0; i < totalChunks; i++) {
-            if (upState.cancelled) throw new Error("UPLOAD_ABORTED");
-            const offset = i * chunkSize;
-            const end = Math.min(totalSize, offset + chunkSize);
-            const blob = fileToSend.slice(offset, end);
-            const isReset = (i === 0);
-
-            let okChunk = false;
-            let lastErr = null;
-            for (let attempt = 1; attempt <= 4; attempt++) {
-                if (upState.cancelled) throw new Error("UPLOAD_ABORTED");
+        let offset = 0;
+        let chunkIdx = 0;
+        while (offset < totalSize) {
+            if (upState.cancelled) throw new Error("Đã hủy tải lên");
+            const end = Math.min(totalSize, offset + UPLOAD_CHUNK_BYTES);
+            const slice = selectedFile.slice(offset, end);
+            const isLast = end >= totalSize;
+            let sentOk = false, lastErr = null;
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                const fd = new FormData();
+                fd.append("job_id", jobId);
+                fd.append("upload_id", uploadId);
+                fd.append("filename", selectedFile.name);
+                fd.append("offset", String(offset));
+                fd.append("total_size", String(totalSize));
+                if (chunkIdx === 0 && attempt === 1) fd.append("reset", "1");
+                if (isLast) fd.append("is_last", "1");
+                fd.append("chunk", slice, `part_${chunkIdx}.bin`);
                 try {
-                    lastResp = await uploadSingleChunkXHR(
-                        url, jobId, blob, offset, totalSize, uploadId, isReset,
-                        loaded => {
-                            const sent = Math.min(totalSize, offset + loaded);
-                            const upPct = totalSize > 0 ? (sent * 100 / totalSize) : 100;
-                            const elapsedSec = Math.max(0.2, (Date.now() - tStart) / 1000);
-                            const speedMb = ((sent / 1048576) / elapsedSec).toFixed(2);
-                            const overallPct = Math.min(5, Math.max(1, Math.round(upPct * 0.05)));
-                            const msg = `Gói ${i + 1}/${totalChunks} • ${Math.round(upPct)}% (${speedMb} MB/s)`;
-                            const stObj = makeUploadStatus(upPct, msg, overallPct);
-                            upState.lastStatus = stObj;
-                            updateCircularAndStepsUI(stObj, { jobId });
-                        },
-                        upState
-                    );
-                    okChunk = true;
-                    break;
+                    await sendChunkXhr(url, fd, upState, loaded => {
+                        const pct = Math.min(99, Math.round(((offset + loaded) / Math.max(1, totalSize)) * 100));
+                        pushUploadStatus(pct, `Đang gửi gói ${chunkIdx + 1}: ${((offset + loaded) / (1024 * 1024)).toFixed(1)}/${(totalSize / (1024 * 1024)).toFixed(1)} MB (${pct}%)`);
+                    });
+                    sentOk = true; break;
                 } catch (err) {
-                    if (err.message === "UPLOAD_ABORTED") throw err;
                     lastErr = err;
-                    const retryMsg = `Gói ${i + 1}/${totalChunks} lỗi (${err.message}) — thử lại ${attempt}/4...`;
-                    const stRetry = makeUploadStatus((offset * 100) / Math.max(1, totalSize), retryMsg, Math.min(5, Math.round((offset * 5) / Math.max(1, totalSize))));
-                    upState.lastStatus = stRetry;
-                    updateCircularAndStepsUI(stRetry, { jobId });
-                    await new Promise(r => setTimeout(r, 800 * attempt));
+                    if (upState.cancelled) throw err;
+                    if (attempt < 3) await new Promise(r => setTimeout(r, 800 * attempt));
                 }
             }
-            if (!okChunk) throw lastErr || new Error(`Không gửi được gói ${i + 1}/${totalChunks}.`);
+            if (!sentOk) throw lastErr || new Error("Gửi tệp lên Colab thất bại");
+            offset = end; chunkIdx++;
         }
-
-        if (lastResp && lastResp.complete === false) {
-            throw new Error(`Thiếu gói dữ liệu trên Colab (${lastResp.received_bytes || 0}/${lastResp.total_size || totalSize} byte). Vui lòng thử gửi lại.`);
-        }
-
-        const stProc = makeUploadStatus(100, "Tải lên 100% — đang khởi chạy pipeline v4.2...", 5, "processing", {
-            id: "1c", label: "Ghép tệp & ffprobe HD", pct: 40, status: "active", detail: "Đang gửi lệnh /api/process..."
-        });
-        upState.lastStatus = stProc;
-        updateCircularAndStepsUI(stProc, { jobId });
+        pushUploadStatus(100, "Đã gửi đủ 100% gói dữ liệu → đang khởi chạy AI...", "done");
 
         const { ok, data } = await safeFetchJson(`${url}/api/process`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ job_id: jobId, title: jobTitle, config: cfg })
+            body: JSON.stringify({ job_id: jobId, cfg }),
         });
-        if (!ok || !data.ok) throw new Error(data.error || "Không khởi chạy được pipeline trên Colab.");
-
-        upsertHistorySummary({
-            job_id: jobId,
-            title: jobTitle,
-            status: "processing",
-            percent: 5,
-            step: 1,
-            created_at: Date.now() / 1000,
-            updated_at: Date.now() / 1000,
-        });
-        renderHistoryModal();
-        showNoticeToast("🚀 Đã gửi video thành công! Máy chủ đang xử lý 10 nấc AI.");
-        pollJobStatus(jobId);
-    } catch (e) {
-        if (e.message !== "UPLOAD_ABORTED") {
-            const stErr = makeUploadStatus(0, `Lỗi tải video: ${e.message}`, 0, "error");
-            upState.lastStatus = stErr;
-            updateCircularAndStepsUI(stErr, { jobId });
-            showNoticeToast(`❌ ${e.message}`, 5500);
-        }
-    } finally {
+        if (!ok || !data.ok) throw new Error(data.error || "Không khởi chạy được tác vụ AI");
         activeUploadStates.delete(jobId);
-        saveActiveJobsList();
-        updateBgJobsHint();
         restoreStartBtnIfIdle();
+        showNoticeToast("🚀 Đã khởi chạy 10 nấc AI trên Colab!");
+        startJobPolling(jobId);
+    } catch (e) {
+        activeUploadStates.delete(jobId);
+        restoreStartBtnIfIdle();
+        updateBgJobsHint();
+        saveActiveJobsList(loadActiveJobsList().filter(id => id !== jobId));
+        upsertHistoryItem({ job_id: jobId, filename: selectedFile?.name || "video.mp4", status: "error", error: e.message });
+        renderHistoryModal();
+        const errSt = adaptColabStatus({ job_id: jobId, status: "error", step: 1, progress: 0, step_detail: `Lỗi tải lên: ${e.message}`, error: e.message });
+        jobStatusCacheMap[jobId] = errSt;
+        if (viewedProgressJobId === jobId) updateCircularAndStepsUI(errSt);
+        showNoticeToast(`❌ ${e.message}`, 5000);
     }
 }
 
-/* THEO DÕI TIẾN TRÌNH (/api/status/<job_id>) */
-function pollJobStatus(jobId) {
+/* ============================================================================
+ * 9. THEO DÕI TIẾN TRÌNH 10 NẤC & POLLING
+ * ============================================================================ */
+function renderInitialSteps10List() {
+    const box = document.getElementById("steps10List");
+    if (!box) return;
+    box.innerHTML = TEN_STEPS_META.map(m => {
+        const subs = STEP_SUBSTEPS_LABELS[m.idx] || [];
+        return `
+            <div class="step10-item" id="step10Item_${m.idx}">
+                <div class="step10-top">
+                    <span>${escapeHtml(m.title)}</span>
+                    <div class="step10-meta-right">
+                        <span class="step10-time" id="step10Time_${m.idx}">--</span>
+                        <span id="step10Pct_${m.idx}">0%</span>
+                    </div>
+                </div>
+                <div class="step10-detail" id="step10Detail_${m.idx}">Đang chờ...</div>
+                <div class="step10-bar"><div class="step10-bar-fill" id="step10Bar_${m.idx}"></div></div>
+                <div class="step10-sublist" id="step10Sublist_${m.idx}">${subs.map(([sid, slbl]) => `
+                    <div class="step10-subitem" id="subItem_${sid}">
+                        <div class="step10-subtop">
+                            <span>${escapeHtml(slbl)}</span>
+                            <div class="step10-submeta"><span>0%</span></div>
+                        </div>
+                        <div class="step10-subdetail"></div>
+                        <div class="step10-subbar"><div class="step10-subbar-fill"></div></div>
+                    </div>
+                `).join("")}</div>
+            </div>
+        `;
+    }).join("");
+}
+
+function updateCircularAndStepsUI(rawStatus) {
+    const st = adaptColabStatus(rawStatus);
+    if (!st) return;
+    const jid = st.job_id || viewedProgressJobId;
+    const isDone = st.status === "done" || st.status === "completed";
+    const isErr = st.status === "error";
+    const isPaused = st.status === "paused";
+    const prevFloor = jobProgressFloor.get(jid) || 0;
+    let pct = Math.max(0, Math.min(100, Number(st.progress || 0)));
+    if (isDone) pct = 100;
+    else if (!isErr && !isPaused && pct < prevFloor) pct = prevFloor;
+    jobProgressFloor.set(jid, pct);
+
+    const fg = document.getElementById("circleFg");
+    if (fg) fg.style.strokeDashoffset = String((326.7 * (1 - pct / 100)).toFixed(2));
+    const pctTxt = document.getElementById("circlePctText");
+    if (pctTxt) pctTxt.textContent = `${pct}%`;
+    const stepTxt = document.getElementById("circleStepText");
+    if (stepTxt) stepTxt.textContent = isDone ? "Hoàn tất" : `Nấc ${st.step_index}/10`;
+    const msgEl = document.getElementById("liveStatusMsg");
+    if (msgEl) msgEl.textContent = st.error && isErr ? `❌ ${st.error}` : (st.step_detail || "Đang xử lý...");
+    const badge = document.getElementById("activeJobBadge");
+    if (badge) badge.textContent = isDone ? "✅ Hoàn tất" : (isErr ? "❌ Lỗi" : (isPaused ? "⏸ Tạm dừng" : `Đang chạy (${jid.slice(-5)})`));
+    const prBtn = document.getElementById("pauseResumeBtn");
+    if (prBtn) {
+        if (isDone) prBtn.style.display = "none";
+        else {
+            prBtn.style.display = "inline-flex";
+            prBtn.textContent = (isPaused || isErr) ? "▶️ Tiếp tục từ Checkpoint" : "⏸ Tạm dừng";
+        }
+    }
+
+    if (!document.getElementById("steps10List")?.children?.length) renderInitialSteps10List();
+    for (let i = 1; i <= 10; i++) {
+        const card = document.getElementById(`step10Item_${i}`);
+        const pctEl = document.getElementById(`step10Pct_${i}`);
+        const detEl = document.getElementById(`step10Detail_${i}`);
+        const barEl = document.getElementById(`step10Bar_${i}`);
+        const timeEl = document.getElementById(`step10Time_${i}`);
+        const subBox = document.getElementById(`step10Sublist_${i}`);
+        if (!card) continue;
+
+        card.classList.remove("active", "done", "error");
+        let sPct = 0;
+        if (isDone || i < st.step_index) {
+            card.classList.add("done"); sPct = 100;
+            if (detEl && !st.step_details[String(i)]) detEl.textContent = "Đã hoàn tất.";
+        } else if (i === st.step_index) {
+            sPct = Number(st.step_percents[String(i)] ?? st.step_progress ?? 0);
+            if (isErr) card.classList.add("error");
+            else if (isDone) card.classList.add("done");
+            else card.classList.add("active");
+            if (detEl) detEl.textContent = st.step_details[String(i)] || st.step_detail || "Đang xử lý...";
+        } else {
+            sPct = 0;
+            if (detEl) detEl.textContent = "Đang chờ...";
+        }
+        if (pctEl) pctEl.textContent = `${sPct}%`;
+        if (barEl) barEl.style.width = `${sPct}%`;
+        if (timeEl) timeEl.textContent = fmtElapsedShort(st.step_elapsed[String(i)]);
+
+        const liveSubs = st.step_sub_details[String(i)];
+        if (subBox && Array.isArray(liveSubs) && liveSubs.length) {
+            subBox.innerHTML = liveSubs.map(sub => {
+                const sc = sub.status || "pending";
+                const lblTime = sub.elapsed_s > 0 ? ` • ${fmtElapsedShort(sub.elapsed_s)}` : "";
+                const pText = sc === "skipped" ? "Bỏ qua" : (sc === "done" ? "100%" : `${sub.pct}%`);
+                return `
+                    <div class="step10-subitem ${escapeAttr(sc)}">
+                        <div class="step10-subtop">
+                            <span>${escapeHtml(sub.label || sub.id)}</span>
+                            <div class="step10-submeta"><span>${pText}${lblTime}</span></div>
+                        </div>
+                        ${sub.detail ? `<div class="step10-subdetail">${escapeHtml(sub.detail)}</div>` : ""}
+                        <div class="step10-subbar"><div class="step10-subbar-fill" style="width:${sc === "done" || sc === "skipped" ? 100 : sub.pct}%"></div></div>
+                    </div>
+                `;
+            }).join("");
+        }
+    }
+}
+
+function startJobPolling(jobId) {
     if (!jobId) return;
-    if (activeJobPollers.has(jobId)) return;
-    activeProcessingJobId = jobId;
-    saveActiveJobsList();
-    updateBgJobsHint();
-
-    const tick = async () => {
-        const url = getCleanApiUrl();
-        if (!url) return;
+    if (activeJobPollers.has(jobId)) clearInterval(activeJobPollers.get(jobId));
+    const pollOnce = async () => {
+        const url = getCleanApiUrl(); if (!url) return;
         try {
-            const { ok, data } = await safeFetchJson(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
-            if (!ok || !data.ok) return;
-            const adapted = adaptColabStatus(data);
-            jobStatusCacheMap[jobId] = adapted;
-            upsertHistorySummary(adapted);
-            updateCircularAndStepsUI(adapted, { jobId });
-            renderHistoryModal();
+            const { ok, status, data } = await safeFetchJson(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
+            if (status === 404) {
+                clearInterval(activeJobPollers.get(jobId)); activeJobPollers.delete(jobId);
+                saveActiveJobsList(loadActiveJobsList().filter(id => id !== jobId));
+                updateBgJobsHint(); return;
+            }
+            if (!ok) return;
+            const norm = adaptColabStatus(data);
+            jobStatusCacheMap[jobId] = norm;
+            if (norm.ai_models) renderAiModelsList(norm.ai_models);
+            if (norm.drive_storage) updateDriveStorageUI(norm.drive_storage);
+            upsertHistoryItem(norm);
+            if (viewedProgressJobId === jobId) updateCircularAndStepsUI(norm);
 
-            if (adapted.status === "completed") {
-                stopJobPoller(jobId);
-                showNoticeToast(`✅ Hoàn tất video: ${adapted.title || jobId}!`, 4500);
-                // Nếu người dùng đang mở bảng tiến trình của job này thì tự động chuyển sang trình phát thành phẩm
-                if (viewedProgressJobId === jobId || currentActiveTab === "watch") {
-                    openHistoryJob(jobId);
+            if (norm.status === "done" || norm.status === "completed") {
+                clearInterval(activeJobPollers.get(jobId)); activeJobPollers.delete(jobId);
+                saveActiveJobsList(loadActiveJobsList().filter(id => id !== jobId));
+                updateBgJobsHint(); renderHistoryModal();
+                showNoticeToast(`🎉 Hoàn tất video: ${norm.filename || jobId}!`, 5000);
+                if (currentActiveTab === "watch" && (viewedProgressJobId === jobId || !focusedJobId)) {
+                    openJobResult(jobId);
                 }
-            } else if (adapted.status === "error") {
-                stopJobPoller(jobId);
-                showNoticeToast(`❌ Lỗi xử lý: ${adapted.error || adapted.message || "Không rõ"}`, 6000);
-            } else if (adapted.status === "paused" || adapted.status === "interrupted") {
-                stopJobPoller(jobId);
-                showNoticeToast(adapted.status === "paused" ? "⏸ Đã tạm dừng tác vụ." : "⚠️ Tác vụ bị gián đoạn — bấm Tiếp tục để chạy lại từ checkpoint.", 5000);
+            } else if (norm.status === "error" || norm.status === "paused") {
+                clearInterval(activeJobPollers.get(jobId)); activeJobPollers.delete(jobId);
+                updateBgJobsHint(); renderHistoryModal();
             }
         } catch (e) {}
     };
-    tick();
-    const tid = setInterval(tick, 2200);
+    const tid = setInterval(pollOnce, 2200);
     activeJobPollers.set(jobId, tid);
-}
-function stopJobPoller(jobId) {
-    const tid = activeJobPollers.get(jobId);
-    if (tid) { clearInterval(tid); activeJobPollers.delete(jobId); }
-    saveActiveJobsList();
     updateBgJobsHint();
+    pollOnce();
 }
-
+function resumeStoredActiveJobs() {
+    const ids = loadActiveJobsList();
+    ids.forEach(id => {
+        if (!activeJobPollers.has(id) && !activeUploadStates.has(id)) startJobPolling(id);
+    });
+}
 async function togglePauseResumeActiveJob() {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ AI!");
+    const url = getCleanApiUrl();
     const jid = viewedProgressJobId || activeProcessingJobId;
-    if (!jid) return;
-    const cached = jobStatusCacheMap[jid] || lastJobStatusData;
-    const st = cached?.status || "processing";
-    if (st === "paused" || st === "interrupted") {
-        await resumeJobById(jid);
-    } else if (st === "processing") {
-        try {
-            const { ok, data } = await safeFetchJson(`${url}/api/jobs/${encodeURIComponent(jid)}/pause`, { method: "POST" });
-            if (!ok || !data.ok) throw new Error(data.error || "Không tạm dừng được");
-            showNoticeToast("⏸ Đã gửi lệnh tạm dừng (sẽ dừng sau bước hiện tại)...");
-            if (jobStatusCacheMap[jid]) {
-                jobStatusCacheMap[jid].pause_requested = true;
-                updateCircularAndStepsUI(jobStatusCacheMap[jid], { jobId: jid });
-            }
-        } catch (e) { showNoticeToast("❌ " + e.message); }
-    }
-}
-async function resumeJobById(jid) {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI trước!");
+    if (!url || !jid) return;
+    const cur = jobStatusCacheMap[jid];
+    const isStopped = cur?.status === "paused" || cur?.status === "error";
     try {
-        saveAiKeys(false);
-        // Gửi kèm API keys trong RAM cho v4.2 (vì meta.json không còn lưu API key)
-        const { ok, data } = await safeFetchJson(`${url}/api/jobs/${encodeURIComponent(jid)}/resume`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                gemini_keys_csv: getCleanKeysArray("gemini").join(","),
-                groq_keys_csv: getCleanKeysArray("groq").join(","),
-            }),
-        });
-        if (!ok || !data.ok) throw new Error(data.error || "Không thể tiếp tục job.");
-        showNoticeToast("▶️ Đang tiếp tục xử lý từ checkpoint...");
-        switchTab("watch", { skipSync: true });
-        showProgressPanel(jid);
-        pollJobStatus(jid);
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
+        if (isStopped) {
+            const cfg = buildPipelineConfig();
+            const { ok, data } = await safeFetchJson(`${url}/api/resume/${encodeURIComponent(jid)}`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cfg }),
+            });
+            if (!ok || !data.ok) throw new Error(data.error || "Không tiếp tục được");
+            showNoticeToast("▶️ Đang tiếp tục từ Checkpoint...");
+            startJobPolling(jid);
+        } else {
+            await safeFetchJson(`${url}/api/pause/${encodeURIComponent(jid)}`, { method: "POST" });
+            showNoticeToast("⏸ Đã gửi yêu cầu tạm dừng sau nấc hiện tại...");
+        }
+    } catch (e) { showNoticeToast(`❌ ${e.message}`); }
+}
+function downloadCheckpointZip() {
+    const url = getCleanApiUrl();
+    const jid = viewedProgressJobId || focusedJobId;
+    if (!url || !jid) return showNoticeToast("⚠️ Chưa chọn tác vụ!");
+    window.open(`${url}/api/checkpoint/${encodeURIComponent(jid)}`, "_blank", "noopener,noreferrer");
 }
 
-async function downloadCheckpointZip() {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ AI!");
-    const jid = viewedProgressJobId || activeProcessingJobId || focusedJobId;
-    if (!jid) return showNoticeToast("⚠️ Chưa có tác vụ nào đang chọn.");
-    try {
-        showNoticeToast("📦 Đang tải gói checkpoint (.zip)...");
-        const res = await fetch(`${url}/api/checkpoint/${encodeURIComponent(jid)}`, { headers: getTunnelHeaders(url) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
-        const a = document.createElement("a");
-        const objUrl = URL.createObjectURL(blob);
-        a.href = objUrl; a.download = `checkpoint_${jid}.zip`;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-        showNoticeToast("✅ Đã tải xong checkpoint ZIP!");
-    } catch (e) { showNoticeToast("❌ Lỗi tải checkpoint: " + e.message); }
-}
-
-/* LỊCH SỬ & ĐỒNG BỘ COLAB */
+/* ============================================================================
+ * 10. LỊCH SỬ VIDEO & ĐỒNG BỘ SERVER
+ * ============================================================================ */
 function loadLocalHistory() {
     try {
-        const arr = JSON.parse(safeStorageGet(HISTORY_KEY) || "[]");
-        jobHistory = Array.isArray(arr) ? arr : [];
+        const parsed = JSON.parse(safeStorageGet(HISTORY_KEY) || "[]");
+        jobHistory = Array.isArray(parsed) ? parsed : [];
     } catch (e) { jobHistory = []; }
+    updateHistoryCounters();
 }
 function saveLocalHistory() {
     safeStorageSet(HISTORY_KEY, JSON.stringify(jobHistory.slice(0, 40)), 365);
+    updateHistoryCounters();
 }
-function upsertHistorySummary(item) {
+function updateHistoryCounters() {
+    const n = jobHistory.length;
+    const fc = document.getElementById("featVideoCount");
+    const wc = document.getElementById("watchHistoryCountBadge");
+    if (fc) fc.textContent = String(n);
+    if (wc) wc.textContent = `${n} video`;
+}
+function upsertHistoryItem(item) {
     if (!item || !item.job_id) return;
     const idx = jobHistory.findIndex(x => x.job_id === item.job_id);
-    const merged = {
-        ...(idx >= 0 ? jobHistory[idx] : {}),
+    const slim = {
         job_id: item.job_id,
-        title: item.title || (idx >= 0 ? jobHistory[idx].title : item.job_id),
-        status: item.status || (idx >= 0 ? jobHistory[idx].status : "processing"),
-        percent: item.percent !== undefined ? Number(item.percent) : (item.progress !== undefined ? Number(item.progress) : (idx >= 0 ? jobHistory[idx].percent : 0)),
-        step: item.step !== undefined ? Number(item.step) : (item.step_index !== undefined ? Number(item.step_index) : (idx >= 0 ? jobHistory[idx].step : 1)),
-        duration: item.duration ?? (idx >= 0 ? jobHistory[idx].duration : 0),
-        video_w: item.video_w ?? (idx >= 0 ? jobHistory[idx].video_w : 0),
-        video_h: item.video_h ?? (idx >= 0 ? jobHistory[idx].video_h : 0),
-        segments_count: item.segments_count ?? (Array.isArray(item.segments) ? item.segments.length : (idx >= 0 ? jobHistory[idx].segments_count : 0)),
-        has_final: item.has_final ?? (item.status === "completed" ? true : (idx >= 0 ? jobHistory[idx].has_final : false)),
-        created_at: item.created_at ?? (idx >= 0 ? jobHistory[idx].created_at : Date.now() / 1000),
-        updated_at: item.updated_at ?? Date.now() / 1000,
+        filename: item.filename || "video.mp4",
+        status: item.status || "queued",
+        progress: Number(item.progress ?? (item.status === "done" ? 100 : 0)),
+        step: Number(item.step_index ?? item.step ?? 1),
+        created_at: item.created_at || "",
+        duration: Number(item.duration || 0),
+        has_output: Boolean(item.has_output || item.status === "done"),
+        trans_engine: item.trans_engine || "",
+        error: item.error || "",
     };
-    if (idx >= 0) jobHistory[idx] = merged;
-    else jobHistory.unshift(merged);
-    jobHistory.sort((a, b) => Number(b.updated_at || b.created_at || 0) - Number(a.updated_at || a.created_at || 0));
+    if (idx >= 0) jobHistory[idx] = { ...jobHistory[idx], ...slim };
+    else jobHistory.unshift(slim);
     saveLocalHistory();
 }
 async function syncJobsFromServer(manual = false) {
     const url = getCleanApiUrl(); if (!url) return;
     try {
         const { ok, data } = await safeFetchJson(`${url}/api/jobs?_t=${Date.now()}`);
-        if (!ok || !data.ok || !Array.isArray(data.jobs)) return;
+        if (!ok || !Array.isArray(data.jobs)) return;
         data.jobs.forEach(j => {
-            upsertHistorySummary(j);
-            if (j.status === "processing" && !activeJobPollers.has(j.job_id)) {
-                pollJobStatus(j.job_id);
-            }
+            upsertHistoryItem(j);
+            if (j.status === "processing" && !activeJobPollers.has(j.job_id)) startJobPolling(j.job_id);
         });
         renderHistoryModal();
-        if (manual) showNoticeToast(`🔄 Đã đồng bộ ${data.jobs.length} video từ máy chủ!`);
+        if (manual) showNoticeToast(`✅ Đã đồng bộ ${data.jobs.length} tác vụ từ Colab!`);
     } catch (e) {
-        if (manual) showNoticeToast("❌ Không đồng bộ được: " + e.message);
+        if (manual) showNoticeToast(`❌ Lỗi đồng bộ: ${e.message}`);
     }
 }
 function renderHistoryModal() {
-    const container = document.getElementById("watchHistoryListContainer");
-    const cntBadge = document.getElementById("watchHistoryCountBadge");
-    const featCnt = document.getElementById("featVideoCount");
-    const n = jobHistory.length;
-    if (cntBadge) cntBadge.textContent = `${n} video`;
-    if (featCnt) featCnt.textContent = String(n);
-    if (!container) return;
-    if (!n) {
-        container.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px 8px;">Chưa có video nào. Hãy qua tab <b>Chức năng</b> để tải video lên và bắt đầu!</div>`;
+    const box = document.getElementById("watchHistoryListContainer");
+    if (!box) return;
+    updateHistoryCounters();
+    if (!jobHistory.length) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">Chưa có video nào. Hãy chuyển sang tab <b>Chức năng</b> để bắt đầu làm video!</div>`;
         return;
     }
-    const statusBadgeHtml = st => {
-        if (st === "completed") return `<span style="color:var(--success);font-weight:800;">✓ Hoàn tất</span>`;
-        if (st === "processing") return `<span style="color:var(--primary);font-weight:800;">⏳ Đang chạy</span>`;
-        if (st === "paused") return `<span style="color:var(--warning);font-weight:800;">⏸ Tạm dừng</span>`;
-        if (st === "interrupted") return `<span style="color:var(--warning);font-weight:800;">⚠️ Gián đoạn</span>`;
-        return `<span style="color:var(--danger);font-weight:800;">✕ Lỗi</span>`;
-    };
-    container.innerHTML = jobHistory.map(j => {
-        const metaParts = [];
-        if (j.video_w && j.video_h) metaParts.push(`${j.video_w}x${j.video_h}`);
-        if (j.duration) metaParts.push(`${Number(j.duration).toFixed(1)}s`);
-        if (j.segments_count) metaParts.push(`${j.segments_count} câu`);
-        metaParts.push(`${Number(j.percent || 0)}%`);
-        let actionBtn = "";
-        if (j.status === "completed" || j.has_final) {
-            actionBtn = `<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:11.5px;" onclick="openHistoryJob('${escapeAttr(j.job_id)}')">▶ Xem</button>`;
-        } else if (j.status === "paused" || j.status === "interrupted") {
-            actionBtn = `<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:11.5px;" onclick="resumeJobById('${escapeAttr(j.job_id)}')">▶️ Tiếp tục</button>`;
-        } else if (j.status === "processing") {
-            actionBtn = `<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="showProgressPanel('${escapeAttr(j.job_id)}'); pollJobStatus('${escapeAttr(j.job_id)}');">📊 Tiến trình</button>`;
-        } else {
-            actionBtn = `<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="resumeJobById('${escapeAttr(j.job_id)}')">↻ Chạy lại</button>`;
-        }
-        const isConfirming = Boolean(deleteConfirmTimers[j.job_id]);
+    box.innerHTML = jobHistory.map(j => {
+        const st = j.status || "queued";
+        const isDone = st === "done" || st === "completed" || j.has_output;
+        const stLabel = isDone ? "✓ Hoàn tất" : (st === "processing" ? `⏳ Đang chạy (${j.progress || 0}%)` : (st === "paused" ? "⏸ Tạm dừng" : (st === "error" ? "❌ Lỗi" : "Đang chờ")));
+        const stCls = isDone ? "done" : (st === "processing" ? "processing" : (st === "paused" ? "paused" : (st === "error" ? "error" : "paused")));
         return `
             <div class="history-item">
-                <div style="min-width:0;flex:1;">
-                    <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎬 ${escapeHtml(j.title || j.job_id)}</div>
-                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${statusBadgeHtml(j.status)} • ${metaParts.join(" • ")}</div>
+                <div class="history-meta">
+                    <div style="font-weight:800;font-size:12.5px;">🎬 ${escapeHtml(j.filename || j.job_id)}</div>
+                    <div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(j.created_at || "")}${j.duration ? ` • ${fmtTimecode(j.duration)}` : ""}${j.trans_engine ? ` • ${escapeHtml(j.trans_engine)}` : ""}</div>
+                    <span class="history-status-pill ${stCls}">${stLabel}</span>
                 </div>
-                <div style="display:flex;gap:5px;flex-shrink:0;">
-                    ${actionBtn}
-                    <button type="button" class="btn btn-danger-soft" id="delJobBtn_${escapeAttr(j.job_id)}" style="padding:6px 9px;font-size:11px;" onclick="deleteHistoryJob('${escapeAttr(j.job_id)}')">${isConfirming ? "Xóa?" : "🗑️"}</button>
+                <div class="history-actions">
+                    ${isDone ? `<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:11.5px;" onclick="openJobResult('${escapeAttr(j.job_id)}')">▶️ Xem</button>` : ""}
+                    ${!isDone ? `<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="showProgressPanel('${escapeAttr(j.job_id)}'); startJobPolling('${escapeAttr(j.job_id)}');">📊 Tiến trình</button>` : ""}
+                    <button type="button" class="btn btn-danger-soft" style="padding:6px 9px;font-size:11.5px;" onclick="deleteJobItem('${escapeAttr(j.job_id)}', this)">🗑️</button>
                 </div>
             </div>
         `;
     }).join("");
 }
-async function deleteHistoryJob(jobId) {
-    if (!deleteConfirmTimers[jobId]) {
-        deleteConfirmTimers[jobId] = setTimeout(() => {
-            delete deleteConfirmTimers[jobId];
-            renderHistoryModal();
+async function deleteJobItem(jobId, btnEl) {
+    const key = `del_${jobId}`;
+    if (!deleteConfirmTimers[key]) {
+        if (btnEl) { btnEl.classList.add("btn-warn-confirm"); btnEl.textContent = "Xóa?"; }
+        deleteConfirmTimers[key] = setTimeout(() => {
+            delete deleteConfirmTimers[key];
+            if (btnEl) { btnEl.classList.remove("btn-warn-confirm"); btnEl.textContent = "🗑️"; }
         }, 3500);
-        renderHistoryModal();
-        return showNoticeToast("Chạm thêm 1 lần để xác nhận xóa video này.");
+        return;
     }
-    clearTimeout(deleteConfirmTimers[jobId]);
-    delete deleteConfirmTimers[jobId];
+    clearTimeout(deleteConfirmTimers[key]); delete deleteConfirmTimers[key];
+    if (activeJobPollers.has(jobId)) { clearInterval(activeJobPollers.get(jobId)); activeJobPollers.delete(jobId); }
+    jobHistory = jobHistory.filter(x => x.job_id !== jobId);
+    saveLocalHistory(); saveActiveJobsList(loadActiveJobsList().filter(id => id !== jobId));
+    if (focusedJobId === jobId) { focusedJobId = null; releaseCachedVideoFile(); hideVideoPlayerPanel(); }
+    renderHistoryModal(); updateBgJobsHint();
     const url = getCleanApiUrl();
     if (url) {
         try {
             const { ok, data } = await safeFetchJson(`${url}/api/jobs/${encodeURIComponent(jobId)}`, { method: "DELETE" });
-            if (!ok && data?.error && !/không tìm thấy/i.test(data.error)) {
-                return showNoticeToast("⚠️ " + data.error);
-            }
+            if (ok && data.drive_storage) updateDriveStorageUI(data.drive_storage);
         } catch (e) {}
     }
-    stopJobPoller(jobId);
-    jobHistory = jobHistory.filter(x => x.job_id !== jobId);
-    saveLocalHistory();
-    if (focusedJobId === jobId) {
-        focusedJobId = null; focusedJobMeta = null;
-        releaseCachedVideoFile();
-        hideVideoPlayerPanel();
-    }
-    if (viewedProgressJobId === jobId) hideProgressPanel();
-    renderHistoryModal();
-    showNoticeToast("🗑️ Đã xóa video.");
+    showNoticeToast("🗑️ Đã xóa tác vụ!");
 }
 
-/* MỞ VIDEO THÀNH PHẨM, NGHE KIỂM CHỨNG & SỬA KỊCH BẢN */
-async function openHistoryJob(jobId) {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI trước!");
+/* ============================================================================
+ * 11. XEM THÀNH PHẨM, KIỂM CHỨNG GIỌNG, SỬA KỊCH BẢN & TẢI MP4/SRT
+ * ============================================================================ */
+async function openJobResult(jobId) {
+    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Chưa kết nối máy chủ AI!");
     try {
-        showNoticeToast("⏳ Đang tải thông tin video thành phẩm...");
         const { ok, data } = await safeFetchJson(`${url}/api/status/${encodeURIComponent(jobId)}?_t=${Date.now()}`);
-        if (!ok || !data.ok) throw new Error(data.error || "Không tìm thấy video trên Colab.");
-        const adapted = adaptColabStatus(data);
-        jobStatusCacheMap[jobId] = adapted;
-        upsertHistorySummary(adapted);
-
-        const ver = Date.now();
+        if (!ok) throw new Error(data.error || "Không lấy được thông tin video.");
+        const st = adaptColabStatus(data);
+        lastJobStatusData = st;
         focusedJobId = jobId;
-        focusedJobMeta = { ...adapted, fileVer: ver };
-        cachedFileName = `${String(adapted.title || jobId).replace(/[^a-zA-Z0-9_\-\u00C0-\u1EF9]+/g, "_").replace(/^_+|_+$/g, "") || jobId}_nda_vietsub.mp4`;
+        focusedJobMeta = st;
         if (cachedVideoFile && cachedVideoFile.jobId !== jobId) releaseCachedVideoFile();
-        resetSaveButtonsUI();
+        cachedFileName = `${(st.filename || jobId).replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "_")}_vietsub.mp4`;
+        currentEditingSegments = Array.isArray(st.segments) ? JSON.parse(JSON.stringify(st.segments)) : [];
+        currentSpeakersInfo = Array.isArray(st.speakers) ? JSON.parse(JSON.stringify(st.speakers)) : [];
 
-        currentEditingSegments = Array.isArray(adapted.segments) ? adapted.segments.map(s => ({ ...s })) : [];
-        currentSpeakersInfo = Array.isArray(adapted.speakers) ? adapted.speakers.map(sp => ({ ...sp })) : [];
-
-        document.getElementById("resultTitle").textContent = `🎬 ${adapted.title || jobId}`;
-        document.getElementById("resultAiEngineTag").textContent = adapted.ai_engine ? `⚡ ${adapted.ai_engine}` : "";
-        const vLineParts = [];
-        if (adapted.video_w && adapted.video_h) vLineParts.push(`${adapted.video_w}x${adapted.video_h}`);
-        if (adapted.fps) vLineParts.push(`${Number(adapted.fps).toFixed(1)}fps`);
-        if (adapted.duration) vLineParts.push(`${Number(adapted.duration).toFixed(1)}s`);
-        vLineParts.push(`${currentEditingSegments.length} câu`);
-        vLineParts.push(`${currentSpeakersInfo.length} nhân vật`);
-        if (adapted.detected_lang) vLineParts.push(`Gốc: ${adapted.detected_lang}`);
-        document.getElementById("resultVoiceMetaLine").textContent = vLineParts.join(" • ");
+        showVideoPlayerPanel();
+        document.getElementById("resultTitle").textContent = `🎬 ${st.filename || jobId}`;
+        document.getElementById("resultAiEngineTag").textContent = st.trans_engine || "AI Studio";
+        document.getElementById("resultVoiceMetaLine").textContent = `Chế độ giọng: ${st.cfg?.voice_mode || "mimic_orig"} • ${st.width || 0}x${st.height || 0} @ ${st.fps || 30}fps • ${currentEditingSegments.length} câu thoại`;
 
         const ctxBox = document.getElementById("resultContextBox");
-        if (adapted.context_summary) {
+        if (st.context_profile?.summary) {
             ctxBox.style.display = "block";
-            ctxBox.innerHTML = `<b>🧠 Bối cảnh AI (${adapted.ai_calls || 1} lượt gọi):</b> ${escapeHtml(adapted.context_summary)}`;
+            ctxBox.innerHTML = `<b>📖 Bối cảnh AI ${st.context_profile.used_vision ? "(Vision Storyboard)" : "(Text)"}:</b> ${escapeHtml(st.context_profile.summary)}`;
         } else ctxBox.style.display = "none";
 
-        const warnLines = [];
-        if (adapted.error) warnLines.push(`• Lỗi: ${adapted.error}`);
-        if (Array.isArray(adapted.clone_warnings) && adapted.clone_warnings.length) {
-            adapted.clone_warnings.forEach(w => warnLines.push(`• ${w}`));
-        }
-        const truncCnt = currentEditingSegments.filter(s => s.dub_truncated).length;
-        if (truncCnt > 0) warnLines.push(`• Có ${truncCnt} câu dịch dài bị cắt nhẹ ở trần khẩu hình — bạn có thể rút gọn lời dịch bên dưới rồi bấm "Tạo lại lồng tiếng & phụ đề".`);
-        if (String(adapted.ai_engine || "").includes("Google Dịch")) {
-            warnLines.push(`• Đang dùng Google Dịch dự phòng — kiểm tra API Key Gemini/Groq để bản dịch tự nhiên và sát khẩu hình hơn.`);
-        }
         const warnBox = document.getElementById("resultDiagWarnBox");
-        if (warnLines.length) { warnBox.style.display = "block"; warnBox.textContent = warnLines.join("\n"); }
+        const warns = [];
+        if (st.error) warns.push(`Lưu ý: ${st.error}`);
+        const uncloned = currentSpeakersInfo.filter(sp => !sp.clone_ready).length;
+        if (uncloned > 0 && st.cfg?.voice_mode === "mimic_orig") warns.push(`Có ${uncloned} nhân vật thiếu mẫu giọng sạch (<0.45s), hệ thống dùng MS Neural dự phòng.`);
+        if (warns.length) { warnBox.style.display = "block"; warnBox.textContent = warns.join("\n"); }
         else warnBox.style.display = "none";
 
-        const vidEl = document.getElementById("resultVideo");
-        vidEl.src = `${url}/api/download/${encodeURIComponent(jobId)}/video?v=${ver}`;
-        vidEl.load();
+        const vEl = document.getElementById("resultVideo");
+        if (vEl) vEl.src = `${url}/api/download/${encodeURIComponent(jobId)}/video?_t=${Date.now()}`;
 
-        document.getElementById("reRenderSubBtn").style.display = "none";
-        document.getElementById("reDubBtn").style.display = "none";
-
-        renderVerifyAudioStrip(adapted);
+        renderVerifyStrip(url, jobId, st);
         renderTranscriptEditor();
-        showVideoPlayerPanel();
-        document.getElementById("section4Card").scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
+        const rb = document.getElementById("reRenderSubBtn");
+        const db = document.getElementById("reDubBtn");
+        if (rb) rb.style.display = st.has_clean_video ? "inline-flex" : "none";
+        if (db) db.style.display = (st.has_clean_video && st.has_bg) ? "inline-flex" : "none";
+
+        resetSaveButtonsUI();
+        document.getElementById("section4Card")?.scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+        showNoticeToast(`❌ ${e.message}`);
+    }
 }
 
-function renderVerifyAudioStrip(jobData) {
+function renderVerifyStrip(url, jobId, st) {
     const strip = document.getElementById("speakerVerifyStrip");
-    const chipsRow = document.getElementById("verifyChipsRow");
-    const audioEl = document.getElementById("verifyAudioEl");
-    const overrideList = document.getElementById("speakerOverrideList");
-    const url = getCleanApiUrl();
-    const jid = jobData?.job_id || focusedJobId;
-    if (!strip || !chipsRow || !overrideList || !url || !jid) return;
-
-    const chips = [];
-    if (jobData.has_bg) chips.push({ label: "🎵 Nhạc nền sạch (bg.wav)", src: `${url}/api/audio/${encodeURIComponent(jid)}/bg` });
-    if (jobData.has_vocals) chips.push({ label: "🗣️ Giọng gốc tách (vocals.wav)", src: `${url}/api/audio/${encodeURIComponent(jid)}/vocals` });
-    if (jobData.has_mix) chips.push({ label: "🔊 Bản trộn (mix.wav)", src: `${url}/api/audio/${encodeURIComponent(jid)}/mix` });
+    const chips = document.getElementById("verifyChipsRow");
+    const spList = document.getElementById("speakerOverrideList");
+    if (!strip || !chips || !spList) return;
+    const btns = [];
+    if (st.has_bg) btns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(url)}/api/audio/${encodeURIComponent(jobId)}/bg', this)">🎵 Nhạc nền sạch</button>`);
+    if (st.has_vocals) btns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(url)}/api/audio/${encodeURIComponent(jobId)}/vocals', this)">🗣️ Giọng gốc</button>`);
+    if (st.has_mix) btns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(url)}/api/audio/${encodeURIComponent(jobId)}/mix', this)">🎧 Bản mix 48kHz</button>`);
     currentSpeakersInfo.forEach(sp => {
-        if (sp.clone_ready || Number(sp.duration_s || 0) > 0) {
-            chips.push({
-                label: `🧬 ${sp.role || `NV ${Number(sp.char_id) + 1}`} (${sp.f0 || 0}Hz • ${sp.duration_s || 0}s)`,
-                src: `${url}/api/speaker_sample/${encodeURIComponent(jid)}/${sp.char_id}`
-            });
+        if (sp.clone_ready) {
+            btns.push(`<button type="button" class="verify-chip-btn" onclick="playVerifyAudio('${escapeAttr(url)}/api/speaker_sample/${encodeURIComponent(jobId)}/${sp.char_id}', this)">🧬 Mẫu ${escapeHtml(sp.role || `NV${sp.char_id + 1}`)} (${sp.duration_s || 0}s)</button>`);
         }
     });
-
-    if (!chips.length && !currentSpeakersInfo.length) {
-        strip.style.display = "none";
-        return;
-    }
+    if (!btns.length && !currentSpeakersInfo.length) { strip.style.display = "none"; return; }
     strip.style.display = "flex";
-    audioEl.style.display = "none";
-    audioEl.pause();
+    chips.innerHTML = btns.join("");
 
-    chipsRow.innerHTML = chips.map((c, idx) => `<button type="button" class="verify-chip-btn" data-idx="${idx}">${escapeHtml(c.label)}</button>`).join("");
-    chipsRow.querySelectorAll(".verify-chip-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const c = chips[Number(btn.dataset.idx)]; if (!c) return;
-            chipsRow.querySelectorAll(".verify-chip-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            audioEl.src = c.src;
-            audioEl.style.display = "block";
-            audioEl.play().catch(() => {});
-        });
-    });
-
-    overrideList.innerHTML = currentSpeakersInfo.map((sp, spIdx) => `
+    spList.innerHTML = currentSpeakersInfo.map((sp, idx) => `
         <div class="speaker-edit-row">
-            <div style="font-weight:800;min-width:130px;">${escapeHtml(sp.role || `NV ${spIdx + 1}`)} <span style="font-weight:600;color:var(--text-muted);font-size:10.5px;">(${sp.f0 || 0}Hz • ${sp.count || 0} câu)</span></div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <select onchange="onSpeakerOverrideChange(${spIdx}, 'gender', this.value)">
+            <div>
+                <b>${escapeHtml(sp.role || `NV ${sp.char_id + 1}`)}</b>
+                <span style="color:var(--text-muted);font-size:10.5px;"> • ${sp.count || 0} câu • ${sp.f0 || 0}Hz • ${sp.clone_ready ? `Mẫu ${sp.duration_s}s` : "MS Neural"}</span>
+            </div>
+            <div style="display:flex;gap:5px;">
+                <select onchange="overrideSpeakerAttr(${idx}, 'gender', this.value)">
                     <option value="male" ${sp.gender === "male" ? "selected" : ""}>👨 Nam</option>
-                    <option value="female" ${sp.gender !== "male" ? "selected" : ""}>👩 Nữ</option>
+                    <option value="female" ${sp.gender === "female" ? "selected" : ""}>👩 Nữ</option>
                 </select>
-                <select onchange="onSpeakerOverrideChange(${spIdx}, 'age_group', this.value)">
+                <select onchange="overrideSpeakerAttr(${idx}, 'age_group', this.value)">
                     <option value="adult" ${(sp.age_group || "adult") === "adult" ? "selected" : ""}>Trưởng thành</option>
                     <option value="child" ${sp.age_group === "child" ? "selected" : ""}>Trẻ em</option>
-                    <option value="elder" ${sp.age_group === "elder" ? "selected" : ""}>Người lớn tuổi</option>
+                    <option value="elder" ${sp.age_group === "elder" ? "selected" : ""}>Lớn tuổi</option>
                 </select>
             </div>
         </div>
     `).join("");
 }
-function onSpeakerOverrideChange(spIdx, field, val) {
-    const sp = currentSpeakersInfo[spIdx]; if (!sp) return;
+function playVerifyAudio(srcUrl, chipBtn) {
+    const audio = document.getElementById("verifyAudioEl");
+    if (!audio) return;
+    document.querySelectorAll(".verify-chip-btn").forEach(b => b.classList.remove("active"));
+    if (chipBtn) chipBtn.classList.add("active");
+    audio.src = `${srcUrl}?_t=${Date.now()}`;
+    audio.style.display = "block";
+    audio.play().catch(() => {});
+}
+function overrideSpeakerAttr(spIdx, field, val) {
+    const sp = currentSpeakersInfo[spIdx];
+    if (!sp) return;
     sp[field] = val;
-    const baseName = String(sp.role || `Nhân vật ${spIdx + 1}`).replace(/\s*\([^)]*\)\s*$/, "").trim() || `Nhân vật ${spIdx + 1}`;
-    const tag = sp.age_group === "child" ? (sp.gender === "male" ? "Bé trai" : "Bé gái")
-        : sp.age_group === "elder" ? (sp.gender === "male" ? "Ông lão" : "Bà lão")
-        : (sp.gender === "male" ? "Nam" : "Nữ");
-    sp.role = `${baseName} (${tag})`;
-    currentEditingSegments.forEach(seg => {
-        if (Number(seg.char_id) === Number(sp.char_id)) {
-            seg.gender = sp.gender;
-            seg.age_group = sp.age_group;
-            seg.role = sp.role;
-        }
+    currentEditingSegments.forEach(sg => {
+        if (Number(sg.char_id) === Number(sp.char_id)) sg[field] = val;
     });
     renderTranscriptEditor();
-    markSubtitleNeedsReRender(true);
-    showNoticeToast(`Đã đổi vai ${sp.role} — bấm "Tạo lại lồng tiếng & phụ đề" để áp dụng.`);
+    markSubtitleNeedsReRender();
 }
 
 function renderTranscriptEditor() {
-    const box = document.getElementById("transcriptBox"); if (!box) return;
+    const box = document.getElementById("transcriptBox");
+    if (!box) return;
     if (!currentEditingSegments.length) {
-        box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Không có câu thoại nào được ghi nhận.</div>`;
+        box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Không có câu thoại nào.</div>`;
         return;
     }
-    const roleOptions = currentSpeakersInfo.length
-        ? currentSpeakersInfo.map(sp => ({ id: Number(sp.char_id), label: sp.role || `NV ${Number(sp.char_id) + 1}` }))
-        : [{ id: 0, label: "Nhân vật 1" }];
     box.innerHTML = currentEditingSegments.map((s, idx) => {
-        const t0 = fmtTimecode(s.start), t1 = fmtTimecode(s.end);
-        const eng = String(s.tts_engine || "");
-        const isCloned = eng.includes("VieNeu");
-        const spd = s.speed_applied ? ` • ${Number(s.speed_applied).toFixed(2)}x` : "";
-        const selHtml = roleOptions.map(o => `<option value="${o.id}" ${Number(s.char_id) === o.id ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("");
+        const sp = currentSpeakersInfo.find(x => Number(x.char_id) === Number(s.char_id));
+        const cloneBadge = sp?.clone_ready
+            ? `<span class="seg-mimic-pill cloned">🧬 Clone ${sp.duration_s || 0}s</span>`
+            : `<span class="seg-mimic-pill warn">MS Neural</span>`;
+        const opts = currentSpeakersInfo.map(c =>
+            `<option value="${c.char_id}" ${Number(c.char_id) === Number(s.char_id) ? "selected" : ""}>${escapeHtml(c.role || `NV${c.char_id + 1}`)}</option>`
+        ).join("");
         return `
             <div class="seg-card">
                 <div class="seg-meta">
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <b>#${idx + 1}</b>
-                        <span>${t0} – ${t1}</span>
-                        <select class="seg-role-select" onchange="onSegmentRoleChange(${idx}, this.value)">${selHtml}</select>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-                        ${eng ? `<span class="seg-mimic-pill ${isCloned ? "cloned" : ""}">${escapeHtml(eng)}${spd}</span>` : ""}
-                        ${s.dub_truncated ? `<span class="seg-mimic-pill warn">Cắt trần</span>` : ""}
+                    <span><b>#${idx + 1}</b> ${fmtTimecode(s.start)} → ${fmtTimecode(s.end)}</span>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        ${currentSpeakersInfo.length ? `<select class="seg-role-select" onchange="changeSegSpeaker(${idx}, this.value)">${opts}</select>` : ""}
+                        ${cloneBadge}
                     </div>
                 </div>
                 <div class="seg-orig">${escapeHtml(s.orig || "")}</div>
-                <input type="text" class="seg-edit-input" value="${escapeAttr(s.trans || s.orig || "")}" oninput="onSegmentTextEdit(${idx}, this.value)">
+                <input type="text" class="seg-edit-input" value="${escapeAttr(s.trans || "")}" oninput="currentEditingSegments[${idx}].trans = this.value; markSubtitleNeedsReRender();">
             </div>
         `;
     }).join("");
 }
-function onSegmentTextEdit(idx, val) {
-    if (!currentEditingSegments[idx]) return;
-    currentEditingSegments[idx].trans = val;
-    markSubtitleNeedsReRender(true);
-}
-function onSegmentRoleChange(idx, rawCharId) {
-    const seg = currentEditingSegments[idx]; if (!seg) return;
-    const cid = Number(rawCharId);
-    seg.char_id = cid;
+function changeSegSpeaker(segIdx, newCharId) {
+    const cid = Number(newCharId);
+    const seg = currentEditingSegments[segIdx];
     const sp = currentSpeakersInfo.find(x => Number(x.char_id) === cid);
-    if (sp) { seg.gender = sp.gender; seg.age_group = sp.age_group; seg.role = sp.role; }
-    markSubtitleNeedsReRender(true);
+    if (!seg || !sp) return;
+    seg.char_id = cid; seg.gender = sp.gender; seg.age_group = sp.age_group || "adult"; seg.role = sp.role;
+    renderTranscriptEditor(); markSubtitleNeedsReRender();
 }
 
-/* CẬP NHẬT PHỤ ĐỀ / LỒNG TIẾNG LẠI */
 async function applyEditedSubtitles() {
     const url = getCleanApiUrl();
-    if (!url || !focusedJobId) return showNoticeToast("⚠️ Chưa chọn video thành phẩm!");
+    if (!url || !focusedJobId) return showNoticeToast("⚠️ Chưa chọn video!");
     const btn = document.getElementById("reRenderSubBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang ghép..."; }
     try {
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang gắn phụ đề..."; }
-        const { ok, data } = await safeFetchJson(`${url}/api/re_render`, {
+        const { ok, data } = await safeFetchJson(`${url}/api/re_render/${encodeURIComponent(focusedJobId)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                job_id: focusedJobId,
                 segments: currentEditingSegments,
+                burn_sub: Boolean(document.getElementById("burnSubToggle")?.checked),
                 sub_style: selectedSubStyle || "mac_dinh",
                 sub_position: document.getElementById("subPosition")?.value || "bottom",
-                sub_scale: Number(document.getElementById("subScale")?.value || 100) / 100,
-                burn_sub: Boolean(document.getElementById("burnSubToggle")?.checked),
-                video_quality: document.getElementById("videoQuality")?.value || "balanced",
-            })
+                sub_scale: Number((Number(document.getElementById("subScale")?.value || 100) / 100.0).toFixed(2)),
+            }),
         });
-        if (!ok || !data.ok) throw new Error(data.error || "Không cập nhật được phụ đề.");
-        const newVer = Date.now();
-        if (focusedJobMeta) focusedJobMeta.fileVer = newVer;
+        if (!ok || !data.ok) throw new Error(data.error || "Lỗi cập nhật phụ đề");
         releaseCachedVideoFile();
+        const vEl = document.getElementById("resultVideo");
+        if (vEl) { vEl.src = `${url}/api/download/${encodeURIComponent(focusedJobId)}/video?_t=${Date.now()}`; vEl.load(); }
         resetSaveButtonsUI();
-        const vidEl = document.getElementById("resultVideo");
-        vidEl.src = `${url}/api/download/${encodeURIComponent(focusedJobId)}/video?v=${newVer}`;
-        vidEl.load();
-        if (btn) btn.style.display = "none";
-        showNoticeToast("✅ Đã cập nhật phụ đề & xuất lại MP4!");
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = "📝 Chỉ cập nhật phụ đề"; } }
+        showNoticeToast("✅ Đã cập nhật phụ đề mới!");
+    } catch (e) {
+        showNoticeToast(`❌ ${e.message}`);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "📝 Chỉ cập nhật phụ đề"; }
+    }
 }
+
 async function applyReDubAndSubtitles() {
     const url = getCleanApiUrl();
-    if (!url || !focusedJobId) return showNoticeToast("⚠️ Chưa chọn video thành phẩm!");
+    if (!url || !focusedJobId) return showNoticeToast("⚠️ Chưa chọn video!");
     const btn = document.getElementById("reDubBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang gửi..."; }
     try {
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang gửi lệnh..."; }
-        const cfg = collectCurrentJobConfig();
-        if (cfg.voice_mode === "custom" && cfg.custom_voice) {
-            await ensureCustomVoiceSyncedToServer(url, cfg.custom_voice);
-        }
-        const { ok, data } = await safeFetchJson(`${url}/api/re_dub`, {
+        const vp = resolveSelectedVoicePayload();
+        const vocalMode = document.getElementById("vocalRemoveMode")?.value || "htdemucs_strict";
+        const dubEnabled = Boolean(document.getElementById("dubbingToggle")?.checked);
+        const { ok, data } = await safeFetchJson(`${url}/api/re_dub/${encodeURIComponent(focusedJobId)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                job_id: focusedJobId,
                 segments: currentEditingSegments,
-                speakers: currentSpeakersInfo,
-                tgt_lang: cfg.tgt_lang,
-                voice_mode: cfg.voice_mode,
-                bg_vol: cfg.bg_vol,
-                dub_vol: cfg.dub_vol,
-                dubbing_enabled: cfg.dubbing_enabled,
-                duck_bg: cfg.duck_bg,
-                anti_clipping: cfg.anti_clipping,
-                strict_clone: cfg.strict_clone,
-                voice_clarity: cfg.voice_clarity,
-                custom_voice: cfg.custom_voice,
-                sub_style: cfg.sub_style,
-                sub_position: cfg.sub_position,
-                sub_scale: cfg.sub_scale,
-                burn_sub: cfg.burn_sub,
-                video_quality: cfg.video_quality,
-            })
+                voice_mode: vp.voice_mode,
+                custom_voice: vp.custom_voice,
+                tgt_lang: document.getElementById("tgtLang")?.value || "vi",
+                dub_gain: dubEnabled ? Number((Number(document.getElementById("dubVolume")?.value || 155) / 100.0).toFixed(2)) : 0.0,
+                bg_gain: vocalMode === "mute_orig" ? 0.0 : Number((Number(document.getElementById("origVolume")?.value || 65) / 100.0).toFixed(2)),
+                voice_clarity: "studio_clear",
+                max_speed: 1.90,
+                burn_sub: Boolean(document.getElementById("burnSubToggle")?.checked),
+                sub_style: selectedSubStyle || "mac_dinh",
+                sub_position: document.getElementById("subPosition")?.value || "bottom",
+                sub_scale: Number((Number(document.getElementById("subScale")?.value || 100) / 100.0).toFixed(2)),
+            }),
         });
-        if (!ok || !data.ok) throw new Error(data.error || "Không khởi chạy được lệnh lồng lại.");
+        if (!ok || !data.ok) throw new Error(data.error || "Lỗi gửi yêu cầu lồng lại");
         releaseCachedVideoFile();
-        resetSaveButtonsUI();
-        jobProgressFloor.set(focusedJobId, { minProgress: 80 });
         showProgressPanel(focusedJobId);
-        pollJobStatus(focusedJobId);
-        showNoticeToast("🔄 Đang lồng tiếng lại & xuất video mới...");
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = "🔄 Tạo lại lồng tiếng & phụ đề"; } }
+        startJobPolling(focusedJobId);
+        showNoticeToast("🔄 Đang lồng lại giọng & xuất phụ đề mới...");
+    } catch (e) {
+        showNoticeToast(`❌ ${e.message}`);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Tạo lại lồng tiếng & phụ đề"; }
+    }
 }
 
-/* LƯU VÀO THƯ VIỆN ẢNH (iOS SAFE SHARE) & TẢI MP4/SRT */
-async function fetchVideoBlobWithProgress(onPct) {
+async function fetchVideoWithProgress(btnEl, labelPrefix) {
     const url = getCleanApiUrl();
-    if (!url || !focusedJobId) throw new Error("Chưa chọn video thành phẩm!");
-    const ver = focusedJobMeta?.fileVer || Date.now();
-    if (cachedVideoFile && cachedVideoFile.jobId === focusedJobId && cachedVideoFile.fileVer === ver) {
-        return cachedVideoFile;
-    }
-    const res = await fetch(`${url}/api/download/${encodeURIComponent(focusedJobId)}/video?v=${ver}`, {
-        headers: getTunnelHeaders(url)
-    });
-    if (!res.ok) throw new Error(`Không tải được MP4 (HTTP ${res.status})`);
-    const total = Number(res.headers.get("Content-Length") || 0);
-    let blob = null;
-    if (res.body && res.body.getReader) {
-        const reader = res.body.getReader();
-        const chunks = [];
-        let got = 0;
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            if (value) {
-                chunks.push(value);
-                got += value.byteLength;
-                if (onPct && total > 0) onPct(Math.min(99, Math.round((got * 100) / total)), got, total);
-                else if (onPct) onPct(-1, got, 0);
-            }
-        }
-        blob = new Blob(chunks, { type: "video/mp4" });
-    } else {
-        blob = await res.blob();
-    }
-    releaseCachedVideoFile();
-    const file = new File([blob], cachedFileName, { type: "video/mp4" });
-    const blobUrl = URL.createObjectURL(blob);
-    cachedVideoFile = { jobId: focusedJobId, fileVer: ver, fileName: cachedFileName, blob, file, blobUrl };
-    return cachedVideoFile;
-}
-function triggerBlobDownload(blobUrl, fileName) {
-    const a = document.createElement("a");
-    a.href = blobUrl; a.download = fileName;
-    document.body.appendChild(a); a.click(); a.remove();
-}
-async function tryShareVideoFile(entry) {
-    if (navigator.canShare && navigator.canShare({ files: [entry.file] })) {
-        await navigator.share({ files: [entry.file], title: entry.fileName });
-        return "shared";
-    }
-    return "unsupported";
-}
-async function saveToLibrary() {
-    if (!focusedJobId || isDownloadingVideo) return;
-    const sb = document.getElementById("saveLibraryBtn");
-    const ver = focusedJobMeta?.fileVer || 0;
-    // Nếu đã tải sẵn vào bộ nhớ tạm → gọi share ngay trong cử chỉ chạm để iPhone mở bảng Lưu vào Ảnh
-    if (cachedVideoFile && cachedVideoFile.jobId === focusedJobId && cachedVideoFile.fileVer === ver) {
-        try {
-            const res = await tryShareVideoFile(cachedVideoFile);
-            if (res === "shared") return showNoticeToast("✅ Đã mở bảng lưu vào Ảnh / Tệp!");
-            triggerBlobDownload(cachedVideoFile.blobUrl, cachedVideoFile.fileName);
-            return showNoticeToast("⬇️ Trình duyệt không hỗ trợ Share trực tiếp — đã tải MP4 về máy!");
-        } catch (e) {
-            if (e.name === "AbortError") return;
-            triggerBlobDownload(cachedVideoFile.blobUrl, cachedVideoFile.fileName);
-            return;
-        }
-    }
+    if (!url || !focusedJobId) return null;
+    if (cachedVideoFile && cachedVideoFile.jobId === focusedJobId) return cachedVideoFile;
+    if (isDownloadingVideo) { showNoticeToast("⏳ Đang tải video, vui lòng đợi..."); return null; }
     isDownloadingVideo = true;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = `${labelPrefix} 0%...`; }
     try {
-        if (sb) { sb.disabled = true; sb.textContent = "⏳ Đang tải 0%..."; }
-        const entry = await fetchVideoBlobWithProgress((pct, got) => {
-            if (sb) sb.textContent = pct >= 0 ? `⏳ Đang tải ${pct}%...` : `⏳ ${(got / 1048576).toFixed(1)} MB...`;
+        const res = await fetch(`${url}/api/download/${encodeURIComponent(focusedJobId)}/video?_t=${Date.now()}`, {
+            headers: getTunnelHeaders(url),
         });
-        try {
-            const res = await tryShareVideoFile(entry);
-            if (res === "shared") showNoticeToast("✅ Đã mở bảng lưu vào Ảnh / Tệp!");
-            else { triggerBlobDownload(entry.blobUrl, entry.fileName); showNoticeToast("⬇️ Đã tải MP4 về máy!"); }
-        } catch (e) {
-            if (e.name === "NotAllowedError") {
-                showNoticeToast("✅ Đã tải xong! Chạm lại nút 'Chạm để lưu vào Ảnh'.", 5000);
-            } else if (e.name !== "AbortError") {
-                triggerBlobDownload(entry.blobUrl, entry.fileName);
-                showNoticeToast("⬇️ Đã chuyển sang tải MP4 về máy!");
-            }
-        }
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
-    finally { isDownloadingVideo = false; resetSaveButtonsUI(); }
-}
-async function downloadVideoFile() {
-    if (!focusedJobId || isDownloadingVideo) return;
-    const db = document.getElementById("downloadMp4Btn");
-    isDownloadingVideo = true;
-    try {
-        if (db) { db.disabled = true; db.textContent = "⏳ Đang tải 0%..."; }
-        const entry = await fetchVideoBlobWithProgress((pct, got) => {
-            if (db) db.textContent = pct >= 0 ? `⏳ Đang tải ${pct}%...` : `⏳ ${(got / 1048576).toFixed(1)} MB...`;
-        });
-        triggerBlobDownload(entry.blobUrl, entry.fileName);
-        showNoticeToast("✅ Đã tải xong MP4!");
-    } catch (e) { showNoticeToast("❌ " + e.message, 5000); }
-    finally { isDownloadingVideo = false; resetSaveButtonsUI(); }
-}
-async function downloadSrtFile() {
-    if (!focusedJobId) return showNoticeToast("⚠️ Chưa chọn video thành phẩm!");
-    const url = getCleanApiUrl();
-    const srtName = cachedFileName.replace(/\.mp4$/i, ".srt");
-    try {
-        const res = await fetch(`${url}/api/download/${encodeURIComponent(focusedJobId)}/srt`, { headers: getTunnelHeaders(url) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
-        const objUrl = URL.createObjectURL(blob);
-        triggerBlobDownload(objUrl, srtName);
-        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-        showNoticeToast("📄 Đã tải file .SRT!");
+        const total = Number(res.headers.get("Content-Length") || 0);
+        let blob;
+        if (res.body && res.body.getReader) {
+            const reader = res.body.getReader();
+            const chunks = []; let got = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value); got += value.length;
+                if (btnEl) {
+                    btnEl.textContent = total > 0
+                        ? `${labelPrefix} ${Math.min(99, Math.round((got * 100) / total))}%...`
+                        : `${labelPrefix} ${(got / (1024 * 1024)).toFixed(1)} MB...`;
+                }
+            }
+            blob = new Blob(chunks, { type: "video/mp4" });
+        } else {
+            blob = await res.blob();
+        }
+        const file = new File([blob], cachedFileName, { type: "video/mp4" });
+        const blobUrl = URL.createObjectURL(blob);
+        releaseCachedVideoFile();
+        cachedVideoFile = { jobId: focusedJobId, fileName: cachedFileName, blob, file, blobUrl };
+        return cachedVideoFile;
     } catch (e) {
-        // Fallback dựng .SRT ngay từ kịch bản hiện tại
-        let seq = 1;
-        const lines = [];
-        currentEditingSegments.forEach(s => {
-            const txt = String(s.trans || s.orig || "").trim();
-            if (!txt) return;
-            lines.push(`${seq++}\n${fmtSrtTimestamp(s.dub_start ?? s.start)} --> ${fmtSrtTimestamp(s.dub_end ?? s.end)}\n${txt}\n`);
-        });
-        if (!lines.length) return showNoticeToast("❌ Không có phụ đề để tải.");
-        const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-        const objUrl = URL.createObjectURL(blob);
-        triggerBlobDownload(objUrl, srtName);
-        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-        showNoticeToast("📄 Đã xuất .SRT từ kịch bản trên máy!");
+        showNoticeToast(`❌ Lỗi tải video: ${e.message}`);
+        return null;
+    } finally {
+        isDownloadingVideo = false;
+        resetSaveButtonsUI();
     }
 }
-function copyAllTranslatedText() {
-    if (!currentEditingSegments.length) return showNoticeToast("⚠️ Chưa có lời dịch để sao chép.");
-    const text = currentEditingSegments.map(s => String(s.trans || s.orig || "").trim()).filter(Boolean).join("\n");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showNoticeToast("📋 Đã copy toàn bộ lời dịch!")).catch(() => fallbackCopyText(text, "📋 Đã copy toàn bộ lời dịch!"));
-    } else fallbackCopyText(text, "📋 Đã copy toàn bộ lời dịch!");
+
+async function saveToLibrary() {
+    if (!focusedJobId) return showNoticeToast("⚠️ Chưa chọn video!");
+    const btn = document.getElementById("saveLibraryBtn");
+    // Nếu chưa có sẵn File trong RAM -> tải trước rồi mời chạm lại (chuẩn user-gesture của iOS Safari)
+    if (!cachedVideoFile || cachedVideoFile.jobId !== focusedJobId) {
+        const ready = await fetchVideoWithProgress(btn, "⏳ Đang chuẩn bị");
+        if (!ready) return;
+        if (btn) btn.textContent = "📲 Chạm để lưu vào Ảnh";
+        showNoticeToast("✅ Đã tải xong! Chạm lại nút 'Chạm để lưu vào Ảnh' để mở Lưu video.", 4800);
+        return;
+    }
+    if (navigator.canShare && navigator.canShare({ files: [cachedVideoFile.file] })) {
+        try {
+            await navigator.share({ files: [cachedVideoFile.file], title: cachedVideoFile.fileName });
+            showNoticeToast("✅ Đã mở menu chia sẻ / Lưu vào Ảnh!");
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+        }
+    }
+    downloadVideoFile();
 }
+
+async function downloadVideoFile() {
+    if (!focusedJobId) return showNoticeToast("⚠️ Chưa chọn video!");
+    const btn = document.getElementById("downloadMp4Btn");
+    const ready = (cachedVideoFile && cachedVideoFile.jobId === focusedJobId)
+        ? cachedVideoFile
+        : await fetchVideoWithProgress(btn, "⏳ Đang tải");
+    if (!ready) {
+        const url = getCleanApiUrl();
+        if (url) window.open(`${url}/api/download/${encodeURIComponent(focusedJobId)}/video?dl=1`, "_blank", "noopener,noreferrer");
+        return;
+    }
+    const a = document.createElement("a");
+    a.href = ready.blobUrl;
+    a.download = ready.fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showNoticeToast(`⬇️ Đang lưu ${ready.fileName}`);
+}
+
+function downloadSrtFile() {
+    if (!focusedJobId) return showNoticeToast("⚠️ Chưa chọn video!");
+    const url = getCleanApiUrl();
+    if (url) {
+        window.open(`${url}/api/download/${encodeURIComponent(focusedJobId)}/srt`, "_blank", "noopener,noreferrer");
+        return;
+    }
+    if (!currentEditingSegments.length) return showNoticeToast("⚠️ Không có dữ liệu phụ đề!");
+    let seq = 1;
+    const body = currentEditingSegments.filter(s => (s.trans || s.orig || "").trim()).map(s => {
+        const t0 = fmtSrtTimestamp(s.dub_start ?? s.start);
+        const t1 = fmtSrtTimestamp(s.dub_end ?? s.end);
+        return `${seq++}\n${t0} --> ${t1}\n${(s.trans || s.orig || "").trim()}\n`;
+    }).join("\n");
+    const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${cachedFileName.replace(/\.mp4$/i, "")}.srt`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function copyAllTranslatedText() {
+    if (!currentEditingSegments.length) return showNoticeToast("⚠️ Chưa có lời dịch!");
+    const txt = currentEditingSegments.map(s => (s.trans || s.orig || "").trim()).filter(Boolean).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showNoticeToast("📋 Đã sao chép toàn bộ lời dịch!")).catch(() => fallbackCopyText(txt, "📋 Đã sao chép lời dịch!"));
+    } else fallbackCopyText(txt, "📋 Đã sao chép lời dịch!");
+}
+
 function resetWorkspaceForNewVideo() {
     selectedFile = null;
     if (selectedFileUrl) { try { URL.revokeObjectURL(selectedFileUrl); } catch (e) {} selectedFileUrl = ""; }
-    logoBoxes = []; updateLogoBoxCount(); toggleLogoDrawMode(false);
-    const inp = document.getElementById("videoFileInput"); if (inp) inp.value = "";
-    const vid = document.getElementById("previewVideo"); if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
-    document.getElementById("videoStage").style.display = "none";
-    document.getElementById("videoMetaBadge").textContent = "MP4, MOV, MKV";
+    logoBoxes = [];
+    const fi = document.getElementById("videoFileInput"); if (fi) fi.value = "";
+    const stage = document.getElementById("videoStage"); if (stage) stage.style.display = "none";
+    const badge = document.getElementById("videoMetaBadge"); if (badge) badge.textContent = "MP4, MOV, MKV";
+    updateLogoBoxCounter();
+    hideVideoPlayerPanel();
     switchTab("features");
-    showNoticeToast("➕ Đã sẵn sàng chọn video mới!");
 }
 
-/* KHỞI TẠO ỨNG DỤNG */
-document.addEventListener("DOMContentLoaded", () => {
-    const isDark = safeStorageGet(DARK_MODE_KEY) === "1";
-    const dmToggle = document.getElementById("darkModeToggle");
-    if (dmToggle) dmToggle.checked = isDark;
-    toggleDarkMode(isDark);
-
-    applySavedAppIcon();
-    loadAiKeys();
-    syncCustomVoicesToDropdown();
-    loadLocalHistory();
-    renderHistoryModal();
-    initLiquidGlassDragGestures();
-    initLogoCanvasEvents();
-    onVoiceModeChange();
-
-    window.addEventListener("resize", () => {
-        positionLiquidNavPill(currentActiveTab, true);
-        if (document.getElementById("videoStage")?.style.display === "flex") {
-            resizeOverlayCanvas(); redrawLogoBoxes();
-        }
-    });
-
-    if (isUserAuthenticated()) {
+/* ============================================================================
+ * 12. KHỞI TẠO AN TOÀN (BẢO ĐẢM KHÔNG BAO GIỜ TRẮNG TRANG SAFARI)
+ * ============================================================================ */
+function initNdaStudioApp() {
+    try {
+        const dark = safeStorageGet(DARK_MODE_KEY) === "1";
+        document.body.classList.toggle("dark-theme", dark);
+        const dt = document.getElementById("darkModeToggle"); if (dt) dt.checked = dark;
+        applySavedAppIcon();
+        loadAiKeys();
+        loadCustomVoices();
+        loadLocalHistory();
+        initLiquidGlassDragGestures();
+        initLogoCanvasEvents();
+        renderInitialSteps10List();
         const savedUrl = safeStorageGet(TOKEN_KEY);
-        if (savedUrl) {
-            const inp = document.getElementById("apiUrl");
-            if (inp) inp.value = savedUrl;
+        const apiInp = document.getElementById("apiUrl");
+        if (savedUrl && apiInp) apiInp.value = savedUrl;
+        updateAuthUI();
+        if (isUserAuthenticated() && savedUrl) {
             checkServer(false);
             resumeStoredActiveJobs();
         }
+        renderHistoryModal();
+        updateBgJobsHint();
+    } catch (err) {
+        console.error("Init error:", err);
+        try { updateAuthUI(); } catch (e2) {
+            const g = document.getElementById("loginGatePage");
+            if (g) g.style.display = "flex";
+        }
     }
-    requestAnimationFrame(() => positionLiquidNavPill(currentActiveTab, true));
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initNdaStudioApp);
+} else {
+    initNdaStudioApp();
+}
 </script>
 </body>
 </html>
