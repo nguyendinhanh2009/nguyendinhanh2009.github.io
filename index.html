@@ -35,16 +35,21 @@
             --radius: 18px;
             --shadow: 0 10px 28px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.8);
 
-            /* Token màu Liquid Glass Dock (Light mode chuẩn Telegram iOS 26) */
-            --dock-bg: rgba(255, 255, 255, 0.54);
-            --dock-border: rgba(255, 255, 255, 0.86);
-            --dock-shadow: 0 9px 26px rgba(15, 23, 42, 0.11), 0 2px 7px rgba(15, 23, 42, 0.05), 0 0 0 0.5px rgba(15, 23, 42, 0.07);
-            --dock-inner-rim: inset 0 1px 0.8px rgba(255, 255, 255, 0.94), inset 0 -0.8px 0.8px rgba(255, 255, 255, 0.42);
-            --dock-inactive-fg: #111827;
+            /* Token màu Liquid Glass Dock (Light mode xuyên thấu toàn thanh chuẩn Telegram iOS 26) */
+            --dock-bg: rgba(255, 255, 255, 0.03);
+            --dock-blur: blur(0.1px) saturate(115%);
+            --dock-rim-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.0) 32%, rgba(255, 255, 255, 0.0) 76%, rgba(255, 255, 255, 0.14) 100%);
+            --dock-rim-blur: blur(1.2px) saturate(135%);
+            --dock-border: rgba(255, 255, 255, 0.68);
+            --dock-shadow: 0 10px 26px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
+            --dock-inner-rim: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(255, 255, 255, 0.35);
+            --dock-inactive-fg: #0b0f19;
             --dock-active-fg: #007aff;
-            --lens-idle-bg: rgba(15, 23, 42, 0.068);
-            --lens-idle-border: rgba(255, 255, 255, 0.36);
-            --lens-idle-shadow: inset 0 0.5px 1px rgba(255, 255, 255, 0.45);
+            --dock-fg-shadow: 0 0 8px rgba(255, 255, 255, 0.72);
+            --lens-idle-bg: transparent;
+            --lens-idle-blur: none;
+            --lens-idle-border: transparent;
+            --lens-idle-shadow: none;
             --prism-angle: 32deg;
         }
 
@@ -59,26 +64,33 @@
             --glass-blur: blur(24px) saturate(180%);
             --shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.10);
 
-            /* Token màu Liquid Glass Dock (Dark mode) */
-            --dock-bg: rgba(20, 26, 40, 0.54);
+            /* Token màu Liquid Glass Dock (Dark mode xuyên thấu toàn thanh) */
+            --dock-bg: rgba(15, 23, 42, 0.08);
+            --dock-blur: blur(0.2px) saturate(125%);
+            --dock-rim-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.0) 32%, rgba(255, 255, 255, 0.0) 76%, rgba(186, 230, 253, 0.08) 100%);
+            --dock-rim-blur: blur(1.5px) saturate(140%);
             --dock-border: rgba(255, 255, 255, 0.22);
-            --dock-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.30);
-            --dock-inner-rim: inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 0, 0, 0.36);
-            --dock-inactive-fg: #e2e8f0;
+            --dock-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+            --dock-inner-rim: inset 0 1px 1px rgba(255, 255, 255, 0.26), inset 0 -1px 1px rgba(0, 0, 0, 0.26);
+            --dock-inactive-fg: #f1f5f9;
             --dock-active-fg: #5ac8fa;
-            --lens-idle-bg: rgba(255, 255, 255, 0.14);
-            --lens-idle-border: rgba(255, 255, 255, 0.18);
-            --lens-idle-shadow: inset 0 1px 1.2px rgba(255, 255, 255, 0.24);
+            --dock-fg-shadow: 0 1px 6px rgba(0, 0, 0, 0.48);
+            --lens-idle-bg: transparent;
+            --lens-idle-blur: none;
+            --lens-idle-border: transparent;
+            --lens-idle-shadow: none;
         }
 
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* Khóa cố định khung gốc html/body để Safari iOS & PWA KHÔNG lệch vị trí thanh tab giữa tab ngắn và tab dài */
+        /* Khóa cố định khung gốc html/body (bỏ height:100% để tránh xung đột safe-area trên iOS PWA standalone) */
         html, body {
             position: fixed;
-            inset: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
             width: 100%;
-            height: 100%;
             margin: 0;
             padding: 0;
             overflow: hidden;
@@ -140,22 +152,26 @@
 
         .container {
             max-width: 780px; margin: 0 auto;
-            padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 112px);
+            padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(max(12px, env(safe-area-inset-bottom, 0px) - 16px) + 88px);
             display: flex; flex-direction: column; gap: 14px;
         }
 
-        .tab-view { display: none; flex-direction: column; gap: 14px; animation: tabFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+        .tab-view { display: none; flex-direction: column; gap: 14px; --tab-slide-x: 0px; animation: tabFadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
         .tab-view.active { display: flex; }
-        @keyframes tabFadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes tabFadeSlide {
+            from { opacity: 0.25; transform: translate3d(var(--tab-slide-x, 0px), 4px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
 
         /* =====================================================================
-         * THANH TAB LIQUID GLASS TRONG SUỐT CHUẨN TELEGRAM iOS 26
+         * THANH TAB LIQUID GLASS XUYÊN THẤU FULL THANH CHUẨN TELEGRAM iOS 26
          * ===================================================================== */
         .liquid-nav-dock-wrap {
             position: fixed;
             left: 0;
             right: 0;
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+            bottom: 14px;
+            bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 16px));
             z-index: 500;
             display: none;
             justify-content: center;
@@ -178,15 +194,15 @@
             will-change: transform;
         }
 
-        /* Lớp nền kính mờ tách riêng để khoét lỗ ellipse trong suốt ngay dưới vòng kính */
+        /* Lớp nền kính xuyên thấu full toàn bộ thanh */
         .liquid-nav-bg {
             position: absolute;
             inset: 0;
             border-radius: inherit;
             background: var(--dock-bg);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid var(--dock-border);
+            backdrop-filter: var(--dock-blur);
+            -webkit-backdrop-filter: var(--dock-blur);
+            border: 0.75px solid var(--dock-border);
             box-shadow: var(--dock-shadow), var(--dock-inner-rim);
             overflow: hidden;
             pointer-events: none;
@@ -196,21 +212,36 @@
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(255, 255, 255, 0.16) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.0) 28%, rgba(255, 255, 255, 0.0) 76%, rgba(255, 255, 255, 0.10) 100%);
             pointer-events: none;
         }
         body.dark-theme .liquid-nav-bg::before {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 48%, rgba(255, 255, 255, 0.05) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.0) 30%, rgba(255, 255, 255, 0.0) 78%, rgba(255, 255, 255, 0.05) 100%);
         }
 
-        /* Vùng cắt gọn ánh caustic & viên thuốc tĩnh bên trong thanh dock */
-        .liquid-dock-fx-clip {
+        /* Viền kính cong khúc xạ mảnh ở rìa ngoài thanh dock để giữ trọn độ xuyên thấu */
+        .liquid-nav-rim-refract {
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            overflow: hidden;
+            padding: 2.2px;
+            background: var(--dock-rim-bg);
+            backdrop-filter: var(--dock-rim-blur);
+            -webkit-backdrop-filter: var(--dock-rim-blur);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
             pointer-events: none;
             z-index: 1;
+        }
+
+        /* Khoét lỗ xuyên thấu đồng bộ cho .liquid-nav-rim-refract khi nhấc/kéo vòng kính */
+        .liquid-nav-rim-refract.is-hole-cut {
+            -webkit-mask: var(--rim-hole-mask, linear-gradient(#fff 0 0)), linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out, source-over;
+            mask: var(--rim-hole-mask, linear-gradient(#fff 0 0)), linear-gradient(#fff 0 0);
+            mask-composite: subtract, add;
         }
         .liquid-lens-caustic-cast {
             position: absolute;
@@ -218,7 +249,7 @@
             left: 0;
             height: 82px;
             border-radius: 999px;
-            background: radial-gradient(ellipse 56% 24% at 50% 90%, rgba(255, 255, 255, 0.28), transparent 76%);
+            background: radial-gradient(ellipse 56% 24% at 50% 90%, rgba(255, 255, 255, 0.24), transparent 76%);
             filter: blur(3px);
             opacity: 0;
             pointer-events: none;
@@ -228,7 +259,7 @@
             background: radial-gradient(ellipse 56% 24% at 50% 90%, rgba(186, 230, 253, 0.14), transparent 76%);
         }
 
-        /* Viên thuốc nền tĩnh mờ xám khi không chạm/kéo */
+        /* Tắt nền đục bao quanh tab tĩnh để toàn thanh tab xuyên thấu đồng nhất */
         .liquid-resting-pill {
             position: absolute;
             top: 4px;
@@ -236,16 +267,19 @@
             left: 0;
             border-radius: 30px;
             background: var(--lens-idle-bg);
-            border: 0.75px solid var(--lens-idle-border);
+            backdrop-filter: var(--lens-idle-blur);
+            -webkit-backdrop-filter: var(--lens-idle-blur);
+            border: 0.65px solid var(--lens-idle-border);
             box-shadow: var(--lens-idle-shadow);
+            opacity: 0 !important;
             pointer-events: none;
             will-change: transform, width, opacity;
         }
 
-        /* Hàng nút gốc phía dưới (sẽ bị khoét lỗ ellipse mềm ngay dưới giọt kính) */
+        /* Hàng nút gốc phía dưới */
         .liquid-nav-items-base {
             position: relative;
-            z-index: 2;
+            z-index: 3;
             width: 100%;
             height: 100%;
             display: grid;
@@ -265,23 +299,20 @@
             justify-content: center;
             gap: 2px;
             color: var(--dock-inactive-fg);
+            text-shadow: var(--dock-fg-shadow);
             cursor: pointer;
             touch-action: none;
             transform-origin: center center;
+            transition: color 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform, color;
         }
         .liquid-nav-btn.active { color: var(--dock-active-fg); }
-        /* Khi đang nhấc/kéo giọt kính, các nút bên ngoài giữ màu trung tính để chỉ 1 tab dưới kính nổi xanh */
         .liquid-glass-nav.is-lens-lifted .liquid-nav-btn.active { color: var(--dock-inactive-fg); }
         .liquid-nav-icon { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
         .liquid-nav-label { font-size: 10px; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em; pointer-events: none; }
         .liquid-nav-btn.active .liquid-nav-label { font-weight: 800; }
 
-        /*
-         * VÒNG KÍNH LỎNG TRONG SUỐT RỖNG TÂM CHUẨN TELEGRAM iOS 26:
-         * - Tâm 100% trong suốt (0% nền trắng đục, 0% blur giữa tâm), nhìn xuyên thẳng xuống nội dung trang!
-         * - Chỉ rìa kính cong 2.6px có khúc xạ mỏng & viền sáng pha lê 1.15px + tán sắc tinh tế.
-         */
+        /* Vòng kính lỏng trong suốt rỗng tâm */
         .liquid-glass-lens {
             position: absolute;
             top: 0;
@@ -294,10 +325,10 @@
             z-index: 5;
             background: transparent;
             opacity: 0;
-            will-change: transform, width, height, opacity, box-shadow;
+            will-change: opacity;
         }
 
-        /* Thành kính mảnh cong 2.6px ôm đúng dáng capsule bằng mask-composite exclude (tâm 0% mờ!) */
+        /* Thành kính mảnh cong 2.6px ôm đúng dáng capsule (tâm 0% mờ!) */
         .liquid-lens-edge-blur {
             position: absolute;
             inset: 0;
@@ -329,7 +360,7 @@
             );
         }
 
-        /* Ánh phản xạ mảnh rất nhẹ mô phỏng viền trên/dưới thanh dock khúc xạ qua mặt kính */
+        /* Ánh phản xạ mảnh mô phỏng viền trên/dưới thanh dock khúc xạ qua mặt kính */
         .liquid-lens-dock-refract {
             position: absolute;
             top: 0;
@@ -353,7 +384,7 @@
                 linear-gradient(0deg, rgba(125, 211, 252, 0.14) 0px, rgba(125, 211, 252, 0) 2px);
         }
 
-        /* Bản sao hàng nút căn khít 0.00px bên trong giọt kính (phóng đại từng tab theo hàm chuông) */
+        /* Bản sao hàng nút căn khít 0.00px bên trong giọt kính */
         .liquid-lens-content {
             position: absolute;
             top: 0;
@@ -364,11 +395,11 @@
             align-items: stretch;
             pointer-events: none;
             z-index: 4;
-            will-change: transform;
         }
         .liquid-lens-content .liquid-nav-btn {
             cursor: default;
             pointer-events: none;
+            transition: none;
         }
 
         /* Ánh tán sắc cực mỏng khóa chặt trên thành kính cong 3.2px */
@@ -1364,8 +1395,10 @@
 <!-- THANH TAB LIQUID GLASS ĐẶT NGANG HÀNG TRỰC TIẾP VỚI <body> ĐỂ CỐ ĐỊNH TUYỆT ĐỐI -->
 <div class="liquid-nav-dock-wrap" id="liquidNavDockWrap">
     <nav class="liquid-glass-nav" id="liquidGlassNav" aria-label="Điều hướng chính">
-        <!-- Lớp kính mờ nền tách biệt (có id để khoét lỗ trong suốt ngay dưới giọt kính) -->
+        <!-- Lớp kính xuyên thấu full toàn thanh -->
         <div class="liquid-nav-bg" id="liquidNavBg"></div>
+        <!-- Viền kính cong khúc xạ dày 7.5px ở rìa ngoài thanh dock -->
+        <div class="liquid-nav-rim-refract" id="liquidNavRimRefract"></div>
         <!-- Ánh sáng caustic loang màu chiếu xuống bề mặt thanh dock dưới giọt kính -->
         <div class="liquid-dock-fx-clip">
             <div class="liquid-lens-caustic-cast" id="liquidLensCausticCast"></div>
@@ -1669,7 +1702,6 @@ function handleGateFormSubmit(event) {
     const passVal = (passEl?.value || "").trim();
     const submitter = event && event.submitter ? event.submitter : null;
 
-    // Khi nhấn Enter/Return trên bàn phím iOS lúc đang ở ô tài khoản hoặc chưa nhập mật khẩu -> nhảy xuống ô mật khẩu
     if (document.activeElement === userEl || (userVal && !passVal && submitter !== submitBtn)) {
         hideGateError();
         if (passEl) {
@@ -2169,7 +2201,7 @@ async function testAllApiKeys() {
 }
 
 /* ============================================================================
- * 4. LIQUID GLASS NAV (TRONG SUỐT RỖNG TÂM CHUẨN TELEGRAM iOS 26) & CHUYỂN TAB
+ * 4. LIQUID GLASS NAV (XUYÊN THẤU FULL THANH CHUẨN TELEGRAM iOS 26) & CHUYỂN TAB
  * ============================================================================ */
 const liquidNavState = {
     navW: 0,
@@ -2313,15 +2345,15 @@ function stepLiquidNavLoop(now) {
     }
 
     // Lò xo di chuyển ngang (cx)
-    const kX = s.isPointerDown ? 420 : 280;
-    const dX = s.isPointerDown ? 30 : 24;
+    const kX = s.isPointerDown ? 420 : 290;
+    const dX = s.isPointerDown ? 30 : 23;
     const ax = (s.targetCx - s.cx) * kX - s.vx * dX;
     s.vx += ax * dt;
     s.cx += s.vx * dt;
 
     // Lò xo độ nhấc (lift)
-    const kL = s.isPointerDown ? 360 : 220;
-    const dL = s.isPointerDown ? 24 : 21;
+    const kL = s.isPointerDown ? 360 : 230;
+    const dL = s.isPointerDown ? 24 : 20;
     const aL = (s.targetLift - s.lift) * kL - s.vLift * dL;
     s.vLift += aL * dt;
     s.lift += s.vLift * dt;
@@ -2364,6 +2396,7 @@ function stepLiquidNavLoop(now) {
 function applyLiquidNavFrame() {
     const nav = document.getElementById("liquidGlassNav");
     const navBg = document.getElementById("liquidNavBg");
+    const navRim = document.getElementById("liquidNavRimRefract");
     const base = document.getElementById("liquidNavItemsBase");
     const restingPill = document.getElementById("liquidRestingPill");
     const causticCast = document.getElementById("liquidLensCausticCast");
@@ -2383,13 +2416,13 @@ function applyLiquidNavFrame() {
     const lift = clampVal(s.lift, 0, 1.30);
     const liftUnit = clampVal(lift, 0, 1);
     const isDark = document.body.classList.contains("dark-theme");
-    const inactiveRgb = isDark ? [226, 232, 240] : [17, 24, 39];
+    const inactiveRgb = isDark ? [241, 245, 249] : [11, 15, 25];
     const activeRgb = isDark ? [90, 200, 250] : [0, 122, 255];
 
     nav.classList.toggle("is-lens-lifted", liftUnit > 0.08);
     syncLensHoveredTab(getNearestTabByX(s.cx));
 
-    // Co giãn đàn hồi nhẹ theo vận tốc kéo (squash & stretch kiểu giọt nước Telegram)
+    // Co giãn đàn hồi nhẹ theo vận tốc kéo
     const speed = Math.abs(s.vx);
     const velRatio = clampVal(speed / 850, 0, 1);
     const velStretch = clampVal(speed * 0.00016, 0, 0.13) * liftUnit;
@@ -2397,29 +2430,25 @@ function applyLiquidNavFrame() {
     const squashY = 1 / Math.sqrt(1 + velStretch * 0.65);
 
     const restH = Math.max(40, s.navH - 8);
-    const curW = s.slotW * (1 + 0.24 * lift) * stretchX;
-    const curH = restH * (1 + 0.56 * lift) * squashY;
+    const curW = s.slotW * (1 + 0.22 * lift) * stretchX;
+    const curH = restH * (1 + 0.50 * lift) * squashY;
 
     const lensLeft = s.cx - curW / 2;
     const lensTop = (s.navH - curH) / 2;
 
-    // 1. Cả thanh dock khẽ phình & đàn hồi theo lực kéo
     nav.style.transform = `translate3d(${s.dockShiftX.toFixed(2)}px, 0, 0) scale(${s.dockScale.toFixed(4)})`;
 
-    // 2. Viên thuốc nền tĩnh mờ xám khi nghỉ (tan nhanh ngay khi vòng kính nhấc lên)
     restingPill.style.width = `${s.slotW.toFixed(2)}px`;
     restingPill.style.transform = `translate3d(${(s.cx - s.slotW / 2).toFixed(2)}px, 0, 0)`;
-    restingPill.style.opacity = String(clampVal(1 - liftUnit * 2.4, 0, 1).toFixed(3));
+    restingPill.style.opacity = "0";
 
-    // 3. Ánh phản quang nhẹ rất mảnh ở cạnh đáy thanh dock dưới vòng kính
     if (causticCast) {
         const castW = curW * 1.04;
         causticCast.style.width = `${castW.toFixed(2)}px`;
         causticCast.style.transform = `translate3d(${(s.cx - castW / 2).toFixed(2)}px, 0, 0)`;
-        causticCast.style.opacity = String(clampVal(liftUnit * (isDark ? 0.36 : 0.26), 0, 0.45).toFixed(3));
+        causticCast.style.opacity = String(clampVal(liftUnit * (isDark ? 0.34 : 0.22), 0, 0.42).toFixed(3));
     }
 
-    // 4. Vòng kính trong suốt hoàn toàn (tắt & tháo mask khi nghỉ để 0% vết mờ/lệch)
     if (liftUnit <= 0.008) {
         lens.style.opacity = "0";
         base.style.webkitMaskImage = "none";
@@ -2428,17 +2457,22 @@ function applyLiquidNavFrame() {
             navBg.style.webkitMaskImage = "none";
             navBg.style.maskImage = "none";
         }
+        if (navRim) {
+            navRim.classList.remove("is-hole-cut");
+            navRim.style.removeProperty("--rim-hole-mask");
+        }
         return;
     }
 
     lens.style.opacity = String(clampVal(liftUnit * 2.6, 0, 1).toFixed(3));
-    lens.style.width = `${curW.toFixed(2)}px`;
-    lens.style.height = `${curH.toFixed(2)}px`;
-    lens.style.transform = `translate3d(${lensLeft.toFixed(2)}px, ${lensTop.toFixed(2)}px, 0)`;
+    lens.style.left = `${lensLeft.toFixed(1)}px`;
+    lens.style.top = `${lensTop.toFixed(1)}px`;
+    lens.style.width = `${curW.toFixed(1)}px`;
+    lens.style.height = `${curH.toFixed(1)}px`;
+    lens.style.transform = "none";
 
-    // Tâm vòng kính 100% trong suốt (không phủ nền trắng sữa, không blur giữa lòng kính!)
     lens.style.backgroundColor = isDark
-        ? `rgba(255, 255, 255, ${(0.015 * liftUnit).toFixed(3)})`
+        ? `rgba(255, 255, 255, ${(0.012 * liftUnit).toFixed(3)})`
         : "transparent";
     lens.style.backdropFilter = "none";
     lens.style.webkitBackdropFilter = "none";
@@ -2446,15 +2480,14 @@ function applyLiquidNavFrame() {
         ? `0 ${(15 * liftUnit).toFixed(1)}px ${(34 * liftUnit).toFixed(1)}px rgba(0,0,0,${(0.50 * liftUnit).toFixed(2)}), 0 ${(4 * liftUnit).toFixed(1)}px ${(12 * liftUnit).toFixed(1)}px rgba(0,0,0,${(0.28 * liftUnit).toFixed(2)}), 0 0 0 ${(0.7 * liftUnit).toFixed(2)}px rgba(255,255,255,${(0.26 * liftUnit).toFixed(2)}), inset ${(1.2 * liftUnit).toFixed(1)}px 0 ${(3.2 * liftUnit).toFixed(1)}px rgba(34,211,238,${(0.28 * liftUnit).toFixed(2)}), inset ${(-1.2 * liftUnit).toFixed(1)}px 0 ${(3.2 * liftUnit).toFixed(1)}px rgba(251,59,135,${(0.24 * liftUnit).toFixed(2)}), inset 0 ${(1.5 * liftUnit).toFixed(1)}px ${(2.8 * liftUnit).toFixed(1)}px rgba(255,255,255,${(0.58 * liftUnit).toFixed(2)}), inset 0 ${(-1.5 * liftUnit).toFixed(1)}px ${(2.8 * liftUnit).toFixed(1)}px rgba(255,255,255,${(0.24 * liftUnit).toFixed(2)})`
         : `0 0 0 ${(0.6 * liftUnit).toFixed(2)}px rgba(15,23,42,${(0.11 * liftUnit).toFixed(3)}), 0 ${(13 * liftUnit).toFixed(1)}px ${(28 * liftUnit).toFixed(1)}px rgba(15,23,42,${(0.16 * liftUnit).toFixed(2)}), 0 ${(3 * liftUnit).toFixed(1)}px ${(9 * liftUnit).toFixed(1)}px rgba(15,23,42,${(0.08 * liftUnit).toFixed(2)}), inset ${(1.2 * liftUnit).toFixed(1)}px 0 ${(3 * liftUnit).toFixed(1)}px rgba(56,189,248,${(0.22 * liftUnit).toFixed(2)}), inset ${(-1.2 * liftUnit).toFixed(1)}px 0 ${(3 * liftUnit).toFixed(1)}px rgba(244,114,182,${(0.18 * liftUnit).toFixed(2)}), inset 0 ${(1.4 * liftUnit).toFixed(1)}px ${(2.2 * liftUnit).toFixed(1)}px rgba(255,255,255,${(0.95 * liftUnit).toFixed(2)}), inset 0 ${(-1.4 * liftUnit).toFixed(1)}px ${(2.2 * liftUnit).toFixed(1)}px rgba(255,255,255,${(0.74 * liftUnit).toFixed(2)})`;
 
-    // 5. Ánh phản xạ mảnh theo biên trên/dưới thanh dock khúc xạ qua rìa kính
     if (dockRefract) {
         dockRefract.style.opacity = String(clampVal(liftUnit * 0.42, 0, 1).toFixed(3));
-        dockRefract.style.transform = `translate3d(0, ${(-lensTop).toFixed(2)}px, 0)`;
+        dockRefract.style.transform = `translate3d(0, ${(-lensTop).toFixed(1)}px, 0)`;
     }
 
-    // 6. Căn khít (0.00px, 0.00px) #liquidLensContent với #liquidNavItemsBase,
-    //    phóng đại mượt RIÊNG TỪNG TAB theo hàm chuông để nối liền 1.00x tại rìa kính
-    lensContent.style.transform = `translate3d(${(-lensLeft).toFixed(2)}px, ${(-lensTop).toFixed(2)}px, 0)`;
+    lensContent.style.left = `${(-lensLeft).toFixed(1)}px`;
+    lensContent.style.top = `${(-lensTop).toFixed(1)}px`;
+    lensContent.style.transform = "none";
     const chromaPx = (velRatio * 1.05 * liftUnit).toFixed(2);
     const dirSign = s.vx >= 0 ? 1 : -1;
 
@@ -2489,7 +2522,6 @@ function applyLiquidNavFrame() {
         }
     });
 
-    // 7. Loang màu & ánh cầu vồng cực mảnh ôm khít mép vòng kính thủy tinh
     const normPos = clampVal((s.cx - s.slotW / 2) / Math.max(1, s.navW - s.slotW), 0, 1);
     s.prismAngle = 32 + normPos * 124 + clampVal(s.vx * 0.032, -40, 40);
     lens.style.setProperty("--prism-angle", `${s.prismAngle.toFixed(1)}deg`);
@@ -2509,19 +2541,26 @@ function applyLiquidNavFrame() {
         glare.style.transform = `translate3d(${gx.toFixed(2)}px, 0, 0)`;
     }
 
-    // 8. Mặt nạ khoét lỗ ELLIPSE trên hàng nút gốc VÀ khoét trong suốt nền kính mờ #liquidNavBg
-    const holeRx = Math.max(8, curW * 0.48);
-    const holeRy = Math.max(8, curH * 0.465);
-    const maskVal = `radial-gradient(ellipse ${holeRx.toFixed(1)}px ${holeRy.toFixed(1)}px at ${s.cx.toFixed(1)}px ${(s.navH / 2).toFixed(1)}px, transparent 0%, transparent 90%, #000 99%)`;
+    const holeRx = Math.max(8, curW * 0.50);
+    const holeRy = Math.max(8, curH * 0.50);
+    const baseCx = s.cx - 4;
+    const baseCy = s.navH / 2 - 4;
+    const maskVal = `radial-gradient(ellipse ${holeRx.toFixed(1)}px ${holeRy.toFixed(1)}px at ${baseCx.toFixed(1)}px ${baseCy.toFixed(1)}px, transparent 0%, transparent 94%, #000 100%)`;
     base.style.webkitMaskImage = maskVal;
     base.style.maskImage = maskVal;
 
+    const holeCenterAlpha = clampVal(1 - liftUnit * 0.96, 0.04, 1).toFixed(3);
+    const holeMidAlpha = clampVal(1 - liftUnit * 0.86, 0.14, 1).toFixed(3);
+    const bgMaskVal = `radial-gradient(ellipse ${(holeRx * 1.02).toFixed(1)}px ${(holeRy * 1.02).toFixed(1)}px at ${s.cx.toFixed(1)}px ${(s.navH / 2).toFixed(1)}px, rgba(0,0,0,${holeCenterAlpha}) 0%, rgba(0,0,0,${holeMidAlpha}) 76%, #000 99%)`;
     if (navBg) {
-        const holeCenterAlpha = clampVal(1 - liftUnit * 0.92, 0.08, 1).toFixed(3);
-        const holeMidAlpha = clampVal(1 - liftUnit * 0.80, 0.20, 1).toFixed(3);
-        const bgMaskVal = `radial-gradient(ellipse ${(holeRx * 1.02).toFixed(1)}px ${(holeRy * 1.02).toFixed(1)}px at ${s.cx.toFixed(1)}px ${(s.navH / 2).toFixed(1)}px, rgba(0,0,0,${holeCenterAlpha}) 0%, rgba(0,0,0,${holeMidAlpha}) 74%, #000 98%)`;
         navBg.style.webkitMaskImage = bgMaskVal;
         navBg.style.maskImage = bgMaskVal;
+    }
+    if (navRim) {
+        const rimHoleStrength = clampVal(liftUnit * 0.96, 0, 0.96).toFixed(3);
+        const rimHoleGrad = `radial-gradient(ellipse ${(holeRx * 1.02).toFixed(1)}px ${(holeRy * 1.02).toFixed(1)}px at ${s.cx.toFixed(1)}px ${(s.navH / 2).toFixed(1)}px, rgba(0,0,0,${rimHoleStrength}) 0%, rgba(0,0,0,${(Number(rimHoleStrength) * 0.85).toFixed(3)}) 76%, rgba(0,0,0,0) 99%)`;
+        navRim.classList.add("is-hole-cut");
+        navRim.style.setProperty("--rim-hole-mask", rimHoleGrad);
     }
 }
 
@@ -2530,7 +2569,7 @@ function onLiquidTabClick(evt, tabKey) {
         if (evt) { evt.preventDefault(); evt.stopPropagation(); }
         return;
     }
-    switchTab(tabKey, { animateLens: true });
+    switchTab(tabKey, { animateLens: true, smoothTabAnim: true });
 }
 
 function initLiquidGlassDragGestures() {
@@ -2556,24 +2595,22 @@ function initLiquidGlassDragGestures() {
         const targetTab = wasMoved ? getNearestTabByX(dropX) : getNearestTabByX(liquidNavState.targetCx);
 
         liquidNavState.targetDockShiftX = 0;
+        liquidNavState.suppressClick = true;
+        setTimeout(() => { liquidNavState.suppressClick = false; }, 140);
+
         if (wasMoved) {
-            liquidNavState.suppressClick = true;
-            setTimeout(() => { liquidNavState.suppressClick = false; }, 120);
             liquidNavState.pulseUntil = 0;
             liquidNavState.targetLift = 0;
             liquidNavState.targetDockScale = 1;
-            switchTab(targetTab, { animateLens: false });
+            switchTab(targetTab, { animateLens: false, smoothTabAnim: true });
             liquidNavState.targetCx = getTabCenterX(targetTab);
             startLiquidNavLoop();
         } else {
-            // Chạm nhanh: nảy nhẹ vòng kính rồi hạ xuống mượt
             liquidNavState.targetCx = getTabCenterX(targetTab);
-            liquidNavState.pulseUntil = performance.now() + 240;
+            liquidNavState.pulseUntil = performance.now() + 250;
             liquidNavState.targetLift = 1;
             liquidNavState.targetDockScale = 1.022;
-            switchTab(targetTab, { animateLens: false });
-            liquidNavState.suppressClick = true;
-            setTimeout(() => { liquidNavState.suppressClick = false; }, 120);
+            switchTab(targetTab, { animateLens: false, smoothTabAnim: true });
             startLiquidNavLoop();
         }
     };
@@ -2694,10 +2731,22 @@ function showProgressPanel(jobId) {
 function switchTab(tabKey, options = {}) {
     if (!isUserAuthenticated()) return updateAuthUI();
     if (!TAB_ORDER.includes(tabKey)) tabKey = "home";
+    const prevIdx = TAB_ORDER.indexOf(currentActiveTab);
+    const nextIdx = TAB_ORDER.indexOf(tabKey);
     const changed = currentActiveTab !== tabKey;
     currentActiveTab = tabKey;
     if (tabKey !== "watch" && !options.keepWatchPanels) { hideVideoPlayerPanel(); hideProgressPanel(); }
-    document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `view-${tabKey}`));
+    document.querySelectorAll(".tab-view").forEach(v => {
+        const isTarget = v.id === `view-${tabKey}`;
+        v.classList.toggle("active", isTarget);
+        if (isTarget && changed && options.smoothTabAnim) {
+            const dir = nextIdx >= prevIdx ? 1 : -1;
+            v.style.animation = "none";
+            void v.offsetWidth;
+            v.style.animation = "tabFadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+            v.style.setProperty("--tab-slide-x", `${dir * 10}px`);
+        }
+    });
     document.querySelectorAll("#liquidNavItemsBase .liquid-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabKey));
     if (options.animateLens !== false && (changed || !liquidNavState.isPointerDown)) {
         animateLiquidNavToTab(tabKey, changed);
@@ -2860,7 +2909,7 @@ async function cleanupServerStorage(btnEl) {
     } catch (e) {
         showNoticeToast(`❌ Lỗi dọn bộ nhớ: ${e.message}`);
     } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "🧹 Dọn video tạm"; }
+        if (btnEl) { btn.disabled = false; btn.textContent = "🧹 Dọn video tạm"; }
     }
 }
 
@@ -3538,25 +3587,33 @@ async function runSingleUploadJob(st) {
         if (!force && now - lastPushTs < 150 && pct < 100) return;
         lastPushTs = now;
         st.uploadPct = pct;
-        const sub1cStatus = pct >= 100 ? "running" : "pending";
-        const s1a = { id: "1a", label: "Đọc & kiểm tra video gốc", status: "done", percent: 100, detail: st.step1aDetail };
-        const s1b = { id: "1b", label: "Gửi gói dữ liệu lên Colab", status: subStatus, percent: pct, detail };
-        const s1c = { id: "1c", label: "Ghép tệp & ffprobe HD", status: sub1cStatus, percent: sub1cPct, detail: sub1cDetail };
-        const stepAvg = Math.round((100 + pct + sub1cPct) / 3);
-        const s = adaptColabStatus({
-            job_id: st.jobId, filename: st.rawFileName, status: "processing", current_step: 1,
-            percent: Math.min(8, Math.max(1, Math.round(stepAvg * 0.08))),
-            step_progress: stepAvg, message: detail,
-            substeps: [s1a, s1b, s1c]
+        const overall = Math.min(6, Math.max(0, Math.round((pct / 100) * 5)));
+        const step1Pct = pct >= 100 ? (sub1cPct > 0 ? 70 : 66) : Math.round((pct / 100) * 66);
+        const sub1cStatus = pct >= 100 ? (sub1cPct > 0 ? "running" : "pending") : "pending";
+
+        const upSt = adaptColabStatus({
+            job_id: st.jobId,
+            filename: st.rawFileName,
+            status: "processing",
+            current_step: 1,
+            percent: overall,
+            step_progress: step1Pct,
+            message: detail,
+            substeps: [
+                { id: "1a", label: "Đọc & kiểm tra video gốc", status: "done", percent: 100, detail: st.step1aDetail },
+                { id: "1b", label: "Gửi gói dữ liệu lên Colab", status: subStatus, percent: pct, detail },
+                { id: "1c", label: "Ghép tệp & ffprobe HD", status: sub1cStatus, percent: sub1cPct, detail: sub1cDetail },
+            ]
         });
-        st.lastStatus = s;
-        jobStatusCacheMap[st.jobId] = s;
-        if (viewedProgressJobId === st.jobId) updateCircularAndStepsUI(s);
-        if (force || now - lastListSyncTs >= 650) {
+        st.lastStatus = upSt;
+        jobStatusCacheMap[st.jobId] = upSt;
+        if (viewedProgressJobId === st.jobId) updateCircularAndStepsUI(upSt);
+        if (force || now - lastListSyncTs >= 350) {
             lastListSyncTs = now;
             upsertHistoryItem({ job_id: st.jobId, filename: st.safeUploadName, local_display_name: st.rawFileName, status: "uploading", progress: pct, step: 1 });
-            if (currentActiveTab === "watch") renderHistoryModal();
+            renderHistoryModal();
             renderMultiJobsSwitcher();
+            updateBgJobsHint();
         }
     };
 
@@ -4290,6 +4347,14 @@ function initApp() {
             resizeOverlayCanvas();
             redrawLogoBoxes();
         }, 120);
+    });
+    window.addEventListener("pageshow", () => {
+        setTimeout(() => {
+            if (isUserAuthenticated()) {
+                measureLiquidNav();
+                snapLiquidNavToTab(currentActiveTab);
+            }
+        }, 80);
     });
 
     updateAuthUI();
