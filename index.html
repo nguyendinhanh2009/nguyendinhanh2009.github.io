@@ -3943,7 +3943,15 @@ async function launchSingleUploadWorker(url, item) {
             const startByte = c * UPLOAD_CHUNK_BYTES;
             const endByte = Math.min(file.size, startByte + UPLOAD_CHUNK_BYTES);
             const blob = file.slice(startByte, endByte);
-            await uploadSingleChunkWithRetry(c, blob);
+            const chunkAck = await uploadSingleChunkWithRetry(c, blob);
+            if (c === totalChunks - 1) {
+                if (!chunkAck || chunkAck.complete !== true) {
+                    throw new Error("Máy chủ chưa xác nhận nhận đủ toàn bộ video. Vui lòng kiểm tra kết nối rồi tải lại.");
+                }
+                if (chunkAck.pipeline_started !== true) {
+                    throw new Error("Video đã tải lên nhưng máy chủ chưa khởi chạy xử lý. Hãy kiểm tra log máy chủ Colab.");
+                }
+            }
             const donePct = c === totalChunks - 1 ? 100 : Math.min(99, Math.round(((c + 1) / totalChunks) * 100));
             const doneMb = (endByte / (1024 * 1024)).toFixed(1);
             const totalMb = (file.size / (1024 * 1024)).toFixed(1);
