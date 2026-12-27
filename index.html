@@ -907,7 +907,7 @@
     <div class="login-gate-card">
         <div class="login-gate-logo" id="gateAppIcon">🎬</div>
         <div style="text-align:center;margin-bottom:18px;">
-            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v6.1</span></div>
+            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v6.3</span></div>
             <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">Gemini Vision • Khớp Khẩu Hình 1:1 • Fast Stream</div>
         </div>
         <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:16px;text-align:center;">
@@ -953,7 +953,7 @@
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div class="header-icon" id="headerAppIcon">🎬</div>
                         <div>
-                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v6.1 VISION</span></div>
+                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v6.3 VISION</span></div>
                             <div style="font-size:11.5px;color:#cbd5e1;">Nhìn Hình Chốt Vai • Khớp Miệng 1:1 • Fast Stream</div>
                         </div>
                     </div>
@@ -966,7 +966,7 @@
                     Gemini Vision Nhìn Trực Tiếp Từng Khung & Streaming Siêu Tốc
                 </div>
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;margin-bottom:16px;">
-                    Bản <b>v6.1</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
+                    Bản <b>v6.3</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary" onclick="switchTab('features')">🎬 Bắt Đầu Làm Video</button>
@@ -1217,7 +1217,7 @@
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v6.1 (10 Nấc)</div>
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v6.3 (10 Nấc)</div>
                     <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Theo dõi ở tab <b>Xem video</b></span>
                 </div>
                 <div class="field" style="margin-bottom:9px;">
@@ -1459,11 +1459,11 @@
 
 <div class="modal-backdrop" id="welcomeModal" onclick="if (event.target === this) closeWelcomeModalNow();">
     <div class="modal-card" style="max-width:450px;" onclick="event.stopPropagation();">
-        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v6.1</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
+        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v6.3</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
         <div class="welcome-hero-banner">
             <div style="font-size:32px;margin-bottom:6px;">👁️⚡</div>
             <div style="font-size:18px;font-weight:900;">Chào mừng <span id="welcomeUserDisplay" style="color:#fde047;">nguyendinhanh2009</span>!</div>
-            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v6.1: Gemini Vision + Khớp miệng 1:1 + Xử lý nhiều video cùng lúc.</div>
+            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v6.3: Gemini Vision + Khớp miệng 1:1 + Xử lý nhiều video cùng lúc.</div>
         </div>
         <div class="welcome-feature-list">
             <div class="welcome-feature-item"><span style="font-size:20px;">👁️</span><div><b>Gemini Vision Storyboard</b><div style="font-size:11.5px;color:var(--text-muted);">AI nhìn trực tiếp từng khung hình để chốt đúng nhân vật, giới tính/tuổi & sửa phụ đề gốc.</div></div></div>
@@ -2193,11 +2193,14 @@ async function testAllApiKeys() {
     if (!gList.length && !qList.length) return showNoticeToast("⚠️ Chưa nhập API Key!");
     const box = document.getElementById("apiKeyCheckResultBox"), btn = document.getElementById("testKeysBtn");
     const total = gList.length + qList.length;
-    if (box) { box.style.display = "block"; box.textContent = "⏳ Đang kiểm tra riêng từng Gemini/Groq key..."; }
+    // Backend kiểm tra tuần tự từng key; Gemini có thể cần cả Models API và một lượt ping model.
+    // Timeout tỷ lệ theo số key để trình duyệt không kết luận sai khi server vẫn đang kiểm tra.
+    const timeoutMs = Math.min(300000, Math.max(60000, total * 22000 + 12000));
+    if (box) { box.style.display = "block"; box.textContent = `⏳ Đang kiểm tra riêng từng key (tối đa ${Math.round(timeoutMs / 1000)} giây)...`; }
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kiểm tra..."; }
     try {
         const { ok, status, data } = await safeFetchJson(`${url}/api/test_keys`, {
-            method: "POST", timeoutMs: 45000,
+            method: "POST", timeoutMs,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ gemini_keys: gList, groq_keys: qList })
         });
@@ -2208,18 +2211,47 @@ async function testAllApiKeys() {
             ...gRes.map((x, i) => ({ label: `Gemini #${x.index || i + 1}`, item: x })),
             ...qRes.map((x, i) => ({ label: `Groq #${x.index || i + 1}`, item: x }))
         ];
-        const okCount = all.filter(x => x.item?.ok).length;
+        const readyCount = all.filter(x => x.item?.status === "ok" || x.item?.ok === true).length;
+        const validCount = all.filter(x => x.item?.credential_valid === true).length;
+        const invalidCount = all.filter(x => x.item?.credential_valid === false).length;
+        const unverifiedCount = all.filter(x => x.item?.credential_valid == null).length;
+        const quotaCount = all.filter(x => ["project_model_limit", "rate_limited_unknown"].includes(x.item?.status)).length;
+        const statusLabels = {
+            ok: "Model hoạt động",
+            invalid_key: "Key không hợp lệ hoặc đã bị thu hồi",
+            project_model_limit: "Key đã được xác thực • quota/rate limit ở Project hoặc model",
+            rate_limited_unknown: "Bị giới hạn khi xác minh • chưa thể kết luận key hợp lệ hay sai",
+            valid_ping_timeout: "Key đã được xác thực • model phản hồi quá thời gian",
+            valid_empty_reply: "Key đã được xác thực • model trả về rỗng",
+            valid_no_model: "Key đã được xác thực • Project chưa có model tương thích",
+            permission: "Thiếu quyền hoặc API chưa được bật",
+            provider_error: "Key đã được xác thực • nhà cung cấp đang lỗi",
+            model_error: "Key đã được xác thực • model trả lỗi",
+            unknown: "Chưa xác định • kiểm tra kết nối hoặc endpoint"
+        };
         const lines = all.map(({ label, item }) => {
-            const state = item?.ok ? "✅" : "❌";
+            const st = String(item?.status || "unknown");
+            const isValid = item?.credential_valid === true;
+            const isInvalid = item?.credential_valid === false;
+            const color = st === "ok" ? "var(--success,#059669)" : (isInvalid ? "var(--danger,#dc2626)" : "var(--warning,#b45309)");
+            const authLabel = isValid ? "🔐 Nhà cung cấp đã xác thực key" : (isInvalid ? "⛔ Key bị từ chối" : "❔ Chưa xác minh được key");
             const masked = item?.key ? ` <code style="font-size:10px;opacity:.75;">${escapeHtml(item.key)}</code>` : "";
             const suffix = item?.model ? ` · <b>${escapeHtml(item.model)}</b>` : "";
             const elapsed = Number.isFinite(Number(item?.latency_ms)) ? ` <span style="font-size:10px;opacity:.65;">(${(Number(item.latency_ms) / 1000).toFixed(1)}s)</span>` : "";
-            return `<div style="margin-top:6px;overflow-wrap:anywhere;">${state} <b>${escapeHtml(label)}</b>${masked}: ${escapeHtml(item?.detail || "Không nhận được kết quả")}${suffix}${elapsed}</div>`;
+            const detail = escapeHtml(item?.detail || "Không nhận được kết quả");
+            const labelText = escapeHtml(statusLabels[st] || st);
+            return `<div style="margin-top:8px;overflow-wrap:anywhere;border-top:1px solid var(--border-color);padding-top:7px;">
+                <div style="color:${color};font-weight:800;">${st === "ok" ? "✅" : (isInvalid ? "❌" : "⚠️")} <b>${escapeHtml(label)}</b>${masked} — ${labelText}</div>
+                <div style="font-size:11px;opacity:.85;">${authLabel}${suffix}${elapsed}</div>
+                <div style="font-size:12px;margin-top:2px;">${detail}</div>
+            </div>`;
         });
-        if (box) box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${okCount}/${total} Key OK — từng key đã được kiểm tra riêng</div>${lines.join("")}`;
-        showNoticeToast(okCount === total ? "✅ Tất cả API Key đều hoạt động!" : `ℹ️ Đã kiểm tra ${total} key: ${okCount} key hoạt động.`);
+        const summary = `Model hoạt động: ${readyCount}/${total} • Key đã xác thực: ${validCount}/${total} • Bị giới hạn quota/rate: ${quotaCount} • Chưa xác minh: ${unverifiedCount} • Key bị từ chối: ${invalidCount}`;
+        const note = [data.check_method, data.quota_note || "Các API key cùng một Project có thể dùng chung quota; quota không nhất thiết tính riêng từng key."].filter(Boolean).join(" ");
+        if (box) box.innerHTML = `<div style="font-weight:800;margin-bottom:6px;">Kết quả kiểm tra từng key</div><div style="font-size:12px;line-height:1.5;">${escapeHtml(summary)}</div>${lines.join("")}<div style="margin-top:10px;padding:8px;border-radius:10px;background:var(--bg-soft);font-size:11px;">ℹ️ ${escapeHtml(note)}</div>`;
+        showNoticeToast(`Đã kiểm tra riêng ${total} key: ${readyCount} model hoạt động, ${validCount} key đã được xác thực.`);
     } catch (err) {
-        if (box) box.innerHTML = `<div style="color:var(--danger,#dc2626);font-weight:700;">❌ Kiểm tra API Key thất bại: ${escapeHtml(err.message || "Lỗi kết nối")}</div><div style="margin-top:4px;font-size:11px;">Kiểm tra URL Cloudflare/Colab và bảo đảm máy chủ AI vẫn đang chạy.</div>`;
+        if (box) box.innerHTML = `<div style="color:var(--danger,#dc2626);font-weight:700;">❌ Kiểm tra API Key thất bại: ${escapeHtml(err.message || "Lỗi kết nối")}</div><div style="margin-top:4px;font-size:11px;">Kiểm tra URL Cloudflare/Colab và trạng thái máy chủ AI. Timeout ở trình duyệt không chứng minh API key sai.</div>`;
         showNoticeToast(`❌ ${err.message || "Không kiểm tra được API Key."}`);
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = "🧪 Kiểm Tra Key"; }
@@ -2811,8 +2843,8 @@ async function checkServer(manual = false) {
         const data = JSON.parse(await res.text());
         if (!res.ok || !data.ok) throw new Error(`HTTP ${res.status}`);
         const backendVersion = String(data.version || "").trim();
-        if (!backendVersion.startsWith("v6.1")) {
-            throw new Error(`Web đang ở v6.1 nhưng Colab đang chạy ${backendVersion || "phiên bản không xác định"}. Hãy chạy backend v6.1 để đồng bộ API.`);
+        if (!backendVersion.startsWith("v6.3")) {
+            throw new Error(`Web đang ở v6.3 nhưng Colab đang chạy ${backendVersion || "phiên bản không xác định"}. Hãy chạy backend v6.3 để đồng bộ API.`);
         }
         safeStorageSet(TOKEN_KEY, url, 365);
         document.getElementById("serverErrorDetail").style.display = "none";
@@ -2820,7 +2852,7 @@ async function checkServer(manual = false) {
         document.getElementById("serverDot").className = isGpu ? "dot connected" : "dot cpu-warn";
         document.getElementById("serverStatusText").textContent = isGpu ? "Server GPU" : "Server CPU";
         document.getElementById("settingsServerDot").className = isGpu ? "dot connected" : "dot cpu-warn";
-        document.getElementById("settingsServerText").textContent = `${data.gpu || (isGpu ? "GPU Online" : "CPU Mode")} • v6.1`;
+        document.getElementById("settingsServerText").textContent = `${data.gpu || (isGpu ? "GPU Online" : "CPU Mode")} • v6.3`;
         const bs = document.getElementById("settingsServerBadge");
         bs.classList.toggle("gpu-ok", isGpu); bs.classList.toggle("cpu-warn", !isGpu);
         if (data.ai_models) renderAiModelsList(data.ai_models);
@@ -2929,7 +2961,7 @@ async function cleanupServerStorage(btnEl) {
     } catch (e) {
         showNoticeToast(`❌ Lỗi dọn bộ nhớ: ${e.message}`);
     } finally {
-        if (btnEl) { btn.disabled = false; btn.textContent = "🧹 Dọn video tạm"; }
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "🧹 Dọn video tạm"; }
     }
 }
 
@@ -3330,7 +3362,7 @@ async function previewSelectedVoice() {
             res = await fetch(`${url}/api/preview_voice`, {
                 method: "POST",
                 headers: { ...getTunnelHeaders(url), "Content-Type": "application/json" },
-                body: JSON.stringify({ voice_mode: vp.voice_mode, custom_voice: vp.custom_voice, tgt_lang: tgt, text: "Xin chào, đây là giọng nói thử nghiệm từ nđa tool phiên bản v6.1." }),
+                body: JSON.stringify({ voice_mode: vp.voice_mode, custom_voice: vp.custom_voice, tgt_lang: tgt, text: "Xin chào, đây là giọng nói thử nghiệm từ nđa tool phiên bản v6.3." }),
                 signal: controller.signal
             });
         } finally {
@@ -4178,7 +4210,7 @@ async function downloadCheckpointZip() {
     } catch (e) { window.open(dlUrl, "_blank", "noopener,noreferrer"); }
 }
 
-function getBuildVersionCode() { return "v60"; }
+function getBuildVersionCode() { return "v63"; }
 function getResultDownloadUrl(jobId) {
     const url = getCleanApiUrl();
     if (!url || !jobId) return "";
@@ -4832,7 +4864,7 @@ async function syncJobsFromServer(showToast = false) {
                 filename: j.filename || prev.filename || `${jid}.mp4`,
                 local_display_name: prev.local_display_name || j.filename || `${jid}.mp4`,
                 status: j.status || prev.status || "processing",
-                progress: Number(j.progress ?? prev.progress ?? 0),
+                progress: Number(j.progress ?? j.percent ?? prev.progress ?? 0),
                 error: j.error || "",
                 created_at: j.created_at || prev.created_at || Date.now()
             });
