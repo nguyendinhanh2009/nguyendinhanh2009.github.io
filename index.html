@@ -4286,9 +4286,10 @@ async function renderVerifyStripAndSpeakers(baseUrl, jobId, norm, token) {
         const cid = Number(sp.char_id || 0);
         const curG = sp.gender || "female";
         const refSec = Number(sp.ref_duration_s || 0);
-        const sampleBadge = sp.sample_url
-            ? `<span style="font-size:10px;color:var(--success);font-weight:800;">✓ Mẫu ${refSec > 0 ? refSec.toFixed(1) + "s" : "sạch"}</span>`
-            : `<span style="font-size:10px;color:var(--warning);font-weight:700;">⚠️ Chưa có mẫu ref</span>`;
+        const hasRef = Boolean(sp.sample_url) || sp.ref_available === true;
+        const sampleBadge = hasRef
+            ? `<span style="font-size:10px;color:var(--success);font-weight:800;">✓ REF đã lưu${refSec > 0 ? " • " + refSec.toFixed(1) + "s" : ""}</span>`
+            : `<span style="font-size:10px;color:var(--warning);font-weight:700;">⚠️ Chưa tìm thấy file REF trên máy chủ</span>`;
         return `
             <div class="speaker-edit-row">
                 <div>
