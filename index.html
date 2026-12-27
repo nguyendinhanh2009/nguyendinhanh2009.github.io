@@ -2184,29 +2184,42 @@ function loadAiKeys() {
     renderKeySlots("gemini"); renderKeySlots("groq");
 }
 async function testAllApiKeys() {
-    const url = getCleanApiUrl(); if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI trước!");
+    const url = getCleanApiUrl();
+    if (!url) return showNoticeToast("⚠️ Kết nối máy chủ AI trước!");
     saveAiKeys(false);
     const gList = getCleanKeysArray("gemini"), qList = getCleanKeysArray("groq");
     if (!gList.length && !qList.length) return showNoticeToast("⚠️ Chưa nhập API Key!");
     const box = document.getElementById("apiKeyCheckResultBox"), btn = document.getElementById("testKeysBtn");
-    let okCount = 0; const lines = [];
-    if (box) { box.style.display = "block"; box.innerHTML = "⏳ Đang kiểm tra..."; }
-    if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
-    const one = async (p, k, i) => {
-        const lbl = p === "gemini" ? `Gemini #${i + 1}` : `Groq #${i + 1}`;
-        try {
-            const payload = p === "gemini" ? { gemini_keys_csv: k, groq_keys_csv: "" } : { gemini_keys_csv: "", groq_keys_csv: k };
-            const { ok, data } = await safeFetchJson(`${url}/api/test_keys`, { method: "POST", timeoutMs: 35000, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-            const item = p === "gemini" ? (data.results?.gemini || [])[0] : (data.results?.groq || [])[0];
-            if (ok && item?.ok) { okCount++; lines.push(`<div>✅ <b>${lbl}</b>: ${escapeHtml(item.detail || "OK")}</div>`); }
-            else lines.push(`<div>❌ <b>${lbl}</b>: ${escapeHtml(item?.detail || data?.error || "Lỗi")}</div>`);
-        } catch (err) { lines.push(`<div>❌ <b>${lbl}</b>: ${escapeHtml(err.message)}</div>`); }
-        if (box) box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${okCount}/${gList.length + qList.length} Key OK</div>` + lines.join("");
-    };
+    const total = gList.length + qList.length;
+    if (box) { box.style.display = "block"; box.textContent = "⏳ Đang kiểm tra kết nối Gemini và Groq..."; }
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kiểm tra..."; }
     try {
-        for (let i = 0; i < gList.length; i++) await one("gemini", gList[i], i);
-        for (let i = 0; i < qList.length; i++) await one("groq", qList[i], i);
-    } finally { if (btn) { btn.disabled = false; btn.textContent = "🧪 Kiểm Tra Key"; } }
+        const { ok, status, data } = await safeFetchJson(`${url}/api/test_keys`, {
+            method: "POST", timeoutMs: 60000,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gemini_keys: gList, groq_keys: qList })
+        });
+        if (!ok || !data?.ok) throw new Error(data?.error || `Máy chủ trả HTTP ${status || "?"}`);
+        const gRes = Array.isArray(data.results?.gemini) ? data.results.gemini : [];
+        const qRes = Array.isArray(data.results?.groq) ? data.results.groq : [];
+        const all = [
+            ...gRes.map((x, i) => ({ label: `Gemini #${i + 1}`, item: x })),
+            ...qRes.map((x, i) => ({ label: `Groq #${i + 1}`, item: x }))
+        ];
+        const okCount = all.filter(x => x.item?.ok).length;
+        const lines = all.map(({ label, item }) => {
+            const state = item?.ok ? "✅" : "❌";
+            const suffix = item?.model ? ` · ${escapeHtml(item.model)}` : "";
+            return `<div style="margin-top:4px;">${state} <b>${escapeHtml(label)}</b>: ${escapeHtml(item?.detail || "Không nhận được kết quả")}${suffix}</div>`;
+        });
+        if (box) box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${okCount}/${total} Key OK</div>${lines.join("")}`;
+        showNoticeToast(okCount === total ? "✅ Tất cả API Key đều hoạt động!" : `ℹ️ Đã kiểm tra ${total} key: ${okCount} key hoạt động.`);
+    } catch (err) {
+        if (box) box.innerHTML = `<div style="color:var(--danger,#dc2626);font-weight:700;">❌ Kiểm tra API Key thất bại: ${escapeHtml(err.message || "Lỗi kết nối")}</div><div style="margin-top:4px;font-size:11px;">Kiểm tra URL Cloudflare/Colab và bảo đảm máy chủ AI vẫn đang chạy.</div>`;
+        showNoticeToast(`❌ ${err.message || "Không kiểm tra được API Key."}`);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🧪 Kiểm Tra Key"; }
+    }
 }
 
 const liquidNavState = {
