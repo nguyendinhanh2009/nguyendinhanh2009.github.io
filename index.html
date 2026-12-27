@@ -1557,6 +1557,7 @@ let activeProcessingJobId = "";
 let lastJobStatusData = null;
 let jobStatusCacheMap = {};
 let activeJobPollers = new Map();
+let activeJobPollInFlight = new Set();
 let activeUploadStates = new Map();
 let jobProgressFloor = new Map();
 let aiModelPollerTimer = null;
@@ -1972,6 +1973,7 @@ function cleanupActiveTasksOnLogout() {
     activeUploadStates.clear();
     activeJobPollers.forEach(tid => clearInterval(tid));
     activeJobPollers.clear();
+    activeJobPollInFlight.clear();
     clearInterval(aiModelPollerTimer);
     jobProgressFloor.clear();
     releaseCachedVideoFile();
@@ -4097,8 +4099,9 @@ function startJobPolling(jobId) {
     const jid = String(jobId || "").trim();
     if (!jid || activeJobPollers.has(jid)) return;
     addActiveJobId(jid);
-    const tid = setInterval(() => pollJobOnce(jid), 1400);
+    const tid = setInterval(() => pollJobOnce(jid), 1000);
     activeJobPollers.set(jid, tid);
+    pollJobOnce(jid);
 }
 function stopJobPolling(jobId) {
     const jid = String(jobId || "").trim();
@@ -4114,6 +4117,9 @@ async function pollJobOnce(jobId) {
         return;
     }
     const url = getCleanApiUrl(); if (!url) return;
+    // Bỏ qua tick mới nếu request trước còn đang chờ Cloudflare/Colab.
+    if (activeJobPollInFlight.has(jid)) return;
+    activeJobPollInFlight.add(jid);
     try {
         const { ok, status, data } = await safeFetchJson(`${url}/api/status/${encodeURIComponent(jid)}?_t=${Date.now()}`, { timeoutMs: 18000 });
         if (!ok) {
@@ -4149,6 +4155,7 @@ async function pollJobOnce(jobId) {
             if (viewedProgressJobId === jid) showNoticeToast(`❌ ${norm.error || "Tác vụ gặp lỗi."}`);
         }
     } catch (e) {}
+    finally { activeJobPollInFlight.delete(jid); }
 }
 
 function resumeStoredActiveJobs() {
