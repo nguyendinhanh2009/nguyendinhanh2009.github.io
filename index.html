@@ -907,7 +907,7 @@
     <div class="login-gate-card">
         <div class="login-gate-logo" id="gateAppIcon">🎬</div>
         <div style="text-align:center;margin-bottom:18px;">
-            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v6.0</span></div>
+            <div style="font-size:21px;font-weight:900;">nđa tool <span style="font-size:11px;background:#3b82f6;padding:2px 7px;border-radius:6px;">PRO MAX v6.1</span></div>
             <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">Gemini Vision • Khớp Khẩu Hình 1:1 • Fast Stream</div>
         </div>
         <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:16px;text-align:center;">
@@ -953,7 +953,7 @@
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div class="header-icon" id="headerAppIcon">🎬</div>
                         <div>
-                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v6.0 VISION</span></div>
+                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v6.1 VISION</span></div>
                             <div style="font-size:11.5px;color:#cbd5e1;">Nhìn Hình Chốt Vai • Khớp Miệng 1:1 • Fast Stream</div>
                         </div>
                     </div>
@@ -966,7 +966,7 @@
                     Gemini Vision Nhìn Trực Tiếp Từng Khung & Streaming Siêu Tốc
                 </div>
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;margin-bottom:16px;">
-                    Bản <b>v6.0</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
+                    Bản <b>v6.1</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary" onclick="switchTab('features')">🎬 Bắt Đầu Làm Video</button>
@@ -1217,7 +1217,7 @@
 
             <section class="card">
                 <div class="card-header">
-                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v6.0 (10 Nấc)</div>
+                    <div class="card-title"><span class="step-num">3</span> Khởi Chạy AI v6.1 (10 Nấc)</div>
                     <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Theo dõi ở tab <b>Xem video</b></span>
                 </div>
                 <div class="field" style="margin-bottom:9px;">
@@ -1459,11 +1459,11 @@
 
 <div class="modal-backdrop" id="welcomeModal" onclick="if (event.target === this) closeWelcomeModalNow();">
     <div class="modal-card" style="max-width:450px;" onclick="event.stopPropagation();">
-        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v6.0</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
+        <div class="modal-head"><div class="modal-title">✨ Chào Mừng Trở Lại Studio v6.1</div><button type="button" class="modal-close" onclick="closeWelcomeModalNow()">✕</button></div>
         <div class="welcome-hero-banner">
             <div style="font-size:32px;margin-bottom:6px;">👁️⚡</div>
             <div style="font-size:18px;font-weight:900;">Chào mừng <span id="welcomeUserDisplay" style="color:#fde047;">nguyendinhanh2009</span>!</div>
-            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v6.0: Gemini Vision + Khớp miệng 1:1 + Xử lý nhiều video cùng lúc.</div>
+            <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Bản nâng cấp v6.1: Gemini Vision + Khớp miệng 1:1 + Xử lý nhiều video cùng lúc.</div>
         </div>
         <div class="welcome-feature-list">
             <div class="welcome-feature-item"><span style="font-size:20px;">👁️</span><div><b>Gemini Vision Storyboard</b><div style="font-size:11.5px;color:var(--text-muted);">AI nhìn trực tiếp từng khung hình để chốt đúng nhân vật, giới tính/tuổi & sửa phụ đề gốc.</div></div></div>
@@ -2163,7 +2163,9 @@ async function pasteIntoKeySlot(type, idx) {
     } catch (e) { showNoticeToast("⚠️ Không đọc được Clipboard."); }
 }
 function getCleanKeysArray(type) {
-    return (type === "gemini" ? geminiKeySlots : groqKeySlots).map(k => String(k || "").replace(/\s+/g, "")).filter(Boolean);
+    const values = (type === "gemini" ? geminiKeySlots : groqKeySlots)
+        .map(k => String(k || "").replace(/\s+/g, "")).filter(Boolean);
+    return [...new Set(values)];
 }
 function saveAiKeys(toast = false) {
     const gList = getCleanKeysArray("gemini"), qList = getCleanKeysArray("groq");
@@ -2191,28 +2193,30 @@ async function testAllApiKeys() {
     if (!gList.length && !qList.length) return showNoticeToast("⚠️ Chưa nhập API Key!");
     const box = document.getElementById("apiKeyCheckResultBox"), btn = document.getElementById("testKeysBtn");
     const total = gList.length + qList.length;
-    if (box) { box.style.display = "block"; box.textContent = "⏳ Đang kiểm tra kết nối Gemini và Groq..."; }
+    if (box) { box.style.display = "block"; box.textContent = "⏳ Đang kiểm tra riêng từng Gemini/Groq key..."; }
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kiểm tra..."; }
     try {
         const { ok, status, data } = await safeFetchJson(`${url}/api/test_keys`, {
-            method: "POST", timeoutMs: 60000,
+            method: "POST", timeoutMs: 45000,
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ gemini_keys_csv: gList.join(","), groq_keys_csv: qList.join(",") })
+            body: JSON.stringify({ gemini_keys: gList, groq_keys: qList })
         });
         if (!ok || !data?.ok) throw new Error(data?.error || `Máy chủ trả HTTP ${status || "?"}`);
         const gRes = Array.isArray(data.results?.gemini) ? data.results.gemini : [];
         const qRes = Array.isArray(data.results?.groq) ? data.results.groq : [];
         const all = [
-            ...gRes.map((x, i) => ({ label: `Gemini #${i + 1}`, item: x })),
-            ...qRes.map((x, i) => ({ label: `Groq #${i + 1}`, item: x }))
+            ...gRes.map((x, i) => ({ label: `Gemini #${x.index || i + 1}`, item: x })),
+            ...qRes.map((x, i) => ({ label: `Groq #${x.index || i + 1}`, item: x }))
         ];
         const okCount = all.filter(x => x.item?.ok).length;
         const lines = all.map(({ label, item }) => {
             const state = item?.ok ? "✅" : "❌";
-            const suffix = item?.model ? ` · ${escapeHtml(item.model)}` : "";
-            return `<div style="margin-top:4px;">${state} <b>${escapeHtml(label)}</b>: ${escapeHtml(item?.detail || "Không nhận được kết quả")}${suffix}</div>`;
+            const masked = item?.key ? ` <code style="font-size:10px;opacity:.75;">${escapeHtml(item.key)}</code>` : "";
+            const suffix = item?.model ? ` · <b>${escapeHtml(item.model)}</b>` : "";
+            const elapsed = Number.isFinite(Number(item?.latency_ms)) ? ` <span style="font-size:10px;opacity:.65;">(${(Number(item.latency_ms) / 1000).toFixed(1)}s)</span>` : "";
+            return `<div style="margin-top:6px;overflow-wrap:anywhere;">${state} <b>${escapeHtml(label)}</b>${masked}: ${escapeHtml(item?.detail || "Không nhận được kết quả")}${suffix}${elapsed}</div>`;
         });
-        if (box) box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${okCount}/${total} Key OK</div>${lines.join("")}`;
+        if (box) box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">Kết quả: ${okCount}/${total} Key OK — từng key đã được kiểm tra riêng</div>${lines.join("")}`;
         showNoticeToast(okCount === total ? "✅ Tất cả API Key đều hoạt động!" : `ℹ️ Đã kiểm tra ${total} key: ${okCount} key hoạt động.`);
     } catch (err) {
         if (box) box.innerHTML = `<div style="color:var(--danger,#dc2626);font-weight:700;">❌ Kiểm tra API Key thất bại: ${escapeHtml(err.message || "Lỗi kết nối")}</div><div style="margin-top:4px;font-size:11px;">Kiểm tra URL Cloudflare/Colab và bảo đảm máy chủ AI vẫn đang chạy.</div>`;
@@ -2807,8 +2811,8 @@ async function checkServer(manual = false) {
         const data = JSON.parse(await res.text());
         if (!res.ok || !data.ok) throw new Error(`HTTP ${res.status}`);
         const backendVersion = String(data.version || "").trim();
-        if (!backendVersion.startsWith("v6.0")) {
-            throw new Error(`Web đang ở v6.0 nhưng Colab đang chạy ${backendVersion || "phiên bản không xác định"}. Hãy chạy backend v6.0 để đồng bộ API.`);
+        if (!backendVersion.startsWith("v6.1")) {
+            throw new Error(`Web đang ở v6.1 nhưng Colab đang chạy ${backendVersion || "phiên bản không xác định"}. Hãy chạy backend v6.1 để đồng bộ API.`);
         }
         safeStorageSet(TOKEN_KEY, url, 365);
         document.getElementById("serverErrorDetail").style.display = "none";
@@ -2816,7 +2820,7 @@ async function checkServer(manual = false) {
         document.getElementById("serverDot").className = isGpu ? "dot connected" : "dot cpu-warn";
         document.getElementById("serverStatusText").textContent = isGpu ? "Server GPU" : "Server CPU";
         document.getElementById("settingsServerDot").className = isGpu ? "dot connected" : "dot cpu-warn";
-        document.getElementById("settingsServerText").textContent = `${data.gpu || (isGpu ? "GPU Online" : "CPU Mode")} • v6.0`;
+        document.getElementById("settingsServerText").textContent = `${data.gpu || (isGpu ? "GPU Online" : "CPU Mode")} • v6.1`;
         const bs = document.getElementById("settingsServerBadge");
         bs.classList.toggle("gpu-ok", isGpu); bs.classList.toggle("cpu-warn", !isGpu);
         if (data.ai_models) renderAiModelsList(data.ai_models);
@@ -3326,7 +3330,7 @@ async function previewSelectedVoice() {
             res = await fetch(`${url}/api/preview_voice`, {
                 method: "POST",
                 headers: { ...getTunnelHeaders(url), "Content-Type": "application/json" },
-                body: JSON.stringify({ voice_mode: vp.voice_mode, custom_voice: vp.custom_voice, tgt_lang: tgt, text: "Xin chào, đây là giọng nói thử nghiệm từ nđa tool phiên bản v6.0." }),
+                body: JSON.stringify({ voice_mode: vp.voice_mode, custom_voice: vp.custom_voice, tgt_lang: tgt, text: "Xin chào, đây là giọng nói thử nghiệm từ nđa tool phiên bản v6.1." }),
                 signal: controller.signal
             });
         } finally {
