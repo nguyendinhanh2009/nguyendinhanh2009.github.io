@@ -953,7 +953,7 @@
                     <div style="display:flex;align-items:center;gap:10px;">
                         <div class="header-icon" id="headerAppIcon">🎬</div>
                         <div>
-                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v6.3.2 VISION</span></div>
+                            <div style="font-size:17px;font-weight:900;">nđa tool <span style="font-size:10px;background:#3b82f6;padding:2px 7px;border-radius:6px;">v6.3.4 VISION</span></div>
                             <div style="font-size:11.5px;color:#cbd5e1;">Nhìn Hình Chốt Vai • Khớp Miệng 1:1 • Fast Stream</div>
                         </div>
                     </div>
@@ -966,7 +966,7 @@
                     Gemini Vision Nhìn Trực Tiếp Từng Khung & Streaming Siêu Tốc
                 </div>
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;margin-bottom:16px;">
-                    Bản <b>v6.3.2</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
+                    Bản <b>v6.3.4</b> gửi bảng ảnh lưới <b>Storyboard (#i t0-t1s)</b> thẳng vào Gemini Vision (chỉ <b>1 lần gọi duy nhất</b>) để phân tích đúng số nhân vật, không nhầm <b>bé trai ↔ nữ</b>, sửa lỗi Whisper theo chữ trên ảnh, khóa giới hạn số từ khớp khẩu miệng và cắt gói <b>HTTP 206</b> giúp xem/lưu/tải nhanh trên iPhone.
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary" onclick="switchTab('features')">🎬 Bắt Đầu Làm Video</button>
@@ -1130,11 +1130,11 @@
                     <div class="slider-box">
                         <div class="slider-head">
                             <span>🔊 Âm lượng giọng lồng tiếng (Tối đa 1000%)</span>
-                            <span id="dubVolumeVal" style="color:var(--primary);">155%</span>
+                            <span id="dubVolumeVal" style="color:var(--primary);">110%</span>
                         </div>
                         <div class="range-stepper-row">
                             <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('dubVolume', -5, 'dubVolumeVal')">−</button>
-                            <input type="range" id="dubVolume" min="0" max="1000" step="5" value="155" oninput="document.getElementById('dubVolumeVal').textContent = this.value + '%'">
+                            <input type="range" id="dubVolume" min="0" max="1000" step="5" value="110" oninput="document.getElementById('dubVolumeVal').textContent = this.value + '%'">
                             <button type="button" class="step-pm-btn" onclick="adjustRangeSlider('dubVolume', 5, 'dubVolumeVal')">+</button>
                         </div>
                     </div>
@@ -1170,7 +1170,7 @@
                         <span>🔎 Clone nghiêm ngặt (không thay bằng giọng Neural khi Clone lỗi)</span>
                         <input type="checkbox" id="strictClone" checked>
                     </div>
-                    <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;margin:-3px 0 8px 0;">Mỗi nhân vật cần tối thiểu 3 giây thoại sạch (khuyên dùng 5–8 giây). Tắt mục này cho phép MS Neural đọc thay câu Clone lỗi, nhưng đó không phải giọng nhại gốc.</div>
+                    <div style="font-size:10.5px;color:var(--text-muted);font-weight:500;margin:-3px 0 8px 0;">Mỗi nhân vật cần tối thiểu 5 giây thoại sạch (khuyên dùng 5–8 giây). Mẫu ngắn hơn sẽ không được đưa vào VieNeu Clone để tránh giọng méo/khác. Tắt mục này cho phép MS Neural đọc thay câu Clone lỗi, nhưng đó không phải giọng nhại gốc.</div>
                 </div>
 
                 <div class="sub-panel">
@@ -1569,6 +1569,9 @@ let currentSpeakersInfo = [];
 let cachedFileName = "nda_tool_vietsub.mp4";
 let cachedVideoFile = null;
 let isDownloadingVideo = false;
+let videoCacheFetchPromise = null;
+let videoCacheFetchJobId = "";
+let videoCacheFetchToken = 0;
 let deleteConfirmTimers = {};
 
 let currentActiveTab = "home";
@@ -1953,6 +1956,9 @@ function onVocalRemoveModeChange() {
     if (mode === "mute_orig" && rmChk) rmChk.checked = true;
 }
 function releaseCachedVideoFile() {
+    videoCacheFetchToken++;
+    videoCacheFetchPromise = null;
+    videoCacheFetchJobId = "";
     if (cachedVideoFile?.blobUrl) {
         try { URL.revokeObjectURL(cachedVideoFile.blobUrl); } catch (e) {}
     }
@@ -1962,7 +1968,7 @@ function resetSaveButtonsUI() {
     const sb = document.getElementById("saveLibraryBtn");
     const db = document.getElementById("downloadMp4Btn");
     const hasReady = cachedVideoFile && cachedVideoFile.jobId === focusedJobId;
-    if (sb) { sb.disabled = false; sb.textContent = hasReady ? "📲 Chạm lần nữa để lưu Ảnh" : "📱 Lưu vào Ảnh"; }
+    if (sb) { sb.disabled = false; sb.textContent = hasReady ? "📲 Lưu vào Ảnh (đã sẵn sàng)" : "📱 Lưu vào Ảnh"; }
     if (db) { db.disabled = false; db.textContent = "⬇️ Tải MP4 về máy"; }
 }
 function cleanupActiveTasksOnLogout() {
@@ -2984,11 +2990,16 @@ async function cleanupServerStorage(btnEl) {
     if (btnEl) { btnEl.disabled = true; btnEl.classList.remove("btn-warn-confirm"); btnEl.textContent = "⏳ Đang dọn..."; }
     try {
         const { ok, data } = await safeFetchJson(`${url}/api/drive/cleanup`, { method: "POST", timeoutMs: 60000 });
-        if (ok) {
+        if (ok && data && data.ok === true) {
             if (data.drive_storage) updateDriveStorageUI(data.drive_storage);
-            showNoticeToast(`🧹 Đã dọn ${data.deleted_jobs || 0} mục, giải phóng ${data.freed_mb || 0} MB!`);
+            showNoticeToast(`🧹 Đã xác minh xóa ${data.deleted_entries || 0} mục (${data.deleted_files || 0} tệp, ${data.deleted_dirs || 0} thư mục), giải phóng ${data.freed_mb || 0} MB.`);
             await syncJobsFromServer(false);
-        } else showNoticeToast(`❌ ${data.error || "Không dọn được bộ nhớ."}`);
+        } else {
+            if (data && data.drive_storage) updateDriveStorageUI(data.drive_storage);
+            const left = Number(data && data.remaining_count || 0);
+            const why = (data && data.errors && data.errors.length) ? ` • ${data.errors.slice(0, 2).join(" | ")}` : "";
+            showNoticeToast(`⚠️ Dọn chưa hoàn tất: còn ${left} mục trên Drive.${why}`);
+        }
     } catch (e) {
         showNoticeToast(`❌ Lỗi dọn bộ nhớ: ${e.message}`);
     } finally {
@@ -3528,7 +3539,7 @@ function buildPipelineConfig(boxesOverride) {
     const vp = resolveSelectedVoicePayload();
     const vocalMode = document.getElementById("vocalRemoveMode")?.value || "htdemucs_strict";
     const dubEnabled = Boolean(document.getElementById("dubbingToggle")?.checked);
-    const dubPct = getSliderValueNum("dubVolume", 155);
+    const dubPct = getSliderValueNum("dubVolume", 110);
     const origPct = getSliderValueNum("origVolume", 65);
     const useVision = Boolean(document.getElementById("useVisionToggle")?.checked);
     const rawEraseMode = document.getElementById("eraseMode")?.value || "xoa_ai_lama";
@@ -4246,7 +4257,7 @@ async function downloadCheckpointZip() {
     } catch (e) { window.open(dlUrl, "_blank", "noopener,noreferrer"); }
 }
 
-function getBuildVersionCode() { return "v632"; }
+function getBuildVersionCode() { return "v634"; }
 function getResultDownloadUrl(jobId) {
     const url = getCleanApiUrl();
     if (!url || !jobId) return "";
@@ -4297,7 +4308,7 @@ async function openJobResult(jobId) {
             if (hasCtx) {
                 const rosterHtml = roster.length ? `<div style="margin-top:8px;"><b>👥 AI nhận diện ${roster.length} nhóm người nói • ${dialogueCount} câu thoại</b><div style="display:grid;gap:5px;margin-top:5px;">${roster.map((sp, idx) => {
                     const title = sp.name ? `${sp.name} — ${sp.role_text || sp.role || "Vai chưa rõ"}` : (sp.role_text || sp.role || sp.label || `Nhân vật ${idx + 1}`);
-                    const gender = sp.gender === "male" ? "Nam" : (sp.gender === "female" ? "Nữ" : "Chưa rõ giới tính");
+                    const gender = sp.gender === "male" ? (sp.age_group === "child" ? "Bé trai" : (sp.age_group === "elder" ? "Ông" : "Nam")) : (sp.gender === "female" ? (sp.age_group === "child" ? "Bé gái" : (sp.age_group === "elder" ? "Bà" : "Nữ")) : "Chưa rõ giới tính");
                     const age = sp.age_group === "child" ? "trẻ em" : (sp.age_group === "elder" ? "người cao tuổi" : "người trưởng thành");
                     const lines = Number(sp.line_count ?? sp.count ?? 0);
                     const desc = sp.visual_description ? ` • ${sp.visual_description}` : "";
@@ -4366,6 +4377,26 @@ async function openJobResult(jobId) {
         if (rSub) rSub.style.display = currentEditingSegments.length ? "inline-flex" : "none";
         if (rDub) rDub.style.display = currentEditingSegments.length ? "inline-flex" : "none";
         showVideoPlayerPanel();
+        // iOS Safari mất transient user activation nếu gọi share sau khi await tải file.
+        // Chuẩn bị blob từ lúc mở kết quả để lần chạm nút Lưu đầu tiên mở thẳng bảng chia sẻ.
+        if (isIosOrSafariBrowser() && (!cachedVideoFile || cachedVideoFile.jobId !== jobId)) {
+            const saveBtn = document.getElementById("saveLibraryBtn");
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "⏳ Đang chuẩn bị lưu vào Ảnh..."; }
+            setTimeout(() => {
+                if (focusedJobId !== jobId) return;
+                fetchVideoFileIntoCache((pct, received) => {
+                    if (focusedJobId !== jobId || !saveBtn) return;
+                    saveBtn.textContent = pct !== null && pct !== undefined
+                        ? `⏳ Chuẩn bị lưu ${pct}%...`
+                        : `⏳ Chuẩn bị ${(Number(received || 0) / (1024 * 1024)).toFixed(1)} MB...`;
+                }).then(() => {
+                    if (focusedJobId === jobId) resetSaveButtonsUI();
+                }).catch(err => {
+                    if (focusedJobId === jobId) resetSaveButtonsUI();
+                    console.warn("Video pre-cache for iOS Save failed:", err);
+                });
+            }, 250);
+        }
     } catch (e) { showNoticeToast(`❌ Không mở được kết quả: ${e.message}`); }
 }
 
@@ -4434,27 +4465,38 @@ async function renderVerifyStripAndSpeakers(baseUrl, jobId, norm, token) {
         const cid = Number(sp.char_id || 0);
         const curG = sp.gender || "female";
         const refSec = Number(sp.ref_duration_s ?? sp.duration_s ?? 0);
-        const hasRef = Boolean(sp.sample_url) || sp.ref_available === true;
+        const hasSample = Boolean(sp.sample_url) || sp.ref_available === true;
+        const cloneReady = sp.clone_ready === true;
         const lineCount = Number(sp.line_count ?? sp.count ?? 0);
         const title = sp.name ? `${sp.name} — ${sp.role_text || sp.role || "Vai chưa rõ"}` : (sp.role_text || sp.role || sp.label || `Nhân vật ${cid + 1}`);
         const ageLabel = sp.age_group === "child" ? "Trẻ em" : (sp.age_group === "elder" ? "Người cao tuổi" : "Người trưởng thành");
-        const sampleBadge = hasRef
-            ? `<span style="font-size:10px;color:var(--success);font-weight:800;">✓ REF ${refSec.toFixed(1)}s</span>`
-            : `<span style="font-size:10px;color:var(--warning);font-weight:700;">⚠️ Chưa có mẫu đủ để clone</span>`;
+        const f0Label = Number(sp.f0_hz ?? sp.f0 ?? 0) > 0 ? `${Number(sp.f0_hz ?? sp.f0).toFixed(0)}Hz` : "chưa đo F0";
+        const sampleBadge = cloneReady
+            ? `<span style="font-size:10px;color:var(--success);font-weight:800;">✓ REF ${refSec.toFixed(1)}s • đủ Clone</span>`
+            : (hasSample
+                ? `<span style="font-size:10px;color:var(--warning);font-weight:700;">⚠️ REF ${refSec.toFixed(1)}s • chưa đủ 5s</span>`
+                : `<span style="font-size:10px;color:var(--warning);font-weight:700;">⚠️ Chưa có mẫu đủ để clone</span>`);
         const qualityNote = sp.clone_quality_note ? `<div style="font-size:10px;color:var(--text-muted);">${escapeHtml(sp.clone_quality_note)}</div>` : "";
         const unresolvedNote = sp.unresolved ? `<div style="font-size:10px;color:var(--warning);">Cần rà soát: AI chưa xác định chắc người nói.</div>` : "";
         return `
             <div class="speaker-edit-row">
                 <div>
                     <b>${escapeHtml(title)}</b>
-                    <span style="color:var(--text-muted);margin-left:4px;">(${Number(sp.f0_hz ?? sp.f0 ?? 0).toFixed(0)}Hz • ${escapeHtml(ageLabel)} • ${lineCount} câu)</span>
+                    <span style="color:var(--text-muted);margin-left:4px;">(${escapeHtml(f0Label)} • ${escapeHtml(ageLabel)} • ${lineCount} câu)</span>
                     ${sampleBadge}${qualityNote}${unresolvedNote}
                     ${sp.visual_description ? `<div style="font-size:10px;color:var(--text-muted);">${escapeHtml(sp.visual_description)}</div>` : ""}
                 </div>
-                <select onchange="updateSpeakerGenderOverride(${cid}, this.value)">
-                    <option value="female" ${curG === "female" ? "selected" : ""}>👩 Nữ / Bé gái</option>
-                    <option value="boy" ${curG === "boy" ? "selected" : ""}>🧒 Bé trai (giọng cao/trẻ)</option>
-                    <option value="male" ${curG === "male" ? "selected" : ""}>👨 Nam trưởng thành</option>
+                <select aria-label="Chỉnh giới tính và nhóm tuổi của ${escapeAttr(title)}" onchange="updateSpeakerGenderOverride(${cid}, this.value)">
+                    ${sp.age_group === "child" ? `
+                        <option value="girl" ${curG === "female" ? "selected" : ""}>👧 Bé gái</option>
+                        <option value="boy" ${curG === "male" ? "selected" : ""}>🧒 Bé trai</option>
+                    ` : sp.age_group === "elder" ? `
+                        <option value="elder_female" ${curG === "female" ? "selected" : ""}>👵 Bà / Nữ cao tuổi</option>
+                        <option value="elder_male" ${curG === "male" ? "selected" : ""}>👴 Ông / Nam cao tuổi</option>
+                    ` : `
+                        <option value="female" ${curG === "female" ? "selected" : ""}>👩 Nữ trưởng thành</option>
+                        <option value="male" ${curG === "male" ? "selected" : ""}>👨 Nam trưởng thành</option>
+                    `}
                 </select>
             </div>
         `;
@@ -4472,12 +4514,19 @@ function playVerifyAudioChip(btnEl, fullUrl) {
 }
 function updateSpeakerGenderOverride(charId, newGender) {
     const sp = currentSpeakersInfo.find(x => Number(x.char_id) === Number(charId));
-    if (sp) sp.gender = newGender;
+    let gender = "female", ageGroup = sp?.age_group || "adult", tag = "Nữ";
+    if (newGender === "boy") { gender = "male"; ageGroup = "child"; tag = "Bé trai"; }
+    else if (newGender === "girl") { gender = "female"; ageGroup = "child"; tag = "Bé gái"; }
+    else if (newGender === "elder_male") { gender = "male"; ageGroup = "elder"; tag = "Ông"; }
+    else if (newGender === "elder_female") { gender = "female"; ageGroup = "elder"; tag = "Bà"; }
+    else if (newGender === "male") { gender = "male"; ageGroup = "adult"; tag = "Nam"; }
+    else { gender = "female"; ageGroup = "adult"; tag = "Nữ"; }
+    if (sp) { sp.gender = gender; sp.age_group = ageGroup; }
     currentEditingSegments.forEach(seg => {
         if (Number(seg.speaker_id ?? seg.char_id) === Number(charId)) {
-            const gTxt = newGender === "boy" ? "Bé trai" : (newGender === "male" ? "Nam" : "Nữ");
-            seg.gender = newGender === "boy" ? "male" : newGender;
-            seg.role_label = sp?.role || sp?.role_text || `NV ${Number(charId) + 1} (${gTxt})`;
+            seg.gender = gender;
+            seg.age_group = ageGroup;
+            seg.role_label = sp?.role || sp?.role_text || `NV ${Number(charId) + 1} (${tag})`;
             seg.role = seg.role_label;
         }
     });
@@ -4621,61 +4670,75 @@ function triggerBrowserDirectDownload(blobOrUrl, fileName) {
 async function fetchVideoFileIntoCache(onProgressPct) {
     if (!focusedJobId) throw new Error("Không tìm thấy mã tác vụ.");
     if (cachedVideoFile && cachedVideoFile.jobId === focusedJobId && cachedVideoFile.blob) {
-        if (!cachedVideoFile.blobUrl) {
-            cachedVideoFile.blobUrl = URL.createObjectURL(cachedVideoFile.blob);
-        }
+        if (!cachedVideoFile.blobUrl) cachedVideoFile.blobUrl = URL.createObjectURL(cachedVideoFile.blob);
         if (typeof onProgressPct === "function") onProgressPct(100);
         return cachedVideoFile;
     }
-
-    const dlUrl = getResultDownloadUrl(focusedJobId);
-    if (!dlUrl) throw new Error("Chưa kết nối máy chủ AI.");
-
-    const res = await fetch(`${dlUrl}${dlUrl.includes("?") ? "&" : "?"}_t=${Date.now()}`, {
-        headers: getTunnelHeaders(dlUrl)
-    });
-    if (!res.ok) {
-        let errTxt = `HTTP ${res.status}`;
-        try { const ej = await res.json(); if (ej?.error) errTxt = ej.error; } catch (e) {}
-        throw new Error(errTxt);
+    if (videoCacheFetchPromise && videoCacheFetchJobId === focusedJobId) {
+        return await videoCacheFetchPromise;
     }
 
-    const contentLen = Number(res.headers.get("content-length") || 0);
-    let blob = null;
-    if (res.body && typeof res.body.getReader === "function") {
-        const reader = res.body.getReader();
-        const chunks = [];
-        let received = 0;
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            if (value) {
-                chunks.push(value);
-                received += value.length;
-                if (typeof onProgressPct === "function") {
-                    const pct = contentLen > 0 ? Math.min(99, Math.round((received / contentLen) * 100)) : null;
-                    onProgressPct(pct, received, contentLen);
+    const requestJobId = focusedJobId;
+    const requestToken = videoCacheFetchToken;
+    videoCacheFetchJobId = requestJobId;
+    const work = (async () => {
+        const dlUrl = getResultDownloadUrl(requestJobId);
+        if (!dlUrl) throw new Error("Chưa kết nối máy chủ AI.");
+        const res = await fetch(`${dlUrl}${dlUrl.includes("?") ? "&" : "?"}_t=${Date.now()}`, {
+            headers: getTunnelHeaders(dlUrl)
+        });
+        if (!res.ok) {
+            let errTxt = `HTTP ${res.status}`;
+            try { const ej = await res.json(); if (ej?.error) errTxt = ej.error; } catch (e) {}
+            throw new Error(errTxt);
+        }
+
+        const contentLen = Number(res.headers.get("content-length") || 0);
+        let blob = null;
+        if (res.body && typeof res.body.getReader === "function") {
+            const reader = res.body.getReader();
+            const chunks = [];
+            let received = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) {
+                    chunks.push(value);
+                    received += value.length;
+                    if (typeof onProgressPct === "function") {
+                        const pct = contentLen > 0 ? Math.min(99, Math.round((received / contentLen) * 100)) : null;
+                        onProgressPct(pct, received, contentLen);
+                    }
                 }
             }
+            blob = new Blob(chunks, { type: "video/mp4" });
+        } else {
+            blob = await res.blob();
         }
-        blob = new Blob(chunks, { type: "video/mp4" });
-    } else {
-        blob = await res.blob();
+        if (!blob || blob.size < 1024) throw new Error("Tệp MP4 nhận về rỗng hoặc không hợp lệ.");
+        if (requestToken !== videoCacheFetchToken || focusedJobId !== requestJobId) {
+            throw new Error("Bạn đã chuyển sang video khác; hãy mở lại video cần lưu.");
+        }
+        const finalBlob = blob.type === "video/mp4" ? blob : new Blob([blob], { type: "video/mp4" });
+        releaseCachedVideoFile();
+        cachedVideoFile = {
+            jobId: requestJobId,
+            fileName: cachedFileName || "nda_tool_vietsub.mp4",
+            blob: finalBlob,
+            blobUrl: URL.createObjectURL(finalBlob)
+        };
+        if (typeof onProgressPct === "function") onProgressPct(100);
+        return cachedVideoFile;
+    })();
+    videoCacheFetchPromise = work;
+    try {
+        return await work;
+    } finally {
+        if (videoCacheFetchPromise === work) {
+            videoCacheFetchPromise = null;
+            videoCacheFetchJobId = "";
+        }
     }
-
-    if (!blob || blob.size < 1024) {
-        throw new Error("Tệp MP4 nhận về rỗng hoặc không hợp lệ.");
-    }
-    const finalBlob = blob.type === "video/mp4" ? blob : new Blob([blob], { type: "video/mp4" });
-    releaseCachedVideoFile();
-    cachedVideoFile = {
-        jobId: focusedJobId,
-        fileName: cachedFileName || "nda_tool_vietsub.mp4",
-        blob: finalBlob,
-        blobUrl: URL.createObjectURL(finalBlob)
-    };
-    if (typeof onProgressPct === "function") onProgressPct(100);
-    return cachedVideoFile;
 }
 
 async function downloadVideoFile() {
